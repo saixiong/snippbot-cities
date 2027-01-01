@@ -11,7 +11,7 @@ import { Grow, KIND } from "../src/laby/mesh";
 import { ELDER, ELDERS, elderMid, elderMost, elderR, trunkAt } from "../src/laby/plan";
 import { WAYS } from "../src/laby/net";
 import { inTheWay } from "../src/laby/street";
-import { anwe, elders } from "../src/laby/tree";
+import { anwe, elder, elders } from "../src/laby/tree";
 
 const T = { timeout: 1_800_000 };
 const stub = new Proxy({ tufts: [], mirror: [] }, { get: (t: Record<string, unknown>, k: string) => (k in t ? t[k] : () => {}) }) as unknown as Leaves;
@@ -21,6 +21,7 @@ afterEach(() => {
   FAULT.open = false;
   FAULT.loose = false;
   FAULT.heavy = false;
+  FAULT.sawn = false;
   forgetTops();
 });
 
@@ -196,6 +197,30 @@ describe("every limb grows out of wood", () => {
     const loose = tubes.map((t, k) => ({ t, k })).filter(({ t }) => tops.has(t.pts as V3[])).filter(({ t, k }) => !inWood(t.pts[0], k));
     expect(loose.map(({ t }) => t.pts[0].map((v) => v.toFixed(0)).join(","))).toEqual([]);
     expect(tops.size).toBeGreaterThan(ELDERS.length * 3);
+  });
+  /** Branches of the Elders that end thick in the open: away from their own trunk, from the ground and from the tops (checked above). */
+  const sawn = () => {
+    const bad: string[] = [];
+    const tops = new Set(allTops().flatMap(({ top }) => top.wood.map((w) => w.pts)));
+    for (const e of ELDERS) {
+      const g = new Grow();
+      g.capture = [];
+      elder(g, stub, e);
+      for (const t of g.capture) {
+        const p = t.pts[t.pts.length - 1];
+        if (t.r(1) < 0.4 || p[1] < 0.5 || tops.has(t.pts as V3[])) continue;
+        const m = elderMid(e, p[1]);
+        if (Math.hypot(p[0] - m[0], p[2] - m[2]) > elderMost(e, Math.max(0, p[1])) + 2.5) bad.push(`${e.id} ${p.map((v) => v.toFixed(0)).join(",")} r${t.r(1).toFixed(2)}`);
+      }
+    }
+    return bad;
+  };
+  test("a great limb thins away inside its leaves: none ends thick in the open", T, () => {
+    expect(sawn()).toEqual([]);
+  });
+  test("planted fault: limbs that stop at the edge of their leaves, as if sawn off, are found", T, () => {
+    FAULT.sawn = true;
+    expect(sawn().length).toBeGreaterThan(20);
   });
   /** Limbs of tops that hang where people walk (outside their own trunk). */
   const inStreets = (all: ReturnType<typeof allTops>) => {

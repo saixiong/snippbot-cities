@@ -6,7 +6,7 @@ import { ANWE, BOUGHS, crownOf, crownSort, ELDERS, elderMid, elderR, foldAt, gir
 import { CUPS } from "./glim";
 import { PROPS, rampAt, waysNear } from "./net";
 import { inTheWay } from "./street";
-import { anweLeader, closing, elderTop, TOP_ROWS, topOf, trunkY } from "./green/tops";
+import { anweLeader, closing, elderTop, FAULT, TOP_ROWS, topOf, trunkY } from "./green/tops";
 
 const BARK = rgb("#7a5a3e");
 const PALE = rgb("#a98a63");
@@ -494,8 +494,13 @@ export const elder = (g: Grow, leaves: Leaves, e: Elder) => {
       const to: V3 = [from[0] + Math.sin(a) * out, y0 + top * (0.12 + roll(k + 73) * 0.2), from[2] + Math.cos(a) * out];
       const elbow = add(lerp(from, to, 0.45), [Math.sin(a + 1.2) * out * 0.15, -out * 0.08, Math.cos(a + 1.2) * out * 0.15]);
       const line = curve([from, elbow, to], 4);
-      g.tube(line, (t) => mix(e.r * 0.42, e.r * 0.1, t ** 0.8) * (1 + 0.1 * Math.sin(t * 13 + k)), 9, { kind: "bark", col: tone(bark, 0.92) });
       const big = C * (0.28 + roll(k + 74) * 0.12);
+      // it thins away inside its leaves, and forks there: seen from below, a limb that stopped at their edge looks sawn off
+      const spray = (q: number, up: number): V3 => [to[0] + Math.sin(a + q) * big * 0.42, to[1] + big * up, to[2] + Math.cos(a + q) * big * 0.42];
+      const grown = FAULT.sawn ? line : [...line, ...curve([to, lerp(to, spray(0.25, 0.3), 0.5), spray(0.25, 0.3)], 2).slice(1)];
+      const leafy = (line.length - 1) / (grown.length - 1);
+      g.tube(grown, (t) => (t <= leafy ? mix(e.r * 0.42, e.r * 0.1, (t / leafy) ** 0.8) : mix(e.r * 0.1, 0.12, (t - leafy) / (1 - leafy))) * (1 + 0.1 * Math.sin(t * 13 + k)), 9, { kind: "bark", col: tone(bark, 0.92) });
+      for (const [j, q] of [-0.9, 1.3].entries()) twig(g, to, spray(q, 0.05 + j * 0.17), e.r * 0.08, 0.1, big * 0.08, e.n * 31 + k * 5 + j, 5, bark);
       leaves.puff(to, big, Math.round(150 * Math.max(1, big / 22) ** 2), k % 2 ? c0 : c1, form, e.n * 900 + k * 70, { size: 3.8, squash: 0.55, low: 0.45, second: bloom });
       // and on the way out, smaller clouds that hang
       for (let q = 0; q < 2; q++) {
