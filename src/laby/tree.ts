@@ -6,6 +6,7 @@ import { ANWE, BOUGHS, crownOf, crownSort, ELDERS, elderMid, elderR, foldAt, gir
 import { CUPS } from "./glim";
 import { PROPS, rampAt, waysNear } from "./net";
 import { inTheWay } from "./street";
+import ROUTES from "./life/routes.json";
 import { anweLeader, closing, elderTop, FAULT, TOP_ROWS, topOf, trunkY } from "./green/tops";
 
 const BARK = rgb("#7a5a3e");
@@ -497,7 +498,9 @@ export const elder = (g: Grow, leaves: Leaves, e: Elder) => {
       const big = C * (0.28 + roll(k + 74) * 0.12);
       // it thins away inside its leaves, and forks there: seen from below, a limb that stopped at their edge looks sawn off
       const spray = (q: number, up: number): V3 => [to[0] + Math.sin(a + q) * big * 0.14, to[1] + big * up, to[2] + Math.cos(a + q) * big * 0.14];
-      const clear = (at: V3) => [0.25, 0.5, 0.75, 1].every((q) => !inTheWay(lerp(to, at, q), 1.2));
+      // (the ways of those who fly were worked out beforehand, round what stood here then: where one passes, nothing new grows)
+      const flown = ROUTES.flatMap((f) => f.pts.filter((p) => far(p as V3, to) < big * 0.3 + 8).map((p) => ({ p: p as V3, r: 1.6 + (f.perches.some((q) => far(q as V3, p as V3) < 14) ? 1 : f.r) })));
+      const clear = (at: V3) => [0.25, 0.5, 0.75, 1].every((q) => ((p) => !inTheWay(p, 1.2) && flown.every((f) => far(f.p, p) > f.r))(lerp(to, at, q)));
       const tip = [spray(0.25, 0.19), spray(-0.5, 0.22), spray(1, 0.25)].find(clear);
       const grown = tip && !FAULT.sawn ? [...line, ...curve([to, lerp(to, tip, 0.5), tip], 2).slice(1)] : line;
       const leafy = tip ? (line.length - 1) / (grown.length - 1) : 0.8;
