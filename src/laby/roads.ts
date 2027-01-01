@@ -15,6 +15,8 @@ const ROOT = rgb("#6a5140");
 export const mossOf = (p: V3) => rgb(DISTRICTS.find((d) => d.id === districtAt(p))!.moss);
 export const widthAt = (w: Way, t: number) => mix(w.w[0], w.w[1], t);
 
+/** The tint that tells the skin that a strip is dusk moss all over, and no trodden bark (skin.ts, kind 8). */
+export const MOSS = rgb("#4fe08a");
 /**
  * What feet have worn into the bark: the bark itself, its ridges trodden low, palest in the middle. Its edge carries
  * how near it is (Sheet.sub 5 to 9), and the skin frays it there into the moss of the bark beneath (skin.ts kind 8), so
@@ -543,8 +545,8 @@ void clamp;
 
 /**
  * The ways that keep hours. A day-way is a leaf bridge: one great leaf, its midrib the path, its edges curled up into
- * rails; it furls into both ends at dusk. A night-way is a vine that uncoils after dark, with a strand of green light
- * along it: a safe path. Both are drawn into a Grow of their own whose points know where they fold to (skin.ts FOLD).
+ * rails; it furls into both ends at dusk. A night-way is a vine that uncoils after dark, with dusk moss
+ * shining along it: a safe path. Both are drawn into a Grow of their own whose points know where they fold to (skin.ts FOLD).
  */
 export const hourWays = (g: Grow, lamps: Lamps | null, all: readonly Way[] = WAYS) => {
   for (const whole of all) {
@@ -600,15 +602,27 @@ export const hourWays = (g: Grow, lamps: Lamps | null, all: readonly Way[] = WAY
         }
     } else {
       const col = VINE[w.id % VINE.length];
-      for (const s of [-1, 1])
-        // two vines side by side, their tops just under the walking line
-        g.tube(w.pts.map((p, i): V3 => add(p, add(mul(f[i].side, s * widthAt(w, i / n) * 0.3), [0, Math.min(-0.3 + Math.sin(i * 0.9 + s) * 0.12, -widthAt(w, i / n) * 0.24 - 0.03), 0]))), (t) => widthAt(w, t) * 0.24, 6, { kind: "wood", col: tone(col, 0.85) });
+      // two vines side by side, their tops just under the walking line
+      const vine = (s: number, i: number): V3 => add(w.pts[i], add(mul(f[i].side, s * widthAt(w, i / n) * 0.3), [0, Math.min(-0.3 + Math.sin(i * 0.9 + s) * 0.12, -widthAt(w, i / n) * 0.24 - 0.03), 0]));
+      for (const s of [-1, 1]) g.tube(w.pts.map((_, i) => vine(s, i)), (t) => widthAt(w, t) * 0.24, 6, { kind: "wood", col: tone(col, 0.85) });
       tread(g, w, 0.02, 0.7);
       // tendrils for handrails, as on every vineway
       if (w.pts[n >> 1][1] > 8) tendrils(g, w, [-1, 1]);
-      // a strand of light along each edge: dusk moss on the vine, green, a safe path
+      // dusk moss over the shoulder of each vine: after dark it shines green, a safe path, in clumps with bare bark between
+      // (skin.ts, the tread in MOSS). Never a tube of light: that looked like neon.
       for (const s of [-1, 1])
-        g.tube(w.pts.map((p, i): V3 => add(p, add(mul(f[i].side, s * widthAt(w, i / n) * 0.42), [0, 0.12, 0]))), 0.09, 4, { kind: "glow", col: rgb("#4fe08a"), far: [0, 0], dim: [0, 0] });
+        g.sheet(
+          4,
+          n,
+          (u, v) => {
+            const i = Math.round(v * n);
+            // from just beside the tread, over the top, and down the outside
+            const turn = 1.95 - u * 1.9;
+            const r = widthAt(w, i / n) * 0.24 * 1.06;
+            return add(vine(s, i), add(mul(f[i].side, s * Math.cos(turn) * r), [0, Math.sin(turn) * r, 0]));
+          },
+          { kind: "worn", both: true, col: MOSS, sub: (u) => 5 + Math.abs(u - 0.5) * 2 * 4 },
+        );
       for (let d = 4; d < whole.long - 2 && lamps; d += 11) lamps.put({ p: add(along(whole.pts, d).p, [0, 0.6, 0]), r: 6, col: rgb("#4fe08a"), power: 0.4, when: clamp(0.2 + (1 - along(whole.pts, d).p[1] / 290) * 0.72, 0, 0.98), by: `way-${whole.id}`, means: "path" });
     }
     g.foldOf = null;

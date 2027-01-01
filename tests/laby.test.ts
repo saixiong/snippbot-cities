@@ -299,6 +299,22 @@ describe("nobody's bridge vanishes under their feet", () => {
     expect(g.chunks.size).toBeGreaterThan(0);
     expect(leafy(g, KIND.leaf)).toBe(0);
   });
+  test("a night vine shines by the moss on it, both sides of every one, and by no tube of light", T, async () => {
+    const { Grow, KIND } = await import("../src/laby/mesh");
+    const { hourWays, MOSS } = await import("../src/laby/roads");
+    const night = WAYS.filter((w) => w.hours === "night");
+    expect(night.length).toBeGreaterThan(100);
+    for (const w of night) {
+      const g = new Grow();
+      hourWays(g, null, [w]);
+      expect(leafy(g, KIND.glow), `way ${w.id}`).toBe(0);
+      // a strip is five points wide, and there is one on either vine
+      let green = 0;
+      for (const c of g.chunks.values()) for (let i = 0; i < c.col.done.length; i += 4) if (MOSS.every((v, k) => Math.abs(c.col.done[i + k] - Math.sqrt(v) * 255) <= 1)) green++;
+      expect(green, `way ${w.id}`).toBeGreaterThanOrEqual(2 * 5 * 2);
+      expect(green % 10, `way ${w.id}`).toBe(0);
+    }
+  });
   test("fails on a leaf bridge drawn in the leaf skin, as it was", T, async () => {
     const { Grow, KIND } = await import("../src/laby/mesh");
     const g = new Grow();
