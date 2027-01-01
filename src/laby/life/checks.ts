@@ -6,7 +6,7 @@
  *   driven    whatever moves traces back to what drives it; glim machines stand still without glim
  *   errands   everybody outdoors has an errand with a beginning, an end and a reason
  */
-import { clamp, curve, far, flat, lengthOf, mix, polar, smooth, type V3 } from "../base";
+import { add, clamp, curve, far, flat, lengthOf, lerp, mix, mul, polar, smooth, type V3 } from "../base";
 import { ANWE, BOUGHS, crownOf, ELDERS, elderMid, GREAT_CAPS, LIMBS } from "../plan";
 import { boughLine } from "../tree";
 import { LIANAS } from "../vines";
@@ -374,28 +374,61 @@ export const beltFaults = (creepers: readonly { id: string; pts: readonly (reado
 };
 
 /**
- * Whoever rides a creeper along a bough stands beside the channel at its edge, not in it: how far the middle of each leaf
- * is from the middle of every channel that runs at its height. `half`: of a channel with its walls.
+ * The home that a person at `p`, `beside` broad to each side, would be in. A mushroom's hat falls away to its rim, and on
+ * top of it is only the terrace; any other home is as broad all the way up.
  */
-export const beltInChannel = (
-  creepers: readonly { id: string; pts: readonly V3[]; out: readonly V3[] }[],
-  channels: readonly { id: string; pts: readonly V3[]; half: number }[],
-  leaf = 0.9,
-) => {
+export const homeOver = (p: V3, beside: number) =>
+  HOMES.find((h) => {
+    const d = flat(h.p, p) - beside;
+    if (d > h.r || p[1] + 1.7 < h.p[1] || p[1] > h.p[1] + h.h) return false;
+    if (h.form !== "shelf" && h.form !== "parasol") return true;
+    const deck = h.floors[h.floors.length - 1];
+    return d < deck.r(0) + 0.3 || p[1] < mix(deck.y, h.p[1], (d / h.r) ** 2);
+  });
+/** Points along a line, no two further apart than `step`. */
+const walk = function* (pts: readonly V3[], step = 0.5): Generator<V3> {
+  for (let i = 1; i < pts.length; i++) {
+    const many = Math.max(1, Math.ceil(far(pts[i - 1], pts[i]) / step));
+    for (let k = 0; k < many; k++) yield lerp(pts[i - 1], pts[i], k / many);
+  }
+};
+/**
+ * Whoever rides a creeper along a bough rides beside the channel at its edge, not in it: no part of a leaf, anywhere on the
+ * belt, lies over a channel that runs at its height. `half`: of a channel with its walls; `leaf`: half a leaf's width.
+ */
+export const beltInChannel = (creepers: readonly { id: string; pts: readonly V3[] }[], channels: readonly { id: string; pts: readonly V3[]; half: number }[], leaf: number) => {
   const out: string[] = [];
   for (const c of creepers)
-    c.pts.forEach((q, i) => {
-      const [x, y, z] = [q[0] + c.out[i][0], q[1], q[2] + c.out[i][2]];
+    for (const [x, y, z] of walk(c.pts))
       for (const r of channels)
         for (let k = 1; k < r.pts.length; k++) {
           const [a, b] = [r.pts[k - 1], r.pts[k]];
           const [dx, dz] = [b[0] - a[0], b[2] - a[2]];
-          const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[2]) * dz) / (dx * dx + dz * dz || 1)));
+          const t = clamp(((x - a[0]) * dx + (z - a[2]) * dz) / (dx * dx + dz * dz || 1));
           const up = a[1] + (b[1] - a[1]) * t - y;
           const gap = Math.hypot(a[0] + dx * t - x, a[2] + dz * t - z) - r.half;
-          if (up > -1 && up < 2.5 && gap < leaf * 0.75) return void out.push(`${c.id} at point ${i} is ${gap.toFixed(2)} from ${r.id}`);
+          if (up > -1 && up < 2.5 && gap < leaf) out.push(`${c.id} at ${[x, y, z].map((v) => v.toFixed(0))} is ${gap.toFixed(2)} from ${r.id}`);
         }
-    });
+  return out;
+};
+/**
+ * A belt lies on the street it runs beside: the inner half of each leaf has ground under it, no more than a step down (`under`:
+ * how high that is, NaN for none), if only for gaps shorter than the leaf; its outer half may hang over the edge. And nobody on
+ * it is taken through a home.
+ */
+export const beltOffStreet = (creepers: readonly { id: string; pts: readonly V3[]; out: readonly V3[] }[], under: (x: number, z: number, y: number) => number, leaf: number) => {
+  const out: string[] = [];
+  for (const c of creepers) {
+    let bare = 0;
+    for (const p of walk(c.pts.map((q, i) => add(q, mul(c.out[i], -leaf * 0.6))))) {
+      bare = Math.abs(under(p[0], p[2], p[1]) - p[1]) <= 1 ? 0 : bare + 1;
+      if (bare > 1) out.push(`${c.id} at ${p.map((v) => v.toFixed(0))}: nothing under it`);
+    }
+    for (const p of walk(c.pts)) {
+      const home = homeOver(p, leaf * 0.7);
+      if (home) out.push(`${c.id} at ${p.map((v) => v.toFixed(0))}: in ${home.id}`);
+    }
+  }
   return out;
 };
 

@@ -103,9 +103,7 @@ export const rides = (beasts: Beasts, machines: Machines): Ride[] => {
     const whole = coil.cum[coil.cum.length - 1];
     const eyeAt = (d: number) => {
       const p = pointOn(coil.pts, coil.cum, d);
-      const i = Math.min(coil.out.length - 1, Math.round(d / (whole / coil.out.length)));
-      const o = coil.out[i];
-      return add(p.p, [o[0] * 0.95, 1.7, o[2] * 0.95]);
+      return add(p.p, [0, 1.7, 0]);
     };
     // up to the last point where the eye is clear: at its head the coil passes under the crown's limbs
     let L = whole;

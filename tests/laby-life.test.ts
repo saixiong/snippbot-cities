@@ -6,22 +6,22 @@ import * as THREE from "three";
 import { RUNS } from "../src/laby/glim";
 import { HOMES } from "../src/laby/homes";
 import { NODES, WAYS } from "../src/laby/net";
-import { troughHalf } from "../src/laby/burls";
-import type { V3 } from "../src/laby/base";
+import { troughHalf, widthOf } from "../src/laby/burls";
+import { add, far, mul, type V3 } from "../src/laby/base";
 import { BOUGHS } from "../src/laby/plan";
 import { LIANAS } from "../src/laby/vines";
 import { NAMED, PEOPLE, type Person } from "../src/laby/life/folk";
 import { cutOf } from "../src/laby/life/figure";
 import { planOf, whereAt } from "../src/laby/life/day";
-import { beltFaults, beltInChannel, boatFaults, carriedLightFaults, drivenFaults, machineFaults, errandFaults, flightFaults, footingFault, marketLightFaults, rideFaults, runnerFaults, sentenceFaults, type Mover, type Seen } from "../src/laby/life/checks";
+import { beltFaults, beltInChannel, beltOffStreet, boatFaults, carriedLightFaults, drivenFaults, machineFaults, errandFaults, flightFaults, footingFault, marketLightFaults, rideFaults, runnerFaults, sentenceFaults, type Mover, type Seen } from "../src/laby/life/checks";
 import { rides } from "../src/laby/life/rides";
 import { bakeGroundFromDrawing } from "../src/laby/life/drawn";
 import { allLifts, bakeLifts, groundUnder } from "../src/laby/life/ground";
 import { lineAt, wayLength } from "../src/laby/life/paths";
 import { Life } from "../src/laby/life/index";
-import { fed, searchRunners } from "../src/laby/life/machines";
+import { BROAD, type Creeper, fed, searchRunners } from "../src/laby/life/machines";
 import { closeRuns, openRuns } from "../src/laby/flow";
-import { searchJellies } from "../src/laby/life/beasts";
+import { pointOn, searchJellies } from "../src/laby/life/beasts";
 import BAKED_RUNNERS from "../src/laby/life/runners.json";
 import BAKED_JELLIES from "../src/laby/life/jellies.json";
 import { HOLLOWS } from "../src/laby/hollow";
@@ -492,20 +492,54 @@ describe("what the rules close stands still (audit #37)", () => {
 });
 
 describe("a creeper's belt is one vine, from its foot to its head", () => {
-  test("no belt leaps or turns back where two ways meet, and every belt on a bough runs from the tip to the trunk", T, () => {
+  test("no belt leaps or turns back where two ways meet, and every belt on a bough goes in toward the trunk", T, () => {
     const all = made().machines.creepers;
     expect(all.map((c) => c.id).sort()).toEqual(["creeper-coil", ...new Set(WAYS.filter((w) => w.form === "along" && w.on && !w.on.startsWith("limb")).map((w) => `creeper-${w.on}`))].sort());
     expect(beltFaults(all)).toEqual([]);
     const from = (p: readonly number[]) => Math.hypot(p[0], p[2]);
     expect(all.filter((c) => c.id !== "creeper-coil" && from(c.pts[0]) < from(c.pts[c.pts.length - 1])).map((c) => c.id)).toEqual([]);
   });
-  const channels = RUNS.filter((r) => r.kind === "channel").map((r) => ({ ...r, half: troughHalf(r.w) * 1.22 }));
-  test("nobody on a bough's belt rides in the channel along its edge", T, () => {
-    const belts = made().machines.creepers.filter((c) => c.id !== "creeper-coil");
-    expect(beltInChannel(belts, channels)).toEqual([]);
-    // as it was: as far out as the channel
-    const old = belts.map((c) => ({ ...c, out: c.out.map((o): V3 => [o[0] * 1.35, 0, o[2] * 1.35]) }));
-    for (const c of old) expect(beltInChannel([c], channels).length, c.id).toBeGreaterThan(c.pts.length / 2);
+  /** How much further than its pace a leaf goes in one picture, at worst, in an hour at 30 a second and four minutes an hour. */
+  const hop = (m: Life["machines"], c: Creeper, at = (d: number) => m.leafAt(c, d).p) => {
+    const dt = 1 / (30 * 240);
+    let most = 0;
+    let was = new Map<number, { d: number; p: V3 }>();
+    for (let h = 12; h < 13; h += dt) {
+      const now = new Map(m.creeperLeaves(c, h).filter((l) => l.shown).map((l) => [l.j, { d: l.d, p: at(l.d) }]));
+      for (const [j, { d, p }] of now) {
+        const b = was.get(j);
+        if (b && d > b.d) most = Math.max(most, far(p, b.p) - (d - b.d));
+      }
+      was = now;
+    }
+    return most;
+  };
+  test("a leaf, and whoever rides it, goes no further in one picture than the belt does", T, () => {
+    const { machines: m } = made();
+    for (const c of m.creepers) {
+      expect(hop(m, c), c.id).toBeLessThan(0.01);
+      // planted, as it was: on the street's line, and from there to the side as the nearest point of it says, by count
+      const jerky = (d: number): V3 => {
+        const street = add(m.leafAt(c, d).p, mul(pointOn(c.out, c.cum, d).p, -4));
+        return add(street, mul(c.out[Math.round((d / c.cum[c.cum.length - 1]) * (c.pts.length - 1))], 4));
+      };
+      expect(hop(m, c, jerky), c.id).toBeGreaterThan(0.05);
+    }
+  });
+  const channels = RUNS.filter((r) => r.kind === "channel").map((r) => ({ ...r, half: troughHalf(widthOf(r)) * 1.22 }));
+  const aside = (c: Creeper, by: number) => ({ id: c.id, out: c.out, pts: c.pts.map((p, i) => add(p, mul(c.out[i], by))) });
+  test("no leaf of a belt lies over a channel", T, () => {
+    const belts = made().machines.creepers;
+    expect(beltInChannel(belts, channels, BROAD)).toEqual([]);
+    // planted: out to where the channel along the edge lies
+    for (const c of belts.filter((x) => x.id !== "creeper-coil")) expect(beltInChannel([aside(c, 1.6)], channels, BROAD).length, c.id).toBeGreaterThan(c.pts.length / 2);
+  });
+  test("a belt lies on the street all along, and goes through no home", T, () => {
+    const belts = made().machines.creepers;
+    const under = (x: number, z: number, y: number) => groundUnder(x, z, y, 1, 0.6);
+    expect(beltOffStreet(belts, under, BROAD)).toEqual([]);
+    // planted: six further out, in the air beside it
+    for (const c of belts) expect(beltOffStreet([aside(c, 6)], under, BROAD).length, c.id).toBeGreaterThan(c.pts.length / 2);
   });
   test("fails on ways put end to end from the wrong end, as they were", T, () => {
     for (const c of made().machines.creepers) {

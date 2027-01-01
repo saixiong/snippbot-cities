@@ -11,15 +11,15 @@
  * Close the channel that feeds a lift or a creeper, and it stops: `fed()` reads the glim runs it is given.
  */
 import * as THREE from "three";
-import { dice, far, flat, mix, TAU, type V3 } from "../base";
+import { add, clamp, dice, dot, far, flat, lerp, mix, mul, sub, TAU, type V3 } from "../base";
 import { HOMES } from "../homes";
 import { EDGE, JOINTS, reach, RUNS, strengthAt, type Run } from "../glim";
-import { troughHalf } from "../burls";
+import { troughHalf, widthOf } from "../burls";
 import { capTop, NODES, WAYS, waysNear, type Way } from "../net";
-import { BOUGHS, CAPS, COIL, districtAt, DISTRICTS, ELDERS, elderMost, girth, GREAT_CAPS, VALLEY, type Kindred } from "../plan";
+import { BOUGHS, CAPS, districtAt, DISTRICTS, ELDERS, elderMost, girth, GREAT_CAPS, VALLEY, type Kindred } from "../plan";
 import { solidAir, seen } from "./airgrid";
 import { airFree } from "../reach";
-import { inCrown, lianaGap, runnerFaults, woodGap } from "./checks";
+import { homeOver, inCrown, lianaGap, runnerFaults, woodGap } from "./checks";
 import { pointOn } from "./beasts";
 import { helper, type Errand } from "./beasts";
 import { figure, type Sink, type V } from "./figure";
@@ -66,6 +66,23 @@ export interface Lift {
 }
 /** Half as wide as a creeper's leaf. */
 export const BROAD = 0.9;
+/** A belt closer to the middle of its street than this would leave no room for those who walk. */
+const NARROW = 1.8;
+/** Whether a leaf there touches no home and no channel. */
+const beltFree = (p: V3) =>
+  !homeOver(p, BROAD + 0.3) &&
+  !RUNS.some((r) => {
+    if (r.kind !== "channel") return false;
+    const half = troughHalf(widthOf(r)) * 1.22 + BROAD + 0.1;
+    return r.pts.some((b, k) => {
+      if (!k) return false;
+      const a = r.pts[k - 1];
+      const d = [b[0] - a[0], b[2] - a[2]];
+      const t = clamp(((p[0] - a[0]) * d[0] + (p[2] - a[2]) * d[1]) / (d[0] * d[0] + d[1] * d[1] || 1));
+      const up = mix(a[1], b[1], t) - p[1];
+      return up > -1.2 && up < 2.7 && Math.hypot(a[0] + d[0] * t - p[0], a[2] + d[1] * t - p[2]) < half;
+    });
+  });
 export interface Creeper {
   id: string;
   /** the tendon along its outer edge, as points every 3 units, worked out once */
@@ -73,9 +90,10 @@ export interface Creeper {
   /** where it lies, roughly, for skipping it when far */
   mid?: V3;
   reach?: number;
+  /** the middle of its belt, from one end to the other, and how far along it each point is */
   pts: V3[];
   cum: Float32Array;
-  /** across the way, toward its outer edge */
+  /** across the belt at each point, away from those who walk: one long */
   out: V3[];
   driver: Driver;
   speed: number;
@@ -206,34 +224,43 @@ export class Machines {
     yield;
     // ── creepers: the coil of Anwe from root to crown, and each bough ──
     const coil = WAYS.filter((w) => w.on === "anwe" && w.form === "coil" && w.w[0] >= 7).sort((a, b) => Math.min(a.pts[0][1], a.pts[a.pts.length - 1][1]) - Math.min(b.pts[0][1], b.pts[b.pts.length - 1][1]));
-    /** The ways end to end from the first one's foot, and how far to the side the leaves run at each point. */
-    const chain = (list: Way[], outward: (p: V3) => V3, beside: (p: V3) => number) => {
-      const pts: V3[] = [];
-      const out: V3[] = [];
-      for (const w of list) {
-        // (a point that is there twice has no direction, and so no side)
-        const up = (w.pts[0][1] <= w.pts[w.pts.length - 1][1] ? w.pts : [...w.pts].reverse()).filter((p, i, a) => !i || far(p, a[i - 1]) > 0.01);
-        for (let i = pts.length ? 1 : 0; i < up.length; i++) {
-          const q = up[i];
-          const o = beside(q);
-          if (o < 1.8) continue; // (too narrow there for the belt beside those who walk)
-          const n = up[Math.min(up.length - 1, i + 1)];
-          const m = up[Math.max(0, i - 1)];
-          const d = [n[0] - m[0], n[2] - m[2]];
-          const dl = Math.hypot(d[0], d[1]) || 1;
-          let side: V3 = [d[1] / dl, 0, -d[0] / dl];
-          const away = outward(q);
-          if (side[0] * away[0] + side[2] * away[2] < 0) side = [-side[0], 0, -side[2]];
-          pts.push(q);
-          out.push([side[0] * o, 0, side[2] * o]);
+    /** A belt beside ways that lie end to end, from the first one's foot: `beside` says how far from a way's middle it runs at a point. */
+    const chain = (list: Way[], outward: (p: V3) => V3, beside: (p: V3, w: Way) => number) => {
+      // the street first, as one line: two points of it that all but touch have no direction, and so no side
+      const street: { p: V3; w: Way }[] = [];
+      for (const w of list)
+        for (const p of w.pts[0][1] <= w.pts[w.pts.length - 1][1] ? w.pts : [...w.pts].reverse()) if (!street.length || far(p, street[street.length - 1].p) > 0.5) street.push({ p, w });
+      const sides = street.map(({ p }, i): V3 => {
+        const [m, n] = [street[Math.max(0, i - 1)].p, street[Math.min(street.length - 1, i + 1)].p];
+        const d = [n[0] - m[0], n[2] - m[2]];
+        const dl = Math.hypot(d[0], d[1]) || 1;
+        const away = outward(p);
+        const s = d[1] * away[0] - d[0] * away[2] < 0 ? -1 : 1;
+        return [(s * d[1]) / dl, 0, (-s * d[0]) / dl];
+      });
+      const at = (i: number, o: number) => add(street[i].p, mul(sides[i], o));
+      // as far out as it may, but round whatever home or channel is in its way, and it begins to bend well before that
+      const far0 = street.map(({ p, w }, i) => {
+        let o = beside(p, w);
+        while (o >= NARROW && !beltFree(at(i, o))) o -= 0.1;
+        return o;
+      });
+      const room = street.map(({ p }, i) => far0.reduce((least, x, j) => (x < NARROW ? least : Math.min(least, x + far(street[j].p, p) * 0.3)), far0[i]));
+      // where there is none, those who walk have the street to themselves, and the belt is the longer stretch beside it
+      let [from, to] = [0, 0];
+      for (let i = 0, start = 0; i <= street.length; i++)
+        if (i === street.length || room[i] < NARROW) {
+          if (i - start > to - from) [from, to] = [start, i];
+          start = i + 1;
         }
-      }
+      const pts = street.slice(from, to).map((_, k) => at(from + k, room[from + k]));
+      const out = sides.slice(from, to);
       const cum = new Float32Array(pts.length);
       for (let i = 1; i < pts.length; i++) cum[i] = cum[i - 1] + far(pts[i - 1], pts[i]);
       return { pts, out, cum };
     };
     if (coil.length) {
-      const c = chain(coil, (p) => [p[0], 0, p[2]], () => COIL.w / 2 - 0.55);
+      const c = chain(coil, (p) => [p[0], 0, p[2]], (_, w) => Math.min(...w.w) / 2 - BROAD - 0.2);
       const top = c.pts[c.pts.length - 1];
       const feed = nearestFed(top, (r) => r.on === "anwe" && !r.water);
       this.creepers.push({ id: "creeper-coil", ...c, speed: 300, driver: { engine: "tendon", feed, shows: "a looped tendon-vine along the outer edge of the coil, pulsing as glim feeds it from the arm above" } });
@@ -241,12 +268,24 @@ export class Machines {
     for (const b of new Set(WAYS.filter((w) => w.form === "along" && w.on && !w.on.startsWith("limb")).map((w) => w.on!))) {
       const list = WAYS.filter((w) => w.on === b && w.form === "along").sort((x, y) => Math.hypot(y.pts[0][0], y.pts[0][2]) - Math.hypot(x.pts[0][0], x.pts[0][2]));
       const bough = BOUGHS.find((x) => x.id === b)!;
-      // from near the tip in toward the trunk, so it climbs as the bough droops; on the moss between those who walk and the
-      // channel along the edge (glim.ts EDGE): one steps onto a leaf from the road, and nobody rides in the water
-      const c = chain(list, (p) => [-p[2], 0, p[0]], (p) => {
-        const near = bough.pts.reduce((k, q, i) => (far(q, p) < far(bough.pts[k], p) ? i : k), 0);
-        return bough.half(near / (bough.pts.length - 1)) * EDGE - troughHalf(0.8) * 1.22 - BROAD - 0.3;
-      });
+      const n = bough.pts.length - 1;
+      // the channels along both edges, as broad as they are drawn
+      const trough = Math.max(...RUNS.filter((r) => r.on === b && r.kind === "channel").map((r) => troughHalf(widthOf(r)) * 1.22));
+      /** How far along its bough a point is, from 0 to 1: between its points too, or the belt would go out in steps. */
+      const along = (p: V3) => {
+        let [best, at] = [Infinity, 0];
+        for (let i = 0; i < n; i++) {
+          const [q, r] = [bough.pts[i], bough.pts[i + 1]];
+          const d = sub(r, q);
+          const t = clamp(dot(sub(p, q), d) / dot(d, d));
+          const gap = far(p, lerp(q, r, t));
+          if (gap < best) [best, at] = [gap, i + t];
+        }
+        return at / n;
+      };
+      // from near the tip in toward the trunk, so it climbs as the bough droops; at the edge of the street, close to the
+      // channel (glim.ts EDGE): one steps onto a leaf from the road, and nobody rides in the water
+      const c = chain(list, (p) => [-p[2], 0, p[0]], (p) => bough.half(along(p)) * EDGE - trough - BROAD - 0.3);
       yield;
       this.creepers.push({ id: `creeper-${b}`, ...c, speed: 220, driver: { engine: "tendon", feed: `${b}-head`, shows: "a tendon-vine down the side of the bough, fed where the bough takes its glim" } });
     }
@@ -441,6 +480,11 @@ export class Machines {
     }
     return out;
   }
+  /** Where a leaf so far along the belt lies, and which way it goes: whoever rides it stands in its middle. */
+  leafAt(c: Creeper, d: number) {
+    const { p, dir } = pointOn(c.pts, c.cum, d);
+    return { p: [p[0], p[1] + 0.12, p[2]] as V3, dir };
+  }
   /** a pod leaves every few minutes, a whole number a day, four riders taking turns by the pod's own number */
   static PODS_A_DAY = 268;
   podTime(r: Runner) {
@@ -523,12 +567,9 @@ export class Machines {
       if (!c.tendon) {
         c.tendon = [];
         for (let d = 0; d <= L; d += 3) {
-          const a = pointOn(c.pts, c.cum, Math.min(d, L * 0.9999));
-          const i = Math.min(c.out.length - 1, Math.round(d / (L / c.out.length)));
-          const o = c.out[i];
+          const at = Math.min(d, L * 0.9999);
           // along the outer rim of the leaves
-          const k = 1 + (BROAD - 0.1) / Math.hypot(o[0], o[2]);
-          c.tendon.push([a.p[0] + o[0] * k, a.p[1] + 0.12, a.p[2] + o[2] * k]);
+          c.tendon.push(add(add(pointOn(c.pts, c.cum, at).p, mul(pointOn(c.out, c.cum, at).p, BROAD - 0.1)), [0, 0.12, 0]));
         }
         const xs = c.tendon;
         c.mid = [xs.reduce((s, p) => s + p[0], 0) / xs.length, xs.reduce((s, p) => s + p[1], 0) / xs.length, xs.reduce((s, p) => s + p[2], 0) / xs.length];
@@ -540,15 +581,12 @@ export class Machines {
         // where this leaf is now, roughly, before working it out
         const rough = c.tendon[Math.min(c.tendon.length - 1, Math.floor(leaf.d / 3))];
         if (far(rough, E) > 145) continue;
-        const up = pointOn(c.pts, c.cum, leaf.d);
-        if (far(up.p, E) > 140) continue;
-        const i = Math.min(c.out.length - 1, Math.round(leaf.d / (L / c.out.length)));
-        const o = c.out[i];
-        const p: V = [up.p[0] + o[0], up.p[1] + 0.12, up.p[2] + o[2]];
+        const { p, dir } = this.leafAt(c, leaf.d);
+        if (far(p, E) > 140) continue;
         sink.ball(p, [BROAD, 0, 0], [0, 0.07, 0], [0, 0, BROAD], 0x4f8a2e);
         if (leaf.rider >= 0 && far(p, E) < 55) {
           const who = this.riders.get(c.id)![leaf.rider];
-          figure(sink, who, { p, face: Math.atan2(up.dir[0], up.dir[2]), act: "watch", load: "none", walked: 0, moving: false }, t, night);
+          figure(sink, who, { p, face: Math.atan2(dir[0], dir[2]), act: "watch", load: "none", walked: 0, moving: false }, t, night);
         }
       }
       // the tendon itself, along the outer edge, pulsing with the glim that feeds it
