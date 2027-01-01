@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 /**
- * The hand on Lavahold's picture (src/deep/mount.ts): the real city with its pointer and its keys, and a card that draws nothing.
+ * The hand on Lavahold's picture: the real city (src/deep/mount.ts) under the pointer and the keys that all cities share
+ * (src/controls.ts), and a card that draws nothing.
  * Where the picture goes is worked out in src/deep/camera.ts and tested in deep-steer.test.ts.
  */
 import { afterAll, beforeAll, expect, test, vi } from "vitest";
@@ -8,7 +9,7 @@ import { fakeDeep } from "../dev/deep-fake";
 import type { DeepHandle } from "../src/deep/mount";
 import { BUILDINGS } from "../src/deep/register";
 import { ground } from "../src/deep/stone";
-import { PACE } from "../src/controls";
+import { cityControls, NEAR_MIDDLE, PACE } from "../src/controls";
 
 vi.mock("three", async (real) => {
   const T = await real<typeof import("three")>();
@@ -43,6 +44,7 @@ vi.mock("three/examples/jsm/postprocessing/EffectComposer.js", () => ({
 const SIZE = { width: 1280, height: 540 };
 let city: DeepHandle;
 let canvas: HTMLCanvasElement;
+let loose: () => void;
 /** what was pressed last */
 let chosen = "";
 beforeAll(async () => {
@@ -58,9 +60,22 @@ beforeAll(async () => {
   Object.defineProperties(canvas, { clientWidth: { value: SIZE.width }, clientHeight: { value: SIZE.height } });
   const overlay = document.body.appendChild(document.createElement("div"));
   const { mountDeep } = await import("../src/deep/mount");
-  city = mountDeep(canvas, await fakeDeep().state(), { overlay, inset: { left: 0, top: 0, right: 400, bottom: 60 }, onSelect: (x) => void (chosen = x.id), onPlayed() {} })!;
+  city = mountDeep(canvas, await fakeDeep().state(), { overlay, inset: { left: 0, top: 0, right: 400, bottom: 60 }, onSelect() {}, onPlayed() {} })!;
+  loose = cityControls(canvas, {
+    ...city.desk,
+    riding: () => false,
+    // (as the page's desk asks it, src/city/desk.ts)
+    press: (x, y, slack) => {
+      const hit = city.desk.at(...(slack === NEAR_MIDDLE ? city.desk.middle() : ([x, y] as const)), slack);
+      chosen = hit?.kind === "building" ? hit.id : "";
+    },
+    hover: () => false,
+    climb: () => false,
+    back: () => false,
+  });
 }, 120_000);
 afterAll(() => {
+  loose?.();
   city?.destroy();
   vi.unstubAllGlobals();
 });
