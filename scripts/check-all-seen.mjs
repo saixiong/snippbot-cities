@@ -23,7 +23,7 @@ const CITIES = {
   lavahold: 773,
   northhold: 758,
   zionnel: 854,
-  labyrinth: 826,
+  labyrinth: 828,
 };
 // (older notes end with the word `one`, for the one interface: there is no other any more)
 const words = process.argv.slice(2).filter((a) => a !== "one");

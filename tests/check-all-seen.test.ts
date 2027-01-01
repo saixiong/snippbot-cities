@@ -57,50 +57,50 @@ const run = (city: { n: number; fault?: string }, ...more: string[]) => {
 };
 describe("from outside", () => {
   it("passes a city whose every building was gone to and is named there", () => {
-    const { ends, says } = run({ n: 826 });
-    expect(says).toContain("826 seen from outside (0 at one or two points only, 0 not in the middle)");
+    const { ends, says } = run({ n: 828 });
+    expect(says).toContain("828 seen from outside (0 at one or two points only, 0 not in the middle)");
     expect(ends).toBe(0);
   });
   it.each([
     ["an empty list", { n: 0 }, "ONLY 0"],
-    ["a list with one building missing", { n: 825 }, "ONLY 825"],
-    ["a flight that leads to another building", { n: 826, fault: "elsewhere" }, "NOT GONE TO"],
-    ["one that leads nowhere", { n: 826, fault: "nowhere" }, "NOT GONE TO"],
-    ["one that opens instead of being seen from outside", { n: 826, fault: "open" }, "NOT GONE TO"],
-    ["a building that is named nowhere", { n: 826, fault: "hidden" }, "HIDDEN"],
+    ["a list with one building missing", { n: 827 }, "ONLY 827"],
+    ["a flight that leads to another building", { n: 828, fault: "elsewhere" }, "NOT GONE TO"],
+    ["one that leads nowhere", { n: 828, fault: "nowhere" }, "NOT GONE TO"],
+    ["one that opens instead of being seen from outside", { n: 828, fault: "open" }, "NOT GONE TO"],
+    ["a building that is named nowhere", { n: 828, fault: "hidden" }, "HIDDEN"],
   ])("ends with a fault for %s", (_, city, says) => {
     const got = run(city);
     expect(got.says).toContain(says);
     expect(got.ends).toBe(1);
   });
   it("passes a small building in the middle, between the points of the net", () => {
-    const { ends, says } = run({ n: 826, fault: "small" });
-    expect(says).toContain("826 seen from outside (0 at one or two points only, 0 not in the middle)");
+    const { ends, says } = run({ n: 828, fault: "small" });
+    expect(says).toContain("828 seen from outside (0 at one or two points only, 0 not in the middle)");
     expect(ends).toBe(0);
   });
   it.each([
     ["aside", 'ASIDE {"id":"home-7"'],
     ["little", 'LITTLE {"id":"home-7"'],
   ])("tells which building is seen %s, and passes", (fault, says) => {
-    const got = run({ n: 826, fault });
+    const got = run({ n: 828, fault });
     expect(got.says).toContain(says);
     expect(got.ends).toBe(0);
   });
 });
 describe("inside", () => {
   it("passes a city whose every building opens", () => {
-    const { ends, says } = run({ n: 826 }, "inside");
-    expect(says).toContain("826 opened, 0 have no rooms, 0 didn't open");
+    const { ends, says } = run({ n: 828 }, "inside");
+    expect(says).toContain("828 opened, 0 have no rooms, 0 didn't open");
     expect(ends).toBe(0);
   });
   it("passes one that the drawing says has no rooms, and counts it apart", () => {
-    const { ends, says } = run({ n: 826, fault: "bare" }, "inside");
-    expect(says).toContain("825 opened, 1 have no rooms, 0 didn't open");
+    const { ends, says } = run({ n: 828, fault: "bare" }, "inside");
+    expect(says).toContain("827 opened, 1 have no rooms, 0 didn't open");
     expect(ends).toBe(0);
   });
   it.each([
-    ["one that lists no floors", { n: 826, fault: "shut" }, `DOESN'T OPEN {"id":"home-7"`],
-    ["a list with one building missing", { n: 825 }, "ONLY 825"],
+    ["one that lists no floors", { n: 828, fault: "shut" }, `DOESN'T OPEN {"id":"home-7"`],
+    ["a list with one building missing", { n: 827 }, "ONLY 827"],
   ])("ends with a fault for %s", (_, city, says) => {
     const got = run(city, "inside");
     expect(got.says).toContain(says);
