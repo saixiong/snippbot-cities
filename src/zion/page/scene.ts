@@ -1,13 +1,9 @@
 /**
- * Every call the page makes into the drawn city goes through this file. The page knows only `ZionScene`; behind it
- * stands the real canyon (`real.ts`: the lead's world with rooms, life and the far land) wherever WebGL works, and the
- * flat stand-in map (`standin.ts`) in tests, with `?stand` in the address, or where the canyon can't be drawn. Places
- * are named by the rules' ids: eggline stops, skins, the places of `data/zionnel.json`, and the register's homes.
+ * What the drawn canyon (`real.ts`) answers and does. Places are named by the rules' ids: eggline stops, skins, the places
+ * of `data/zionnel.json`, and the register's homes.
  */
 import type { RideName } from "./rides";
 import type { ZionState } from "./types";
-import { RealScene } from "./real";
-import { StandIn } from "./standin";
 
 export { RIDES, type RideName } from "./rides";
 
@@ -55,21 +51,7 @@ export interface ZionScene {
   shot(): string | null;
   /** the name of a building the rules don't name (a home of the register), or null */
   name?(id: string): string | null;
-  /** the drawing is made and draws (the stand-in always; the canyon once it is built) */
+  /** the drawing is made and draws */
   ready?: boolean;
   destroy(): void;
-}
-
-/** The drawn city on this canvas. `small`: a phone or a slow card, with cheaper fog (never none). */
-export function makeScene(canvas: HTMLCanvasElement, small: boolean): ZionScene {
-  const ua = globalThis.navigator?.userAgent ?? "";
-  const stand = /jsdom/.test(ua) || new URLSearchParams(globalThis.location?.search ?? "").has("stand");
-  if (!stand)
-    try {
-      return new RealScene(canvas, small);
-    } catch (e) {
-      // No WebGL here (the canvas got no context, so it can still take a flat one): the stand-in map.
-      console.warn("The canyon can't be drawn here; the stand-in map is shown.", e);
-    }
-  return new StandIn(canvas, small);
 }

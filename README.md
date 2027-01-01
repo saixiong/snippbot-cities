@@ -69,7 +69,7 @@ python3 -m venv .venv    # on Windows: py -m venv .venv
 .venv/bin/pytest         # the rules and the servers; on Windows: .venv\Scripts\pytest
 ```
 
-With a city running, `node scripts/check-city-controls.mjs labyrinth http://127.0.0.1:5201/ pictures one` goes through all of
+With a city running, `node scripts/check-city-controls.mjs labyrinth http://127.0.0.1:5201/ pictures` goes through all of
 its interface in a real browser (`pnpm exec playwright install chromium` first).
 
 Some comments name measuring tools in `dev/` that aren't part of this repository.

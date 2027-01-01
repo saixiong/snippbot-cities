@@ -6,33 +6,8 @@ controls. Where the two files seem to differ, that one counts.
 
 ## What the browser check has learned
 
-- `node scripts/check-city-controls.mjs <city> <url> <folder> one` does the same steps in a real browser for each city, on
-  the page of the one interface. Without `one` it checks a city's own older page, as long as there is one (55 steps, two
-  fewer in High Skerry and Lavahold, which show a building alone, and one more in Labyrinth). What it learned, and why each
-  of these is in it:
-  - The first 50 steps passed in Labyrinth while one couldn't open buildings one could see, and while the view jumped by up
-    to 47.6 degrees where a turn passed a trunk. Every drag in them went dead straight. So now a hand that trembles by a
-    pixel turns the city all the way round at five places, and moves it to the side and back: it ends where it began,
-    never leaps, and never tilts or goes nearer where it only moves.
-  - Those steps passed once on a page that had stopped for good. So the view must be seen to turn the whole way, and
-    something must have been in its way (a trunk, a roof, the island's edge), or the step fails.
-  - A step that found nothing in its way says so and fails. Zionnel's did when nothing was wrong with the city: from none of
-    the views it began in did a hand to the side meet a rock. A city with tall things needs two or three views of its own
-    between them (`close` in the script); all of those are tried, whatever the others met.
-  - Where a hand that comes after another one begins is a step of its own ("one hand after another"): it looks for a place where a
-    rock, a trunk or a roof lifts the view, and tries there what a visitor does next: up, there and back, round a corner. In
-    every city but High Skerry that found faults that single drags hadn't.
-  - Faults of the check itself look like faults of a city. An arrow key goes by the view as it is drawn, so a key waits until a
-    zoom has ended. A hand needs a few pixels before it is plain where it turns to: they are measured apart. What stops a hand
-    has to stop the next one too, or it was no wall. A window 764 pixels wide is a phone's when it is higher than wide. While a
-    city's programs are compiled the browser may have no picture to give.
-  - At 1280 x 800 with the server answering all was well, and an audit still found 16 faults: on a phone, in a narrow or low
-    window, and when the server or the graphics card failed. So the script also goes through other sizes of the page, and
-    looks at a phone whose server doesn't answer.
-  - A press on the ground makes that point the middle. Where a city can say what is drawn at a point (Zionnel, Labyrinth),
-    that very point must be there, and still after Enter; elsewhere Enter must change next to nothing.
-  - Whether what the picture says is there really is: in Labyrinth a step compares it with the triangles; Zionnel has
-    `dev/zion-depth.mjs` for it.
+- `node scripts/check-city-controls.mjs <city> <url> <folder>` does the same steps in a real browser for each city, on
+  the page of the one interface.
 - The jump is measured with normal motion, by the page itself at every picture. Up or down by at most 3.6 degrees for each
   sixtieth of a second that the picture took, up to three of them, so 10.8 in a picture of a slow computer; in Labyrinth 3.6
   in any picture. The eye goes at most 6 % of the way across the round for each sixtieth. High Skerry lifts the whole

@@ -1,6 +1,6 @@
 /**
  * How one eye goes through the cavern: springs for every number, and what is in its way. The solids here are simple
- * ones (boxes, posts, balls); `tests/deep-page.test.tsx` flies between them.
+ * ones (boxes, posts, balls); `tests/deep-hand.test.ts` flies between them.
  */
 import { along, BRIDGES, PILLARS } from "./plan";
 import { clamp, corners, mix, reach, type P3 } from "./base";

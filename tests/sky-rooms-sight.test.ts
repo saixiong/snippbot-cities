@@ -15,7 +15,7 @@ import type { Level } from "../src/sky/levels";
 import { depth } from "../src/sky/shape";
 import { asked, bodyOf, IDS, levels, mats } from "./model";
 
-/** The canvas at 1280 x 800 under the page's bar, and what covers it inside a house of many floors (SkyView). */
+/** The canvas at 1280 x 800 under the page's bar, and what covers it inside a house of many floors. */
 const [W, H] = [1280, 695];
 const INSET = { left: 200, right: 385 + 20, top: 10, bottom: 10 };
 const FOV = 30;

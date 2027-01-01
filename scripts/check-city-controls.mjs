@@ -2,12 +2,11 @@
  * The one interface of all cities (docs/SPEC_CITY_INTERFACE.md), tried in a real browser with a real mouse, keys
  * and fingers. The same steps for every city.
  *
- *   node scripts/check-city-controls.mjs <city> <url> [folder for pictures] [one] [only these parts]
+ *   node scripts/check-city-controls.mjs <city> <url> [folder for pictures] [only these parts]
  *
  * The last is for work on the check: a piece of a part's name. What such a run says is no proof of a city.
  *
- * With `one` the page is the shared interface (src/city), which is asked the same way in every city. Without it, it is the
- * city's page from before, and how that is asked is in CITIES below. Ends with 1 when any check fails or can't be made.
+ * Ends with 1 when any check fails or can't be made.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -23,7 +22,10 @@ for (const from of [
     /* the next one */
   }
 }
-const [city, url, out = "", one = "", only = ""] = process.argv.slice(2);
+const [city, url, out = "", ...more] = process.argv.slice(2);
+/** Every city has the one interface. The word is still taken, as older notes give it. */
+const one = "one";
+const only = more.find((a) => a !== one) ?? "";
 /**
  * What the page of each city answers. `cam()`: { eye, way } (where the eye is, and the way it looks). `seen()`: `what`
  * is "city", "outside" or "inside", with the building's `id` and its `floor`. `way`: the words of the hover button.
@@ -259,7 +261,7 @@ if (!c || !url) {
   console.log(
     "node scripts/check-city-controls.mjs <" +
       Object.keys(CITIES).join("|") +
-      "> <url> [folder] [one]",
+      "> <url> [folder]",
   );
   process.exit(2);
 }
