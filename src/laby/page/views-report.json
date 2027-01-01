@@ -1,0 +1,249 @@
+{
+ "before": [
+  {
+   "id": "home-44",
+   "fine": 15
+  },
+  {
+   "id": "home-57",
+   "fine": 4
+  },
+  {
+   "id": "home-62",
+   "fine": 6
+  },
+  {
+   "id": "home-78",
+   "fine": 10
+  },
+  {
+   "id": "home-93",
+   "fine": 54
+  },
+  {
+   "id": "home-96",
+   "fine": 15
+  },
+  {
+   "id": "home-110",
+   "fine": 21
+  },
+  {
+   "id": "home-113",
+   "fine": 23
+  },
+  {
+   "id": "home-114",
+   "fine": 22
+  },
+  {
+   "id": "home-118",
+   "fine": 15
+  },
+  {
+   "id": "home-126",
+   "fine": 14
+  },
+  {
+   "id": "home-136",
+   "fine": 14
+  },
+  {
+   "id": "home-140",
+   "fine": 14
+  },
+  {
+   "id": "home-145",
+   "fine": 16
+  },
+  {
+   "id": "home-150",
+   "fine": 45
+  },
+  {
+   "id": "home-155",
+   "fine": 16
+  },
+  {
+   "id": "home-163",
+   "fine": 23
+  },
+  {
+   "id": "home-167",
+   "fine": 23
+  },
+  {
+   "id": "home-168",
+   "fine": 18
+  },
+  {
+   "id": "home-173",
+   "fine": 16
+  },
+  {
+   "id": "home-176",
+   "fine": 11
+  },
+  {
+   "id": "home-178",
+   "fine": 51
+  },
+  {
+   "id": "home-198",
+   "fine": 16
+  },
+  {
+   "id": "home-200",
+   "fine": 13
+  },
+  {
+   "id": "home-206",
+   "fine": 50
+  },
+  {
+   "id": "home-221",
+   "fine": 27
+  },
+  {
+   "id": "home-241",
+   "fine": 6
+  },
+  {
+   "id": "home-246",
+   "fine": 19
+  },
+  {
+   "id": "home-248",
+   "fine": 25
+  },
+  {
+   "id": "home-249",
+   "fine": 46
+  },
+  {
+   "id": "home-253",
+   "fine": 16
+  },
+  {
+   "id": "home-254",
+   "fine": 13
+  },
+  {
+   "id": "home-258",
+   "fine": 14
+  },
+  {
+   "id": "home-260",
+   "fine": 16
+  },
+  {
+   "id": "home-271",
+   "fine": 13
+  },
+  {
+   "id": "home-276",
+   "fine": 15
+  },
+  {
+   "id": "home-279",
+   "fine": 28
+  },
+  {
+   "id": "home-296",
+   "fine": 26
+  },
+  {
+   "id": "home-297",
+   "fine": 27
+  },
+  {
+   "id": "home-343",
+   "fine": 11
+  },
+  {
+   "id": "home-481",
+   "fine": 12
+  },
+  {
+   "id": "home-576",
+   "fine": 13
+  },
+  {
+   "id": "home-578",
+   "fine": 12
+  },
+  {
+   "id": "home-583",
+   "fine": 13
+  },
+  {
+   "id": "home-587",
+   "fine": 11
+  },
+  {
+   "id": "home-597",
+   "fine": 13
+  },
+  {
+   "id": "home-599",
+   "fine": 13
+  },
+  {
+   "id": "home-609",
+   "fine": 15
+  },
+  {
+   "id": "home-611",
+   "fine": 13
+  },
+  {
+   "id": "home-620",
+   "fine": 12
+  },
+  {
+   "id": "home-639",
+   "fine": 13
+  },
+  {
+   "id": "home-683",
+   "fine": 9
+  },
+  {
+   "id": "home-688",
+   "fine": 10
+  },
+  {
+   "id": "home-725",
+   "fine": 31
+  },
+  {
+   "id": "bowl",
+   "fine": 9
+  },
+  {
+   "id": "drumcap",
+   "fine": 5
+  },
+  {
+   "id": "gills",
+   "fine": 5
+  },
+  {
+   "id": "steeping",
+   "fine": 2
+  },
+  {
+   "id": "ward",
+   "fine": 12
+  },
+  {
+   "id": "upside",
+   "fine": 11
+  },
+  {
+   "id": "stair",
+   "fine": 9
+  }
+ ],
+ "hard": []
+}

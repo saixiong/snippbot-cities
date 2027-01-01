@@ -1,0 +1,1131 @@
+/* The one look of every city's page. A city's theme is one class that sets the variables below, and nothing else: the same
+   button is in the same place and as big in every city. `cv-` is the frame; `tv-` are the small parts of react/ui.tsx. */
+/* What a theme sets: this is High Skerry's silver and teal. (`:where` counts for nothing, so a theme wins in whichever order
+   the two files come.) */
+:where(.cv-root) {
+  --city-scheme: dark;
+  --city-back: #090b12; /* behind the picture, until it is there */
+  --city-panel: rgba(13, 16, 25, 0.88); /* the panel, menus and lists over the picture */
+  --city-solid: #10131d; /* the bar, messages, dialogs */
+  --city-line: rgba(148, 163, 196, 0.2);
+  --city-edge: rgba(160, 175, 208, 0.62); /* round what one types in */
+  --city-ink: #eef2fa;
+  --city-soft: #a6b1c7; /* the second line of everything */
+  --city-hover: rgba(148, 163, 196, 0.14);
+  --city-main: #2fc7b3; /* the button that matters most, and "See Inside" */
+  --city-main-hover: #5eead4;
+  --city-main-ink: #04211d;
+  --city-pick: #1d4a4a; /* what is chosen or on */
+  --city-pick-line: rgba(94, 234, 212, 0.55);
+  --city-tint: rgba(94, 234, 212, 0.12); /* behind how something stands now */
+  --city-accent: #5eead4; /* names to press, the ring round what has the keys */
+  --city-ring: var(--city-main-hover); /* on the picture itself, where a finger pressed */
+  --city-warn: #ffc98d;
+  --city-bad: #ff9dac;
+  --city-font: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --city-title: var(--city-font);
+  --city-round: 16px;
+  --city-blur: blur(18px) saturate(1.2);
+}
+.cv-root {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 320px;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--city-back);
+  color: var(--city-ink);
+  color-scheme: var(--city-scheme);
+  font: 400 13.5px/1.5 var(--city-font);
+  letter-spacing: normal;
+  text-align: left;
+}
+.cv-root *,
+.cv-root *::before,
+.cv-root *::after {
+  box-sizing: border-box;
+}
+.cv-root :where(p, h1, h2, h3, ul, dl, dd, dt, figure, fieldset, legend) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.cv-root :where(ul) {
+  list-style: none;
+}
+.cv-root :where(button, input, select, textarea) {
+  margin: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+}
+.cv-root :where(button, summary, select, input[type="checkbox"], input[type="range"]) {
+  cursor: pointer;
+}
+.cv-root
+  :where(button, input, select, textarea, summary, canvas, [tabindex]):focus-visible {
+  outline: 2px solid var(--city-accent);
+  outline-offset: 2px;
+}
+.cv-root .cv-canvas:focus-visible {
+  outline-offset: -3px;
+}
+.cv-root .cv-body:focus,
+.cv-root .tv-dialog:focus {
+  outline: none;
+}
+.cv-soft {
+  color: var(--city-soft);
+  font-size: 12.5px;
+}
+.cv-glass {
+  background: var(--city-panel);
+  backdrop-filter: var(--city-blur);
+  border: 1px solid var(--city-line);
+  border-radius: var(--city-round);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+}
+.cv-lost {
+  display: grid;
+  place-items: center;
+}
+.cv-lost > div > * + *,
+.cv-body [role="alert"] > * + * {
+  margin-top: 10px;
+}
+
+/* ------------------------------------------------------------ the bar on top, so that no button is ever on the model */
+.cv-top {
+  position: relative;
+  z-index: 3;
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 22px;
+  padding: 9px 20px;
+  background: var(--city-solid);
+  border-bottom: 1px solid var(--city-line);
+}
+.cv-head {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-width: 0;
+}
+.cv-title {
+  min-width: 0;
+}
+.cv-title h1 {
+  font: 700 16px/1.4 var(--city-title);
+  letter-spacing: -0.01em;
+}
+.cv-title p {
+  color: var(--city-soft);
+  font-size: 12px;
+}
+.cv-clock {
+  min-width: 116px;
+  font-size: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+.cv-sky {
+  display: grid;
+  align-content: center;
+  min-height: 38px;
+  padding: 3px 10px 4px;
+  border: 1px solid var(--city-line);
+  border-radius: calc(var(--city-round) * 0.62);
+  background: var(--city-hover);
+  text-align: left;
+  white-space: nowrap;
+}
+.cv-sky:hover {
+  border-color: var(--city-edge);
+}
+.cv-sky b {
+  font-size: 13px;
+  line-height: 1.35;
+}
+.cv-sky span {
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--city-soft);
+}
+.cv-alarm {
+  border-color: var(--city-bad);
+}
+.cv-nav {
+  flex: 1 1 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.cv-buttons {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: inherit;
+}
+/* A row that goes on to the side where there is no room for all of it, and fades there. It never gets a second line: that would
+   move the picture whenever a building opens. */
+.cv-strip {
+  --before: 0px;
+  --after: 0px;
+  overflow: auto hidden;
+  scrollbar-width: none;
+  /* (room for the ring round what has the keys) */
+  margin: -4px;
+  padding: 4px;
+}
+.cv-strip > * {
+  flex: none;
+}
+.cv-strip[data-more~="before"] {
+  --before: 34px;
+}
+.cv-strip[data-more~="after"] {
+  --after: 34px;
+}
+.cv-strip[data-more~="before"],
+.cv-strip[data-more~="after"] {
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 var(--before),
+    #000 calc(100% - var(--after)),
+    transparent
+  );
+}
+.cv-one .cv-nav,
+.cv-low .cv-nav {
+  flex-basis: 0;
+}
+.cv-here {
+  display: grid;
+  max-width: 340px;
+  padding: 0 8px;
+  line-height: 1.3;
+}
+.cv-head .cv-here {
+  padding-left: 18px;
+  border-left: 1px solid var(--city-line);
+}
+.cv-here b {
+  font-size: 15px;
+}
+.cv-here span {
+  font-size: 12px;
+  color: var(--city-soft);
+}
+.cv-turns {
+  display: flex;
+  margin-left: auto;
+  border: 1px solid var(--city-line);
+  border-radius: calc(var(--city-round) * 0.62);
+}
+.cv-turns button {
+  width: 36px;
+  height: 32px;
+  border: 0;
+  border-radius: calc(var(--city-round) * 0.55);
+  background: none;
+  font-size: 18px;
+  line-height: 1;
+}
+.cv-turns button:hover {
+  background: var(--city-hover);
+}
+.cv-turns button[aria-pressed="true"] {
+  background: var(--city-pick);
+}
+
+/* ------------------------------------------------------------ menus */
+.cv-menu {
+  position: absolute;
+  z-index: 7;
+  width: 320px;
+  max-width: calc(100% - 20px);
+  max-height: 70%;
+  overflow-y: auto;
+  padding: 7px;
+  background: var(--city-solid);
+  animation: cv-rise 0.18s ease-out;
+}
+.cv-menu h3 {
+  padding: 8px 10px 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--city-soft);
+}
+.cv-menu > .tv-row,
+.cv-menu > .cv-hour,
+.cv-menu > p {
+  margin: 4px 5px 9px;
+}
+.cv-item {
+  display: grid;
+  width: 100%;
+  padding: 7px 10px 8px;
+  border: 0;
+  border-radius: calc(var(--city-round) * 0.55);
+  background: none;
+  text-align: left;
+}
+.cv-item span {
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--city-soft);
+}
+.cv-item:hover,
+.cv-item[aria-pressed="true"] {
+  background: var(--city-hover);
+}
+.cv-item[aria-disabled="true"] {
+  cursor: default;
+  background: none;
+  color: var(--city-soft); /* why it doesn't go is to be read */
+}
+.cv-hour {
+  display: grid;
+  gap: 5px;
+}
+.cv-hour b {
+  font-variant-numeric: tabular-nums;
+}
+.cv-hour input {
+  width: 100%;
+  accent-color: var(--city-main);
+}
+
+/* ------------------------------------------------------------ the picture, and what stands on it */
+.cv-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.cv-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+  transition: opacity 0.8s;
+}
+.cv-canvas[aria-hidden="true"] {
+  opacity: 0;
+}
+.cv-over {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  overflow: hidden;
+  pointer-events: none;
+}
+.cv-name,
+.cv-tag b {
+  padding: 1px 10px 2px;
+  border-radius: 99px;
+  background: var(--city-solid);
+  color: var(--city-ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.cv-name {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 0 8px 1px;
+  font-size: 12px;
+  opacity: 0.86;
+}
+/* One that made room for another has a line down to whose it is. */
+.cv-name::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 1px;
+  height: var(--up, 0);
+  background: var(--city-ink);
+  opacity: 0.6;
+}
+/* The name of what the pointer rests on, over its top. The press itself is the canvas's (desk.ts). */
+.cv-tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  max-width: 280px;
+  text-align: center;
+  animation: cv-fade 0.16s;
+}
+.cv-see {
+  padding: 7px 16px 8px;
+  border-radius: 99px;
+  background: var(--city-main);
+  color: var(--city-main-ink);
+  font-weight: 700;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+}
+.cv-who b,
+.cv-told {
+  padding: 6px 12px 7px;
+  border: 1px solid var(--city-line);
+  border-radius: calc(var(--city-round) * 0.75);
+  background: var(--city-solid);
+  font-weight: 500;
+  white-space: normal;
+}
+.cv-who {
+  margin-top: -12px;
+}
+.cv-ring {
+  position: absolute;
+  width: 46px;
+  height: 46px;
+  margin: -23px 0 0 -23px;
+  border: 2px solid var(--city-ring);
+  border-radius: 50%;
+  animation: cv-ring 0.9s ease-out both;
+}
+@keyframes cv-ring {
+  from {
+    transform: scale(0.25);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+@keyframes cv-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes cv-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.cv-wait {
+  position: absolute;
+  left: calc((100% - var(--cv-panel)) / 2);
+  top: 34%;
+  width: 300px;
+  padding: 18px 20px;
+  transform: translateX(-50%);
+  text-align: center;
+}
+.cv-wait .tv-btn {
+  margin-top: 12px;
+}
+.cv-bar {
+  position: relative;
+  display: block;
+  height: 3px;
+  margin-top: 12px;
+  border-radius: 9px;
+  background: var(--city-line);
+  overflow: hidden;
+}
+.cv-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0 60% 0 0;
+  border-radius: 9px;
+  background: var(--city-main);
+  animation: cv-go 1.4s ease-in-out infinite alternate;
+}
+@keyframes cv-go {
+  to {
+    transform: translateX(150%);
+  }
+}
+/* What a long ride says of where it is. */
+.cv-caption {
+  position: absolute;
+  left: 20px;
+  bottom: 16px;
+  width: min(420px, calc(100% - var(--cv-panel) - 60px));
+  padding: 13px 17px 15px;
+}
+.cv-caption > * + * {
+  margin-top: 6px;
+}
+.cv-full .cv-caption {
+  width: min(420px, calc(100% - 40px));
+}
+
+/* ------------------------------------------------------------ floors of the house, or levels of the city */
+.cv-steps {
+  position: absolute;
+  left: 20px;
+  top: 12px;
+  width: 172px;
+  max-height: calc(100% - 24px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding: 5px;
+  display: grid;
+  gap: 2px;
+  animation: cv-rise 0.35s ease-out;
+}
+.cv-steps button {
+  display: grid;
+  padding: 5px 10px 6px;
+  border: 1px solid transparent;
+  border-radius: calc(var(--city-round) * 0.55);
+  background: none;
+  text-align: left;
+}
+.cv-steps button:hover {
+  background: var(--city-hover);
+}
+.cv-steps button[aria-pressed="true"] {
+  background: var(--city-pick);
+  border-color: var(--city-pick-line);
+}
+.cv-steps b {
+  font-size: 13px;
+  line-height: 1.35;
+}
+.cv-steps span {
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--city-soft);
+}
+.cv-steps button[aria-pressed="true"] span {
+  color: inherit;
+}
+
+/* ------------------------------------------------------------ the panel */
+.cv-panel {
+  position: absolute;
+  right: 20px;
+  top: 12px;
+  bottom: 12px;
+  width: var(--cv-panel);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.cv-tabs {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 9px 8px;
+  border-bottom: 1px solid var(--city-line);
+}
+.cv-tabs button {
+  flex: 1 0 auto;
+  padding: 7px 5px;
+  border: 0;
+  border-radius: calc(var(--city-round) * 0.55);
+  background: none;
+  color: var(--city-soft);
+  font-weight: 600;
+}
+.cv-tabs button:hover:not(:disabled) {
+  color: var(--city-ink);
+}
+.cv-tabs button[aria-selected="true"] {
+  background: var(--city-pick);
+  color: var(--city-ink);
+}
+.cv-banner {
+  flex: none;
+  padding: 9px 18px;
+  border-bottom: 1px solid var(--city-line);
+  color: var(--city-warn);
+  font-size: 12.5px;
+}
+.cv-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  padding: 16px 18px 20px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--city-line) transparent;
+  overflow-wrap: break-word;
+}
+.cv-body > * + * {
+  margin-top: 14px;
+}
+.cv-now {
+  padding: 10px 13px;
+  border-radius: calc(var(--city-round) * 0.75);
+  background: var(--city-tint);
+}
+.cv-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(94px, 1fr));
+  gap: 7px;
+}
+.cv-stats div {
+  padding: 8px 11px 9px;
+  border-radius: calc(var(--city-round) * 0.7);
+  background: var(--city-hover);
+}
+.cv-stats b {
+  display: block;
+  font-size: 17px;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+.cv-stats span {
+  font-size: 12px;
+  color: var(--city-soft);
+}
+.cv-facts > div {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 10px;
+  padding: 4px 0;
+}
+.cv-facts dt {
+  color: var(--city-soft);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+.cv-rows {
+  display: grid;
+  gap: 1px;
+}
+.cv-rows button,
+.cv-rows li > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  width: calc(100% + 18px);
+  margin: 0 -9px;
+  padding: 6px 9px;
+  border: 0;
+  border-radius: calc(var(--city-round) * 0.5);
+  background: none;
+  text-align: left;
+}
+.cv-rows button:hover {
+  background: var(--city-hover);
+}
+.cv-rows b {
+  font-weight: 600;
+}
+.cv-rows .tv-grow > span {
+  display: block;
+  color: var(--city-soft);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.cv-side {
+  flex: none;
+  max-width: 48%;
+  color: var(--city-soft);
+  text-align: right;
+  font-size: 12.5px;
+}
+.cv-cards {
+  display: grid;
+  gap: 8px;
+}
+.cv-card {
+  padding: 10px 13px 11px;
+  border: 1px solid var(--city-line);
+  border-radius: calc(var(--city-round) * 0.75);
+}
+.cv-card + .cv-card {
+  margin-top: 8px;
+}
+.cv-cards > .cv-card {
+  margin-top: 0;
+}
+.cv-card > * + * {
+  margin-top: 7px;
+}
+.cv-card-on {
+  background: var(--city-tint);
+}
+.cv-when {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  color: var(--city-soft);
+  font-size: 12.5px;
+}
+.cv-line figcaption {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.cv-line figcaption b {
+  font-variant-numeric: tabular-nums;
+}
+.cv-line figcaption .cv-soft {
+  min-width: 48px;
+  font-size: 12px;
+  text-align: right;
+}
+.cv-line svg {
+  display: block;
+  width: 100%;
+  height: 54px;
+  margin: 3px 0 6px;
+  touch-action: pan-y;
+}
+.cv-line svg * {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+.cv-ground {
+  stroke: var(--city-line);
+}
+.cv-cross {
+  stroke: var(--city-edge);
+}
+.cv-trace {
+  stroke: var(--city-accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.cv-dot {
+  stroke: var(--city-accent);
+  stroke-width: 8;
+  stroke-linecap: round;
+}
+.cv-wide {
+  overflow-x: auto;
+}
+.cv-wide table {
+  border-collapse: collapse;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.cv-wide caption {
+  color: var(--city-soft);
+  text-align: left;
+}
+.cv-wide :is(th, td) {
+  min-width: 62px;
+  padding: 5px 8px 5px 0;
+  border-bottom: 1px solid var(--city-line);
+  font-weight: 400;
+  text-align: right;
+  vertical-align: bottom;
+}
+.cv-wide tr > :first-child {
+  min-width: 34px;
+  text-align: left;
+}
+.cv-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.cv-agent {
+  padding-left: 10px;
+  border-left: 2px solid var(--city-accent);
+}
+.cv-fold summary {
+  font-weight: 600;
+  color: var(--city-soft);
+}
+.cv-fold[open] summary {
+  margin-bottom: 9px;
+}
+.cv-fold > * + * {
+  margin-top: 9px;
+}
+
+/* ------------------------------------------------------------ the small parts (react/ui.tsx) */
+.cv-root .tv-btn {
+  padding: 6px 13px 7px;
+  border: 1px solid var(--city-line);
+  border-radius: calc(var(--city-round) * 0.62);
+  background: var(--city-hover);
+  font-weight: 600;
+  line-height: 1.4;
+}
+.cv-root .tv-btn:hover {
+  border-color: var(--city-edge);
+}
+.cv-root .tv-btn[aria-pressed="true"],
+.cv-root .tv-btn[aria-expanded="true"] {
+  background: var(--city-pick);
+  border-color: var(--city-pick-line);
+}
+.cv-root .tv-btn-main {
+  background: var(--city-main);
+  border-color: transparent;
+  color: var(--city-main-ink);
+}
+.cv-root .tv-btn-main:hover {
+  background: var(--city-main-hover);
+}
+.cv-root .tv-btn-danger {
+  border-color: var(--city-bad);
+  color: var(--city-bad);
+}
+.cv-root .tv-btn-small {
+  padding: 4px 11px 5px;
+  font-size: 12.5px;
+}
+.cv-root .tv-btn[aria-disabled="true"] {
+  cursor: default;
+  opacity: 0.55;
+}
+.cv-root .tv-btn[aria-busy="true"] {
+  cursor: progress;
+}
+.cv-root .tv-link {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--city-accent);
+  font-weight: 600;
+  text-align: left;
+}
+.cv-root .tv-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.cv-root .tv-pill {
+  padding: 1px 9px 2px;
+  border-radius: 99px;
+  background: var(--city-hover);
+  color: var(--city-soft);
+  font-size: 12px;
+}
+.cv-root .tv-pill-teal {
+  background: var(--city-pick);
+  color: var(--city-ink);
+}
+.cv-root .tv-pill-amber {
+  color: var(--city-warn);
+}
+.cv-root .tv-pill-red {
+  color: var(--city-bad);
+}
+.cv-root .tv-note,
+.cv-root .tv-hint {
+  color: var(--city-soft);
+  font-size: 12.5px;
+}
+.cv-root .tv-note-warn {
+  color: var(--city-warn);
+}
+.cv-root .tv-note-bad,
+.cv-root .tv-error {
+  color: var(--city-bad);
+}
+.cv-root .tv-h2 {
+  font: 700 18px/1.35 var(--city-title);
+  letter-spacing: -0.01em;
+}
+.cv-root .tv-h2 small {
+  margin-left: 4px;
+  font: 500 12.5px/1.35 var(--city-font);
+  letter-spacing: 0;
+  color: var(--city-soft);
+}
+.cv-root .tv-h3 {
+  color: var(--city-soft);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.cv-root .tv-section {
+  padding-top: 8px;
+}
+.cv-root .tv-section > * + * {
+  margin-top: 9px;
+}
+.cv-root .tv-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cv-root .tv-wrap {
+  flex-wrap: wrap;
+}
+.cv-root .tv-end {
+  justify-content: flex-end;
+}
+.cv-root .tv-grow {
+  flex: 1;
+  min-width: 0;
+}
+.cv-root .tv-label {
+  margin-bottom: 5px;
+  color: var(--city-soft);
+  font-size: 12.5px;
+}
+.cv-root .tv-count {
+  font-variant-numeric: tabular-nums;
+}
+.cv-root .tv-too {
+  color: var(--city-bad);
+}
+.cv-root .tv-input {
+  width: 100%;
+  padding: 7px 11px 8px;
+  border: 1px solid var(--city-edge);
+  border-radius: calc(var(--city-round) * 0.62);
+  background: var(--city-hover);
+}
+.cv-root select.tv-input option {
+  background: var(--city-solid);
+  color: var(--city-ink);
+}
+.cv-root .tv-input::placeholder {
+  color: var(--city-soft);
+  opacity: 1;
+}
+
+/* ------------------------------------------------------------ the chat */
+.cv-say {
+  flex: none;
+  padding: 9px 12px 11px;
+  border-top: 1px solid var(--city-line);
+}
+.cv-say .tv-row {
+  align-items: flex-end;
+}
+.cv-say textarea.tv-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 38px;
+  resize: none;
+  overflow-y: auto;
+}
+.cv-at {
+  margin: 0 2px 6px;
+  color: var(--city-soft);
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cv-at b {
+  color: var(--city-accent);
+  font-weight: 600;
+}
+.cv-asked > * + * {
+  margin-top: 12px;
+}
+.cv-said > * + * {
+  margin-top: 8px;
+}
+.cv-said p {
+  white-space: pre-wrap;
+}
+.cv-said-you {
+  width: fit-content;
+  max-width: 88%;
+  margin-left: auto;
+  padding: 8px 12px;
+  border-radius: 14px 14px 4px;
+  background: var(--city-pick);
+}
+.cv-did {
+  padding-left: 10px;
+  border-left: 2px solid var(--city-accent);
+  color: var(--city-soft);
+  font-size: 12.5px;
+}
+.cv-made summary span {
+  display: block;
+  color: var(--city-soft);
+  font-size: 12.5px;
+}
+.cv-made ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  list-style: disc;
+  font-size: 12.5px;
+}
+.cv-made small {
+  color: var(--city-soft);
+}
+
+/* ------------------------------------------------------------ messages: in the corner by the panel, off the middle */
+.cv-toasts {
+  position: absolute;
+  z-index: 6;
+  left: 20px;
+  right: calc(var(--cv-panel) + 40px);
+  top: 12px;
+  display: grid;
+  justify-items: end;
+  pointer-events: none;
+}
+.cv-full .cv-toasts {
+  right: 20px;
+}
+.cv-toast {
+  max-width: 420px;
+  padding: 10px 16px;
+  border: 1px solid var(--city-pick-line);
+  border-radius: var(--city-round);
+  background: var(--city-solid);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.3);
+  animation: cv-rise 0.3s ease-out;
+}
+.cv-toast.cv-bad {
+  border-color: var(--city-bad);
+}
+
+/* ------------------------------------------------------------ less room: fewer words, one row of buttons to swipe */
+.cv-low .cv-top {
+  flex-wrap: nowrap;
+  padding-block: 4px;
+}
+.cv-low .cv-title {
+  flex: none;
+  white-space: nowrap;
+}
+.cv-narrow {
+  font-size: 14.5px;
+}
+.cv-narrow .cv-top {
+  flex-flow: column nowrap;
+  align-items: stretch;
+  gap: 7px;
+  padding: 8px 10px;
+}
+.cv-narrow .cv-title {
+  flex: 1;
+}
+.cv-narrow .cv-nav {
+  flex: none;
+  gap: 6px;
+}
+.cv-narrow .cv-nav .tv-btn {
+  padding: 8px 12px;
+  font-size: 13px;
+}
+.cv-narrow .cv-here {
+  max-width: 44vw;
+}
+.cv-narrow .cv-turns {
+  margin-left: 0;
+}
+.cv-narrow .cv-turns button {
+  width: 42px;
+  height: 36px;
+}
+.cv-narrow .cv-steps {
+  position: static;
+  width: auto;
+  max-height: none;
+  padding: 4px;
+  display: flex;
+  gap: 6px;
+}
+.cv-narrow .cv-steps button {
+  padding: 4px 11px 5px;
+  border-color: var(--city-line);
+  background: var(--city-hover);
+  white-space: nowrap;
+}
+.cv-narrow .cv-steps button[aria-pressed="true"] {
+  background: var(--city-pick);
+}
+/* The panel is a sheet at the bottom. */
+.cv-narrow .cv-panel {
+  left: 0;
+  right: 0;
+  top: auto;
+  bottom: 0;
+  width: auto;
+  height: var(--cv-sheet);
+  border-width: 1px 0 0;
+  border-radius: 18px 18px 0 0;
+  background: var(--city-solid);
+  padding-bottom: env(safe-area-inset-bottom, 0);
+  transition: height 0.25s ease-out;
+}
+.cv-grab {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin-bottom: -6px;
+}
+.cv-grab button {
+  width: 64px;
+  height: 30px;
+  border: 0;
+  background: none;
+  color: var(--city-soft);
+  font-size: 12px;
+}
+.cv-grab button:disabled {
+  opacity: 0.3;
+}
+.cv-narrow .cv-tabs button {
+  padding: 10px 4px;
+}
+.cv-narrow .cv-rows button {
+  padding: 9px;
+}
+.cv-narrow .tv-btn-small {
+  padding: 7px 12px;
+}
+.cv-narrow .tv-input {
+  /* smaller text makes phones zoom the page in when a box is tapped */
+  font-size: 16px;
+}
+.cv-narrow .cv-wait {
+  left: 50%;
+}
+.cv-narrow .cv-caption {
+  left: 10px;
+  right: 10px;
+  bottom: calc(var(--cv-sheet) + 8px);
+  width: auto;
+}
+.cv-narrow .cv-toasts {
+  left: 10px;
+  right: 10px;
+  top: 8px;
+  justify-items: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cv-root *,
+  .cv-root *::before,
+  .cv-root *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .cv-ring {
+    opacity: 0.8;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .cv-glass {
+    background: var(--city-solid);
+    backdrop-filter: none;
+  }
+}

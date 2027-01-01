@@ -1,0 +1,139 @@
+{
+ "stations": [
+  [
+   "choir",
+   "The Slow Choir",
+   "dawn",
+   224.3,
+   "hollow limbs that sing the hours"
+  ],
+  [
+   "laddering",
+   "The Laddering",
+   "dawn",
+   193.3,
+   "the great lifts"
+  ],
+  [
+   "kitchen",
+   "The Kitchen of a Hundred Hands",
+   "dawn",
+   136.9,
+   "where everyone eats"
+  ],
+  [
+   "looms",
+   "The Breathing Looms",
+   "dawn",
+   86,
+   "weave silk, rope and sails"
+  ],
+  [
+   "laugh",
+   "The Long Laugh",
+   "dusk",
+   216.5,
+   "pumps and gates of the slide that circles the Tree nine times"
+  ],
+  [
+   "stage",
+   "The Turning Stage",
+   "dusk",
+   170.1,
+   "a theater whose scenery grows during the play"
+  ],
+  [
+   "steeps",
+   "The Seven Steeps",
+   "dusk",
+   153.3,
+   "terraced baths"
+  ],
+  [
+   "seedhouse",
+   "The Seedhouse",
+   "dusk",
+   100.7,
+   "a library of seeds, each filed with its story"
+  ]
+ ],
+ "heart": 46.5,
+ "districts": [
+  [
+   "firstwater",
+   "Firstwater",
+   "#7fc6a4",
+   "wet stone and mint",
+   293.66,
+   "bole"
+  ],
+  [
+   "song",
+   "Song",
+   "#c9a83c",
+   "warm resin",
+   329.63,
+   "cap"
+  ],
+  [
+   "elsewhere",
+   "Elsewhere",
+   "#8fae3f",
+   "far-off smoke and orange peel",
+   392,
+   "bole"
+  ],
+  [
+   "tumble",
+   "Tumble",
+   "#4fae5a",
+   "crushed grass",
+   440,
+   "cap"
+  ],
+  [
+   "barter",
+   "Barter",
+   "#b98f4a",
+   "clove and beeswax",
+   493.88,
+   "bole"
+  ],
+  [
+   "supper",
+   "Supper",
+   "#a7b84a",
+   "broth and charred lime",
+   246.94,
+   "cap"
+  ],
+  [
+   "hands",
+   "Hands",
+   "#6f8f52",
+   "dye pots and cut cane",
+   220,
+   "bole"
+  ],
+  [
+   "underglow",
+   "The Underglow",
+   "#2f7d72",
+   "deep water and lilies",
+   146.83,
+   "reed"
+  ],
+  [
+   "crown",
+   "The Crown",
+   "#cfd766",
+   "sun on nectar",
+   587.33,
+   "skein"
+  ]
+ ],
+ "kindling": {
+  "from": 18.35,
+  "long": 2.6
+ }
+}

@@ -1,0 +1,25 @@
+/* Northhold's colours: basalt and rime. Dark stone with a cold edge, the light of the wall crystals for what one presses, and
+   warm rose, as on its own page, where something is chosen. */
+.city-northhold {
+  --city-back: #1a1c22;
+  --city-panel: rgba(22, 24, 30, 0.93);
+  --city-solid: #1e2128;
+  --city-line: rgba(143, 184, 216, 0.24);
+  --city-edge: rgba(143, 184, 216, 0.66);
+  --city-ink: #e8ecf2;
+  --city-soft: #b4c0d0;
+  --city-hover: rgba(143, 184, 216, 0.14);
+  --city-main: #a9cfe9;
+  --city-main-hover: #c9e4f6;
+  --city-main-ink: #10202c;
+  --city-pick: #4a3036;
+  --city-pick-line: #e8a0a8;
+  --city-tint: rgba(232, 160, 168, 0.12);
+  --city-accent: #a6d0ec;
+  --city-warn: #ffd0a0;
+  --city-bad: #ff9c9c;
+  --city-font: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --city-title: Optima, Candara, "Noto Sans", system-ui, sans-serif;
+  --city-round: 7px;
+  --city-blur: blur(6px);
+}

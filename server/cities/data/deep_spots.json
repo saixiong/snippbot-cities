@@ -1,0 +1,152 @@
+{
+ "dippers": [
+  37,
+  0,
+  3,
+  "gnome"
+ ],
+ "highpot": [
+  0,
+  -79,
+  5,
+  "orc"
+ ],
+ "hammers": [
+  44,
+  -65,
+  4,
+  "orc"
+ ],
+ "crusher": [
+  60,
+  -29,
+  3,
+  "troll"
+ ],
+ "smelter": [
+  78,
+  5,
+  4,
+  "orc"
+ ],
+ "cutter": [
+  57,
+  41,
+  4,
+  "gnome"
+ ],
+ "lungs": [
+  -41,
+  -71,
+  6,
+  "gnome"
+ ],
+ "hoist": [
+  -59,
+  -34,
+  3,
+  "troll"
+ ],
+ "glass": [
+  -80,
+  3,
+  3,
+  "goblin"
+ ],
+ "clock": [
+  -53,
+  41,
+  7,
+  "goblin"
+ ],
+ "engine": [
+  0,
+  73,
+  4,
+  "gnome"
+ ],
+ "sluice": [
+  7,
+  104,
+  2,
+  "goblin"
+ ],
+ "boiler": [
+  -48,
+  5,
+  4,
+  "troll"
+ ],
+ "spit": [
+  -34,
+  35,
+  2,
+  "orc"
+ ],
+ "lifts": [
+  48,
+  7,
+  8,
+  "gnome"
+ ],
+ "foundry": [
+  33,
+  40,
+  3,
+  "orc"
+ ],
+ "dock": [
+  97,
+  35,
+  11,
+  "gnome"
+ ],
+ "scales": [
+  -31,
+  81,
+  5,
+  "goblin"
+ ],
+ "edges": [
+  38,
+  80,
+  4,
+  "orc"
+ ],
+ "helm": [
+  0,
+  45,
+  3,
+  "orc"
+ ],
+ "patent": [
+  32,
+  62,
+  6,
+  "gnome"
+ ],
+ "bazaar": [
+  -31,
+  58,
+  4,
+  "goblin"
+ ],
+ "mushrooms": [
+  -85,
+  -47,
+  3,
+  "goblin"
+ ],
+ "ladder": [
+  26,
+  -91,
+  3,
+  "gnome"
+ ],
+ "dangle": [
+  -61,
+  81,
+  5,
+  "goblin"
+ ]
+}

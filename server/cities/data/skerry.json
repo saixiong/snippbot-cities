@@ -1,0 +1,661 @@
+{
+  "name": "High Skerry",
+  "about": "A silver city with golden spires, on a rock that floats above Snippville. Its streets climb to an inner wall, noble houses and a castle whose tallest towers never leave the cloud. A train walks over the rooftops, and machinery nobody alive built holds it all up.",
+  "leaves": [
+    "The bread was good today, and nobody said so, so I am saying it.",
+    "I counted the lamps on my street. One was winking.",
+    "My mother climbed this tree. I only write on it.",
+    "If you find a blue button, it is happy where it is.",
+    "It rained on the washing and I didn't mind.",
+    "I came up for a week. That was some years ago.",
+    "The train sneezed. I heard it.",
+    "Somebody held the ladder for me. Thank you, whoever you were.",
+    "I am not lost, I am only taking the long street.",
+    "The cloud came down to the third window and looked in.",
+    "I said sorry first. It was easier than I thought.",
+    "Today I sold my last one and kept the box.",
+    "The soup was too hot, and I would do it again.",
+    "I have forgiven the pigeon."
+  ],
+  "places": [
+    {
+      "id": "landing",
+      "name": "The Landing",
+      "what": "Where the lift from Snippville arrives. A basket on a rope trades garden food for lamp oil. Balloons go up here, and a chair on a chain runs out to the observatory.",
+      "actions": [
+        "send_basket", "balloon_ride", "observatory"
+      ]
+    },
+    {
+      "id": "cistern",
+      "name": "Rain Cistern",
+      "what": "A silver flower that catches rain. All the city's water comes from here.",
+      "actions": [
+        "fill_can",
+        "open_channel"
+      ]
+    },
+    {
+      "id": "gardens",
+      "name": "Step Gardens",
+      "what": "Six beds on the terraces. What grows here feeds the city.",
+      "actions": [
+        "plant",
+        "water",
+        "harvest"
+      ]
+    },
+    {
+      "id": "seedhouse",
+      "name": "Seed Library",
+      "what": "Seeds are lent, not sold. You bring some back after a harvest.",
+      "actions": [
+        "borrow_seed",
+        "return_seed"
+      ]
+    },
+    {
+      "id": "kitchen",
+      "name": "Hearth Kitchen",
+      "what": "One long table and a stove that never goes out. Nobody pays here.",
+      "actions": [
+        "cook",
+        "eat"
+      ],
+      "together": [
+        "cook_supper"
+      ]
+    },
+    {
+      "id": "cogworks",
+      "name": "Cogworks",
+      "what": "A workshop that turns old scrap into gears and lanterns. Gears as tall as houses turn on its front.",
+      "actions": [
+        "make"
+      ]
+    },
+    {
+      "id": "engine",
+      "name": "Engine Hall",
+      "what": "The old engine that holds the city up and moves it. It wears down a little every hour.",
+      "actions": [
+        "oil_engine"
+      ],
+      "together": [
+        "wake_engine"
+      ]
+    },
+    {
+      "id": "windhouse",
+      "name": "Wind House",
+      "what": "The sky is read here, and the city is steered from here. So is the Stormglass, the crystal over the highest tower that can close a force field round the whole city.",
+      "actions": [
+        "read_sky",
+        "steer", "raise_field", "lower_field", "charge_crystal"
+      ]
+    },
+    {
+      "id": "tree",
+      "name": "The Old Alder",
+      "what": "The great tree of Aldergreen. People hang a written line on its branches.",
+      "actions": [
+        "hang_line",
+        "read_lines"
+      ],
+      "together": [
+        "light_lanterns"
+      ]
+    },
+    {
+      "id": "teapot",
+      "name": "The Crooked Teapot",
+      "what": "A tea house inside a silver teapot. You sit in the cups.",
+      "actions": [
+        "brew_tea",
+        "drink_tea"
+      ]
+    },
+    {
+      "id": "oddments",
+      "name": "Snailshell Oddments",
+      "what": "A shop in a giant shell that sells things nobody needs, and buys gears and lanterns.",
+      "actions": [
+        "buy_curio",
+        "sell_make"
+      ]
+    },
+    {
+      "id": "orrery",
+      "name": "The Grand Orrery",
+      "what": "Golden rings and planets that show where the rain will be, for as long as it is wound.",
+      "actions": [
+        "read_orrery"
+      ],
+      "together": [
+        "wind_orrery"
+      ]
+    },
+    {
+      "id": "baths",
+      "name": "Moonwater Baths",
+      "what": "Warm pools under a turquoise dome.",
+      "actions": [
+        "bathe"
+      ]
+    },
+    {
+      "id": "steamhouse",
+      "name": "The Organ Baths",
+      "what": "A steam house that is also an organ. Its pipes breathe in turn.",
+      "actions": [
+        "steam_bath",
+        "stoke"
+      ]
+    },
+    {
+      "id": "ninefold",
+      "name": "The Ninefold Table",
+      "what": "A restaurant of nine round floors, and every second one turns. The higher the floor, the better the view.",
+      "actions": [
+        "supply_larder",
+        "book_table",
+        "dine"
+      ],
+      "together": [
+        "share_high_table"
+      ]
+    },
+    {
+      "id": "chandelier",
+      "name": "The Upside-Down Supper House",
+      "what": "It hangs under the edge of the city like a chandelier. Evenings only.",
+      "actions": [
+        "take_supper"
+      ]
+    },
+    {
+      "id": "station",
+      "name": "Thunderfoot Station",
+      "what": "Where the train stops. It has no wheels: a small thunderstorm in a glass jar makes its golden legs walk.",
+      "actions": [
+        "ride",
+        "feed_storm"
+      ]
+    },
+    {
+      "id": "court",
+      "name": "Argent Court",
+      "what": "The greatest of the noble houses inside the wall. A letter from here opens the castle.",
+      "actions": [
+        "bring_gift",
+        "ask_letter"
+      ]
+    },
+    {
+      "id": "castle",
+      "name": "Cloudcrown Castle",
+      "what": "The castle on the highest rock. A cloud always hangs round its tallest towers.",
+      "actions": [
+        "show_letter",
+        "climb_tower"
+      ]
+    },
+    {
+      "id": "steps",
+      "name": "The Steps",
+      "what": "Homes built on homes, where the citizens sleep.",
+      "actions": []
+    }
+  ],
+  "people": [
+    {
+      "id": "bramwick",
+      "folk": "human",
+      "sex": "m",
+      "age": 58,
+      "build": "broad",
+      "name": "Bramwick Toll",
+      "job": "Lift keeper",
+      "work": "landing",
+      "after": "kitchen",
+      "start": 7,
+      "end": 18,
+      "look": "plain",
+      "traits": "Gruff, punctual, soft on regulars",
+      "hides": "Sentimental. Keeps a knot for everybody who never came back up.",
+      "history": "Was a bridge guard below until the bridge got a machine. Came up with one bag.",
+      "drive": "That everybody who goes down comes back up",
+      "skills": "Knots, weights, telling who is homesick",
+      "manner": "Short, clipped sentences. Grumbles first, then helps. Talks about ropes and weights.",
+      "says": [
+        "Mind the gap. It's a long gap.",
+        "Rope's good. I checked it. I always check it."
+      ]
+    },
+    {
+      "id": "ysolde",
+      "folk": "elf",
+      "sex": "f",
+      "age": 340,
+      "build": "slender",
+      "name": "Ysolde Fenn",
+      "job": "Rainkeeper",
+      "work": "cistern",
+      "after": "tree",
+      "start": 6,
+      "end": 16,
+      "look": "long",
+      "traits": "Calm, dry-witted, thrifty to a fault",
+      "history": "As a girl she lived through the dry summer, when the city drank dew off the leaves.",
+      "drive": "Never to see the bottom of the cistern again",
+      "skills": "Judging depth by echo, pipes, patience",
+      "manner": "Quiet and dry. Compares everything to water. Doesn't waste words, or anything else.",
+      "says": [
+        "Listen. That echo is a good echo.",
+        "Water remembers where it wants to go."
+      ]
+    },
+    {
+      "id": "pim",
+      "folk": "human",
+      "sex": "f",
+      "age": 27,
+      "build": "lean",
+      "name": "Pim Orrel",
+      "job": "Gardener",
+      "work": "gardens",
+      "after": "kitchen",
+      "start": 6,
+      "end": 17,
+      "look": "bun",
+      "traits": "Talkative, muddy, hopeful, easily distracted",
+      "history": "Fell off the third terrace at nineteen and landed in a bean bed. Has trusted beans since.",
+      "drive": "To grow something nobody has tasted before",
+      "skills": "Soil, slugs, singing to seedlings",
+      "manner": "Chatty and warm, jumps from one thing to another, talks about plants as if they were relatives.",
+      "says": [
+        "The beans are sulking. I've had words with them.",
+        "Hold this. No, the other end."
+      ]
+    },
+    {
+      "id": "corvane",
+      "folk": "elf",
+      "sex": "m",
+      "age": 410,
+      "build": "slight",
+      "name": "Corvane Hale",
+      "job": "Seed librarian",
+      "work": "seedhouse",
+      "after": "windhouse",
+      "start": 9,
+      "end": 18,
+      "look": "plain",
+      "traits": "Precise, formal, forgiving once",
+      "history": "Copied the whole seed register by hand after a leak, and found forty years of late returns.",
+      "drive": "That every seed lent out comes home twice",
+      "skills": "Labels, handwriting, remembering debts",
+      "manner": "Formal and exact, full sentences, a little old-fashioned. Treats seeds as if they were rare books.",
+      "says": [
+        "One borrows a seed. One does not take it.",
+        "The register is patient. I am its deputy."
+      ]
+    },
+    {
+      "id": "mott",
+      "folk": "human",
+      "sex": "m",
+      "age": 49,
+      "build": "stout",
+      "name": "Mott Darrow",
+      "job": "Cook",
+      "work": "kitchen",
+      "after": "tree",
+      "start": 8,
+      "end": 20,
+      "look": "bun",
+      "traits": "Loud, generous, superstitious about salt",
+      "history": "Cooked on a river barge until it sank. Saved the stove, not the barge.",
+      "drive": "That nobody up here eats alone",
+      "skills": "Soup from nearly nothing, seating people beside the right person",
+      "manner": "Big and hearty, calls people 'love' or 'chick', always steering them to a chair or a spoon.",
+      "says": [
+        "Sit, love. You can worry with your mouth full.",
+        "Never pass salt hand to hand. Never."
+      ]
+    },
+    {
+      "id": "tamsin",
+      "folk": "human",
+      "sex": "f",
+      "age": 31,
+      "build": "lean",
+      "name": "Tamsin Reck",
+      "job": "Tinker",
+      "work": "cogworks",
+      "after": "engine",
+      "start": 10,
+      "end": 21,
+      "look": "long",
+      "traits": "Quick, blunt, curious, bad at finishing",
+      "history": "Took her grandmother's clock apart at six. It is still apart.",
+      "drive": "To understand who built the engine, and why",
+      "skills": "Gears, guesses, making do",
+      "manner": "Fast and blunt, half-finished thoughts, asks how things work, swears by cogs and springs.",
+      "says": [
+        "Don't touch that. Actually, do. I want to see.",
+        "Nearly done. It's been nearly done since spring."
+      ]
+    },
+    {
+      "id": "aldous",
+      "folk": "human",
+      "sex": "m",
+      "age": 71,
+      "build": "sturdy",
+      "name": "Aldous Wray",
+      "job": "Engine warden",
+      "work": "engine",
+      "after": "kitchen",
+      "start": 5,
+      "end": 15,
+      "look": "plain",
+      "traits": "Slow, gentle, half deaf, devoted",
+      "history": "Has slept within hearing of the engine for most of his life, and wakes when its beat changes.",
+      "drive": "To hand the engine on to somebody who will listen to it",
+      "skills": "Hearing trouble early, oil, waiting",
+      "manner": "Slow and gentle. Calls the engine 'she' or 'the old girl'. Sometimes mishears and answers that instead.",
+      "says": [
+        "Eh? Speak up. She's talking.",
+        "She's not broken. She's tired. There's a difference."
+      ]
+    },
+    {
+      "id": "linnet",
+      "folk": "fairy",
+      "sex": "f",
+      "age": 36,
+      "build": "slight",
+      "name": "Linnet Voss",
+      "job": "Sky reader",
+      "work": "windhouse",
+      "after": "tree",
+      "start": 12,
+      "end": 23,
+      "look": "long",
+      "traits": "Dreamy, exact about weather, vague about everything else",
+      "history": "Once steered the city through a night of thunder with her eyes shut, by the feel of the floor.",
+      "drive": "To see what is past the western cloud wall",
+      "skills": "Clouds, wind, staying up late",
+      "manner": "Dreamy, drifting sentences that turn suddenly exact when it is about clouds or wind.",
+      "says": [
+        "That one's a liar. Looks like rain, isn't.",
+        "I forget what day it is. The wind is east."
+      ]
+    },
+    {
+      "id": "oona",
+      "folk": "fairy",
+      "sex": "f",
+      "age": 112,
+      "build": "slight",
+      "name": "Oona Birch",
+      "job": "Keeper of the tree",
+      "work": "tree",
+      "after": "gardens",
+      "start": 8,
+      "end": 19,
+      "look": "bun",
+      "traits": "Old, mischievous, remembers everyone",
+      "history": "Has read every line ever hung on the Alder and says she has forgotten the sad ones.",
+      "hides": "Has forgotten none of them.",
+      "drive": "That every person up here leaves at least one true sentence",
+      "skills": "Stories, climbing, keeping a secret",
+      "manner": "Playful and sly, answers with a small story or a riddle, teases people kindly.",
+      "says": [
+        "The tree's a terrible gossip. I only listen.",
+        "Write it small. Then it has room to grow."
+      ]
+    },
+    {
+      "id": "hollis",
+      "folk": "fairy",
+      "sex": "m",
+      "age": 44,
+      "build": "sturdy",
+      "name": "Hollis Quill",
+      "job": "Tea keeper",
+      "work": "teapot",
+      "after": "orrery",
+      "start": 9,
+      "end": 20,
+      "look": "bun",
+      "lunch": 0,
+      "traits": "Gentle, nosy, never in a hurry",
+      "history": "Moved into the teapot for one night during a storm, eleven years ago.",
+      "drive": "To find out what everybody drinks when they are sad",
+      "skills": "Blends, listening, pouring from a great height",
+      "manner": "Soft and unhurried. Reads people like tea leaves and tells them so. Asks one question too many.",
+      "says": [
+        "Sit in the blue cup. The red one wobbles.",
+        "You look like a second-pour person."
+      ]
+    },
+    {
+      "id": "marrow",
+      "folk": "human",
+      "sex": "m",
+      "age": 45,
+      "build": "lean",
+      "name": "Marrow Tibb",
+      "job": "Dealer in oddments",
+      "work": "oddments",
+      "after": "teapot",
+      "start": 10,
+      "end": 19,
+      "look": "plain",
+      "lunch": 0,
+      "traits": "Sly, cheerful, sentimental about junk",
+      "history": "Found the shell on the edge one morning, and nobody ever came to ask for it.",
+      "drive": "To own one thing that nobody can put a name to",
+      "skills": "Haggling, polishing, telling tall tales about small things",
+      "manner": "Quick patter like a stall holder. Every object has a story, and the story grows. Never lies about the price.",
+      "says": [
+        "It doesn't work. That's what makes it rare.",
+        "Two snippbits. One, if you can say what it is."
+      ]
+    },
+    {
+      "id": "isaura",
+      "folk": "elf",
+      "sex": "f",
+      "age": 190,
+      "build": "slender",
+      "name": "Isaura Penn",
+      "job": "Keeper of the orrery",
+      "work": "orrery",
+      "after": "tree",
+      "start": 11,
+      "end": 22,
+      "look": "long",
+      "lunch": 0,
+      "traits": "Exact, solemn, giddy about planets",
+      "history": "Her family has wound the orrery for six lifetimes. She is the first who asked who built it.",
+      "drive": "To see it run a whole year without stopping",
+      "skills": "Sums, balance, waiting for things to line up",
+      "manner": "Measured and formal, counts under her breath, and then says something suddenly joyful about a planet.",
+      "says": [
+        "The green one is late. It is always late, and always right.",
+        "Please don't lean on Tuesday."
+      ]
+    },
+    {
+      "id": "nerida",
+      "folk": "human",
+      "sex": "f",
+      "age": 52,
+      "build": "sturdy",
+      "name": "Nerida Vale",
+      "job": "Bath keeper",
+      "work": "baths",
+      "after": "teapot",
+      "start": 7,
+      "end": 21,
+      "look": "bun",
+      "lunch": 0,
+      "traits": "Warm, frank, impossible to shock",
+      "history": "Dived for lost rings in the river below until the river gave back more than she wanted.",
+      "drive": "That everybody leaves lighter than they came",
+      "skills": "Water, towels, knowing when not to ask",
+      "manner": "Easy and frank. Talks as if you were already half asleep in warm water. Laughs low.",
+      "says": [
+        "Leave your worries on the hook. They'll keep.",
+        "Nobody has ever been cross in the middle pool."
+      ]
+    },
+    {
+      "id": "brom",
+      "folk": "human",
+      "sex": "m",
+      "age": 38,
+      "build": "broad",
+      "name": "Brom Harrow",
+      "job": "Stoker and organist",
+      "work": "steamhouse",
+      "after": "baths",
+      "start": 10,
+      "end": 22,
+      "look": "plain",
+      "lunch": 0,
+      "traits": "Huge, shy, musical",
+      "history": "Was hired to mend one pipe and heard that it was nearly a G.",
+      "drive": "To play the whole building once, properly, with everybody listening",
+      "skills": "Boilers, tuning, very quiet jokes",
+      "manner": "Few words, long pauses, talks in notes and tempers of steam. Apologises to the pipes.",
+      "says": [
+        "Mind the low C. It's hot.",
+        "She's a bit flat today. Damp, I think."
+      ]
+    },
+    {
+      "id": "celestine",
+      "folk": "elf",
+      "sex": "f",
+      "age": 260,
+      "build": "slender",
+      "name": "Celestine Roux",
+      "job": "Host of nine floors",
+      "work": "ninefold",
+      "after": "orrery",
+      "start": 11,
+      "end": 22,
+      "look": "long",
+      "lunch": 0,
+      "traits": "Grand, quick, remembers every face and every debt",
+      "history": "Carried plates up all nine floors for ten years. Now she only carries the list.",
+      "drive": "To seat, one evening, exactly the right nine tables",
+      "skills": "Lists, stairs, making anybody feel expected",
+      "manner": "Sweeping and theatrical, but exact about bookings. Calls the floors by number as if they were relatives.",
+      "says": [
+        "The fifth is in a mood tonight, but the view forgives her.",
+        "Your name, and then your appetite."
+      ]
+    },
+    {
+      "id": "dorian",
+      "folk": "human",
+      "sex": "m",
+      "age": 41,
+      "build": "lean",
+      "name": "Dorian Fell",
+      "job": "Upside-down cook",
+      "work": "chandelier",
+      "after": "station",
+      "start": 15,
+      "end": 22,
+      "look": "plain",
+      "lunch": 0,
+      "traits": "Reckless, precise, bored by floors",
+      "history": "Cooked on ships until he noticed he was happiest when they rolled.",
+      "drive": "To serve a soup that stays in the bowl by good manners alone",
+      "skills": "Balance, knives, sauces that hold on",
+      "manner": "Dry and daring, short remarks, treats falling as a matter of taste. Never spills.",
+      "says": [
+        "Don't look down. Or do. It's included.",
+        "Up is a habit. You can lose it."
+      ]
+    },
+    {
+      "id": "wystan",
+      "folk": "human",
+      "sex": "m",
+      "age": 60,
+      "build": "lean",
+      "name": "Wystan Pike",
+      "job": "Driver of the Thunderfoot",
+      "work": "station",
+      "after": "ninefold",
+      "start": 6,
+      "end": 20,
+      "look": "plain",
+      "lunch": 0,
+      "traits": "Windblown, loyal, talks to the storm",
+      "history": "Caught the storm himself, in a jam jar, when it was the size of a plum.",
+      "drive": "That the storm in the jar is happy",
+      "skills": "Thunder, timetables, walking on rails",
+      "manner": "Loud, as if over wind. Speaks of the storm as 'the little one' and of the train as 'he'.",
+      "says": [
+        "He walks better after rain. Don't we all.",
+        "Hold on. The little one's excited."
+      ]
+    },
+    {
+      "id": "philippa",
+      "folk": "elf",
+      "sex": "f",
+      "age": 230,
+      "build": "slender",
+      "name": "Lady Philippa Argent",
+      "job": "Head of Argent Court",
+      "work": "court",
+      "after": "castle",
+      "start": 10,
+      "end": 18,
+      "look": "long",
+      "lunch": 0,
+      "traits": "Regal, generous, easily bored",
+      "history": "The last of the Argents. Opened the gates of the inner wall the week she inherited them.",
+      "drive": "To be surprised once a day",
+      "skills": "Introductions, gardens, seeing through flattery",
+      "manner": "Polished and amused, with a sharp question at the end. Dislikes compliments and likes gifts with a story.",
+      "says": [
+        "Flattery at the gate, please. Conversation in here.",
+        "Do surprise me. I have until six."
+      ]
+    },
+    {
+      "id": "ambrose",
+      "folk": "elf",
+      "sex": "m",
+      "age": 480,
+      "build": "slender",
+      "name": "Ambrose Vane",
+      "job": "Castellan",
+      "work": "castle",
+      "after": "court",
+      "start": 8,
+      "end": 20,
+      "look": "plain",
+      "lunch": 0,
+      "traits": "Stiff, dutiful, afraid of heights",
+      "history": "Has kept the castle for thirty years and never climbed higher than the third window.",
+      "drive": "That whoever goes up into the cloud comes down again",
+      "skills": "Keys, ceremony, counting steps",
+      "manner": "Ceremonial and careful, numbers his sentences when nervous, softens when asked about the cloud.",
+      "says": [
+        "One: wipe your feet. Two: the cloud is not a toy.",
+        "Four hundred and twelve steps. I am told."
+      ]
+    }
+  ]
+}

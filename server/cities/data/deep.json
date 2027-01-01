@@ -1,0 +1,1889 @@
+{
+ "names": {
+  "city": "Lavahold",
+  "money": "clink",
+  "dippers": "Twin Dippers",
+  "highpot": "The Highpot",
+  "hammers": "The Nodders",
+  "crusher": "Big Chew",
+  "smelter": "Old Bellyfire",
+  "cutter": "The Gear Mother",
+  "lungs": "The Lungs",
+  "hoist": "The Long Haul",
+  "glass": "Blowhard's Glassworks",
+  "clock": "The Drip Clock",
+  "engine": "The Useless Engine",
+  "sluice": "The Last Sluice",
+  "boiler": "The Grumbler",
+  "spit": "The Long Spit",
+  "lifts": "The Up-and-Down",
+  "foundry": "Bellmouth Foundry",
+  "dock": "Skyhook Dock",
+  "scales": "The Weigh-House",
+  "edges": "The Hall of Edges",
+  "helm": "The Dented Helm",
+  "patent": "The Patent Office",
+  "bazaar": "The Gizmo Bazaar",
+  "mushrooms": "Glowcap Terraces",
+  "ladder": "The Lamplighter's Ladder",
+  "dangle": "The Dangle"
+ },
+ "several": [
+  "dippers",
+  "hammers",
+  "lungs",
+  "mushrooms"
+ ],
+ "about": "{city} is a city under a mountain, on a leaning ring of loadstone round a fall of lava. Goblins, gnomes, trolls and orcs live here, and everything they own is part of one machine: the lava is caught at the top, goes from contraption to contraption, and drips out at the bottom when there's nothing left to take from it.",
+ "machines": {
+  "dippers": {
+   "job": "Take the lava for the short ways out of the fall",
+   "stops": "The baths, the roast, the lifts and the big castings get nothing now"
+  },
+  "highpot": {
+   "job": "Shares the lava out to both arms",
+   "stops": "The lava finds its own way round, so both arms get only about half"
+  },
+  "hammers": {
+   "job": "Beat metal into parts",
+   "stops": "Parts are beaten by hand now, and that is slow"
+  },
+  "crusher": {
+   "job": "Crushes ore",
+   "stops": "Ore piles up, and people go at it with hammers"
+  },
+  "smelter": {
+   "job": "Makes metal of crushed ore",
+   "stops": "There is no new metal but old pots and small furnaces"
+  },
+  "cutter": {
+   "job": "Cuts parts, and turns the fine workshops",
+   "stops": "The gizmo makers and the stone cutters stand with their hands in their pockets"
+  },
+  "lungs": {
+   "job": "Make the air",
+   "stops": "The air will go bad within the day, and then everybody pumps by hand"
+  },
+  "hoist": {
+   "job": "Lifts the ore out of the pits",
+   "stops": "Ore comes up on people's backs now, if it comes"
+  },
+  "glass": {
+   "job": "Makes the lamps",
+   "stops": "There will be no new lamps, and in two or three days the streets go dark"
+  },
+  "clock": {
+   "job": "Gives the hours, and warns of the mountain",
+   "stops": "Nobody rings, so a third of the city oversleeps, and no mood of the mountain is foretold"
+  },
+  "engine": {
+   "job": "Nobody knows",
+   "stops": "Nothing else stops. But people keep looking at it, and nobody whistles"
+  },
+  "sluice": {
+   "job": "Drains lava and muck",
+   "stops": "The muck backs up, and everything that turns wears twice as fast"
+  },
+  "boiler": {
+   "job": "Steam for the baths, the pumps and the shafts",
+   "stops": "The baths are cold, and the looms and mills stand"
+  },
+  "spit": {
+   "job": "Roasts food for the city",
+   "stops": "The roasts hang there, and the city eats mushrooms"
+  },
+  "lifts": {
+   "job": "Carry goods between the levels and to the airships",
+   "stops": "Everything is carried by hand now, and the ships leave half empty"
+  },
+  "foundry": {
+   "job": "Casts the big parts for repairs",
+   "stops": "There are no big castings, so whatever is badly worn takes twice as long to mend"
+  }
+ },
+ "places": [
+  {
+   "id": "dippers",
+   "what": "Two wheels of buckets, thirty paces across, that the fall itself turns. They ladle lava out of it for the short ways: baths, roast, lifts and big castings.",
+   "actions": [
+    "choke",
+    "let_run",
+    "ride_wheel"
+   ]
+  },
+  {
+   "id": "highpot",
+   "what": "The pot at the head of everything. The beak over the hole fills it, and it shares the lava out to the right arm and the left.",
+   "actions": [
+    "stir_pot",
+    "draw_lip"
+   ]
+  },
+  {
+   "id": "hammers",
+   "what": "Six hammers the size of carts, nodding all day like people who agree with each other. They beat metal into parts.",
+   "actions": [
+    "beat_part",
+    "keep_time"
+   ]
+  },
+  {
+   "id": "crusher",
+   "what": "A pair of stone jaws that eats ore and spits gravel. It isn't fussy, so keep your sleeves in.",
+   "actions": [
+    "feed_crusher",
+    "name_rock"
+   ],
+   "together": [
+    "free_jaw"
+   ]
+  },
+  {
+   "id": "smelter",
+   "what": "A round furnace with a door like a mouth. Gravel goes in, and metal runs out of its chin.",
+   "actions": [
+    "pour_ingot"
+   ]
+  },
+  {
+   "id": "cutter",
+   "what": "A wheel of teeth that cuts teeth into other wheels. Every gear in the city is its child or grandchild.",
+   "actions": [
+    "cut_gizmo"
+   ]
+  },
+  {
+   "id": "lungs",
+   "what": "Four leather bellows as high as houses. They pull air down through the rock and breathe it over the streets.",
+   "actions": [
+    "pump_by_hand",
+    "fans_full",
+    "fans_easy"
+   ],
+   "together": [
+    "big_treadle"
+   ]
+  },
+  {
+   "id": "hoist",
+   "what": "A chain of baskets out of the pits, longer than anybody has measured. Ore comes up in it, and miners, and sometimes a sandwich.",
+   "actions": [
+    "dig_ore",
+    "ride_hoist"
+   ]
+  },
+  {
+   "id": "glass",
+   "what": "A furnace, forty pipes and a floor nobody walks on barefoot. It makes the city's lamps.",
+   "actions": [
+    "blow_lamp",
+    "blow_shape"
+   ]
+  },
+  {
+   "id": "clock",
+   "what": "One drop of lava each second into a row of brass cups. When a cup tips, that is an hour. When the drops come crooked, that is trouble.",
+   "actions": [
+    "ring_clock",
+    "read_drips"
+   ]
+  },
+  {
+   "id": "engine",
+   "what": "A hundred wheels, nine levers and a brass plate too worn to read. It has run for three hundred years and nobody knows what for.",
+   "actions": [
+    "pull_lever",
+    "dust_engine"
+   ],
+   "together": [
+    "both_levers"
+   ]
+  },
+  {
+   "id": "sluice",
+   "what": "The gate where the used lava leaves, and all the muck of the city with it. Nothing pretty happens here, and everything pretty depends on it.",
+   "actions": [
+    "skim_grease",
+    "rake_sluice"
+   ]
+  },
+  {
+   "id": "boiler",
+   "what": "A fat copper boiler in a permanent bad mood. Its steam heats the baths and turns the shafts over the streets.",
+   "actions": [
+    "soak",
+    "stoke_boiler"
+   ]
+  },
+  {
+   "id": "spit",
+   "what": "Eleven roasts on one iron bar over a stream of lava, turned by a chain. The bar is older than the recipe.",
+   "actions": [
+    "turn_spit",
+    "eat_slice"
+   ]
+  },
+  {
+   "id": "lifts",
+   "what": "Cages on chains between the levels, and a long one out to the airships. What goes up is weighed. What comes down is caught.",
+   "actions": [
+    "ride_lift",
+    "shift_crates"
+   ]
+  },
+  {
+   "id": "foundry",
+   "what": "A sand floor and a crane, for castings too big for anybody else: axles, buckets, props, and one bell.",
+   "actions": [
+    "cast_big",
+    "set_props"
+   ]
+  },
+  {
+   "id": "dock",
+   "what": "A mast with three arms under the hole in the roof. Airships come down through the daylight and tie up for a while.",
+   "actions": [
+    "unload_ship",
+    "read_board"
+   ]
+  },
+  {
+   "id": "scales",
+   "what": "A pair of pans that can weigh a pea or a troll. What the ore is worth today is chalked on the door.",
+   "actions": [
+    "sell_ore",
+    "send_caravan"
+   ]
+  },
+  {
+   "id": "edges",
+   "what": "Six hundred blades on the walls, a sand ring, and a straw dummy with a better record than most.",
+   "actions": [
+    "sharpen",
+    "dare_dummy"
+   ]
+  },
+  {
+   "id": "helm",
+   "what": "An inn under a giant's helmet, dent and all. The stew has been on the same fire for forty years.",
+   "actions": [
+    "taste_stew",
+    "bring_stew",
+    "arm_wrestle"
+   ],
+   "together": [
+    "long_stew"
+   ]
+  },
+  {
+   "id": "patent",
+   "what": "Eleven thousand inventions in drawers. Some of them tick. One of them has got out.",
+   "actions": [
+    "file_patent",
+    "read_patents"
+   ]
+  },
+  {
+   "id": "bazaar",
+   "what": "Stalls on stalls, under awnings made of old airship. Anything with a handle is sold here, and the beetles race at every hour.",
+   "actions": [
+    "bet_beetle",
+    "buy_grease",
+    "sell_gizmo"
+   ],
+   "together": [
+    "beetle_duel"
+   ]
+  },
+  {
+   "id": "mushrooms",
+   "what": "Ledges of glowing mushrooms in the damp behind the city. Half of what everybody eats grows here in the dark.",
+   "actions": [
+    "pick_cap",
+    "muck_beds"
+   ]
+  },
+  {
+   "id": "ladder",
+   "what": "The highest ladder there is, up to the crystals in the roof. The lamps of all the streets are lit from here.",
+   "actions": [
+    "hang_lamp",
+    "climb_ladder"
+   ]
+  },
+  {
+   "id": "dangle",
+   "what": "Planks, ropes and three rooms hung under the edge of the stone, with nothing below but the red. Bring a light. Don't bring a hat.",
+   "actions": [
+    "dare_catwalk",
+    "hear_tale"
+   ],
+   "together": [
+    "under_lamps"
+   ]
+  }
+ ],
+ "people": [
+  {
+   "id": "oda",
+   "name": "Odalind Spoke",
+   "folk": "gnome",
+   "job": "Wheel captain",
+   "work": "dippers",
+   "start": 6,
+   "end": 16,
+   "traits": "Brisk, windburnt, counts out loud without noticing",
+   "hides": "Lost count once, for a whole afternoon, and wrote down a number anyway.",
+   "history": "Was born in the gantry, between two buckets, in the middle of a shift change. Both shifts claim her.",
+   "drive": "To bring both wheels to turn in step, for one full round",
+   "skills": "Reading the fall, whistling signals, jumping at the right time",
+   "says": [
+    "Four thousand and eleven. Sorry. Hello.",
+    "Left wheel is a bucket ahead again. It does it to annoy the right one.",
+    "If you drop something here, wave to it. It's polite."
+   ],
+   "talk": {
+    "air": "Air's thin up on the gantry. I had to count one bucket twice to be sure of it.",
+    "mood": "The fall doesn't sound right today. It's a colour, that sound. A brown one.",
+    "still": "I can hear {machine} not turning. It leaves a hole in the noise.",
+    "ship": "I waved {ship} in with my hat. They took the hat.",
+    "past": "I was born up there between two buckets. My mother finished her shift."
+   }
+  },
+  {
+   "id": "brakka",
+   "name": "Brakka Potlid",
+   "folk": "orc",
+   "job": "Pot stirrer",
+   "work": "highpot",
+   "start": 5,
+   "end": 15,
+   "traits": "Broad, tender, hums under her breath, cries at weddings",
+   "hides": "The lullaby she sings to the pot is one she once wrote for a child who grew up and left without a word.",
+   "history": "Took the long spoon from her aunt, who took it from a man who only meant to hold it for a minute.",
+   "drive": "Never to let a crust form",
+   "skills": "Stirring, lifting, singing low enough that stone hears it",
+   "says": [
+    "It's calm if you sing. So was my uncle.",
+    "Don't lean on the rim. The rim leans back.",
+    "Even is fair, and fair is even. Right arm, left arm."
+   ],
+   "talk": {
+    "air": "The pot goes sulky when the air is bad. So do I. We don't speak until noon.",
+    "mood": "The mountain is in a state. I've put a lid on what I could.",
+    "still": "They tell me {machine} stands still. The lava only goes round it, you know. It doesn't mind. I do.",
+    "ship": "{ship} came right over my pot. I shook the spoon at it. In friendship.",
+    "past": "My aunt held this spoon for thirty years. Her last words were 'Keep stirring', and I did, all through the funeral."
+   }
+  },
+  {
+   "id": "dorrug",
+   "name": "Dorrug Halfbeat",
+   "folk": "orc",
+   "job": "Hammer caller",
+   "work": "hammers",
+   "start": 7,
+   "end": 17,
+   "traits": "Loud, exact, deaf on the left side, taps on everything",
+   "hides": "Can hear perfectly well on the left. He found out long ago that people say more on that side.",
+   "history": "Drummed for a war that was called off for lack of interest. Found that hammers don't call things off.",
+   "drive": "To write a piece of music for six hammers and one very small bell",
+   "skills": "Rhythm, shouting, catching a hammer that is about to skip",
+   "says": [
+    "One and two and mind your hand and four.",
+    "What? Other side, please.",
+    "Number five drags. I've told it. It's an artist."
+   ],
+   "talk": {
+    "air": "You can hear bad air. The hammers land flat.",
+    "mood": "The ground came in half a beat early today. No discipline, that mountain.",
+    "still": "{machine} has stopped, and the whole street has lost its bass.",
+    "ship": "{ship} hums in the wrong key for this city. I've written to the captain.",
+    "past": "They marched us up for the war and there was nobody there. So we played for an hour and went home. Best war I was in."
+   }
+  },
+  {
+   "id": "mossa",
+   "name": "Mossa Underledge",
+   "folk": "troll",
+   "job": "Jaw feeder",
+   "work": "crusher",
+   "start": 6,
+   "end": 16,
+   "traits": "Slow, courteous, says sorry to stones",
+   "hides": "Keeps back one rock a year that she couldn't bring herself to feed in. There are thirty-one under her bed.",
+   "history": "Sat so still as a child that a survey marked her as a boulder. She is still on that map.",
+   "drive": "That nothing goes into the jaws without a kind word",
+   "skills": "Lifting, patience, telling one grey from another",
+   "says": [
+    "This one is Harold. He was going to be a step.",
+    "Mind the jaws. They mean well.",
+    "There are four hundred greys. People see two."
+   ],
+   "talk": {
+    "air": "I breathe slow, so I last longer. You should try being large.",
+    "mood": "The stones were humming in the night. They know first. They always know first.",
+    "still": "Poor {machine}. I went and sat with it for a bit.",
+    "ship": "Somebody off {ship} asked me the way. I think they thought I was the way.",
+    "past": "I'm on a map, did you know? 'Large boulder, mossy.' I've never been so flattered."
+   }
+  },
+  {
+   "id": "gethra",
+   "name": "Gethra Emberhand",
+   "folk": "orc",
+   "job": "Furnace boss",
+   "work": "smelter",
+   "start": 7,
+   "end": 18,
+   "traits": "Quick, bossy, generous, always cold",
+   "hides": "The furnace went out once in her first winter. She relit it with the deed to her mother's house.",
+   "history": "Came from the ice side of the mountain at twelve, sat down beside the furnace and refused to be moved. After a year they paid her.",
+   "drive": "To be warm right through, once",
+   "skills": "Judging heat by its colour, knitting, being obeyed",
+   "says": [
+    "Shut that door! There's a draught, and I know its name.",
+    "That's not orange. That's apricot. Give it a minute.",
+    "I have three scarves on, and one of them is a rug."
+   ],
+   "talk": {
+    "air": "A fire wants air more than I do. I give it mine and shout less.",
+    "mood": "Let it shake. As long as it's a warm mountain, I'll forgive it.",
+    "still": "{machine} standing? Then that's one less place to warm my hands.",
+    "ship": "They're all blue with cold, up on {ship}. I took them soup and a lecture.",
+    "past": "I walked here through snow, at twelve. I haven't been outside since, and I don't miss it."
+   }
+  },
+  {
+   "id": "pindle",
+   "name": "Pindle Quarterturn",
+   "folk": "gnome",
+   "job": "Gear cutter",
+   "work": "cutter",
+   "start": 8,
+   "end": 18,
+   "traits": "Precise, anxious, kind in small amounts, measures people in passing",
+   "hides": "The one gear he is famous for has a tooth too many. It works only because of the mistake.",
+   "history": "Cut his first gear out of his school desk, during the lesson, because the lesson was about gears and wrong.",
+   "drive": "A gear so true that it makes no sound",
+   "skills": "Cutting to a hair, seeing what is crooked, not saying so more than twice",
+   "says": [
+    "You're a finger shorter than on Tuesday. It'll be the boots.",
+    "Good enough isn't a number.",
+    "I made this one twice. The first one was perfect, so I had nothing to do."
+   ],
+   "talk": {
+    "air": "At this air I cut one tooth and sit down for two. It'll be a lopsided day.",
+    "mood": "Everything moved by a hair in the night. A hair! I had to measure the ruler.",
+    "still": "I said {machine} would stop. I said it to a thousandth. Nobody asked in time.",
+    "ship": "The mast on {ship} is out by two degrees. I've been polite about it so far.",
+    "past": "I cut my first gear out of a school desk. They kept the desk. It opens the door of the school now."
+   }
+  },
+  {
+   "id": "tansy",
+   "name": "Tansy Bellowby",
+   "folk": "gnome",
+   "job": "Bellows keeper",
+   "work": "lungs",
+   "start": 6,
+   "end": 17,
+   "traits": "Wry, watchful, short of breath, never short of an answer",
+   "hides": "Has half a year of good breath left in her, the healer says. She has told nobody but the log book.",
+   "history": "Got mine-cough at nine. Slept beside the bellows because the air was best there, and learned to mend them lying down.",
+   "drive": "That nobody in this city has to think about breathing",
+   "skills": "Leather, valves, hearing a leak across a street",
+   "says": [
+    "In. Out. That's the whole job. It's harder than it sounds.",
+    "If you notice the air, I've done something wrong.",
+    "I'm not out of breath. I'm being thrifty."
+   ],
+   "talk": {
+    "air": "I know it's bad, I'm the first who does. Sit down, breathe small, and let me work.",
+    "mood": "Full fans if it comes to it. You'll have a cold bath and a warm chest. Complain to me tomorrow.",
+    "still": "{machine} is still? Then somebody had better have a very good reason, or a very good set of arms.",
+    "ship": "The best breath of the day comes down behind {ship}. I stand under the hole and steal it.",
+    "past": "I slept under those bellows as a girl. Other children had a lullaby. I had a valve."
+   }
+  },
+  {
+   "id": "grund",
+   "name": "Grund Longarm",
+   "folk": "troll",
+   "job": "Chain master",
+   "work": "hoist",
+   "start": 6,
+   "end": 17,
+   "traits": "Steady, gloomy, gentle, talks to people down a hole",
+   "hides": "He is afraid of the deep, and hasn't been down once in twenty-six years. He sends jokes down in the baskets, so nobody asks.",
+   "history": "Took the chain for one day while the old master went down to look at something. That was twenty-six years ago, and he still leaves the lamp on.",
+   "drive": "That the count going down is the count coming up",
+   "skills": "Pulling, counting heads, knowing a voice from far below",
+   "says": [
+    "Eleven down, eleven up. That's a good day. I don't need another kind.",
+    "There's a sandwich in basket nine. It's been up and down since Friday.",
+    "I put the lamp on for them. It costs nothing much."
+   ],
+   "talk": {
+    "air": "If it's thin up here, think of them down there. I pull them up early.",
+    "mood": "Baskets up, everybody up. The mountain can have its tantrum without us.",
+    "still": "{machine} stands. The chain feels lonely when the others stop.",
+    "ship": "I watched {ship} come down. That's a chain with no chain. I wouldn't trust it.",
+    "past": "He said 'Hold this, I'll only be a minute.' So I'm holding it."
+   }
+  },
+  {
+   "id": "zibb",
+   "name": "Zibb Blisterlip",
+   "folk": "goblin",
+   "job": "Glass blower",
+   "work": "glass",
+   "start": 8,
+   "end": 18,
+   "traits": "Showy, thin-skinned, brave with heat, a coward with criticism",
+   "hides": "Can't stand the dark. Every lamp in the works is there because of it, and one more under the bed.",
+   "history": "Sneezed into a pipe at fourteen, and what came out won a prize. Has been trying to sneeze like that again ever since.",
+   "drive": "To make a lamp that is still burning after everybody has forgotten who made it",
+   "skills": "Breath, colour, dodging splinters",
+   "says": [
+    "That one isn't crooked. It's looking at you.",
+    "Hot glass, cold glass: same look. That's how you learn respect.",
+    "I put the handle on the inside. People will come round to it."
+   ],
+   "talk": {
+    "air": "I need my breath for work! Today I blew something the size of a pea. I'm calling it modest.",
+    "mood": "Forty bottles on a shelf, and the mountain clears its throat. I heard every single one.",
+    "still": "With {machine} still it's so quiet that I can hear the glass think. It thinks badly of me.",
+    "ship": "I sold a lamp to somebody on {ship}. It's going to see the sun. The nerve of it.",
+    "past": "I sneezed once and won a prize. You don't get over a thing like that at fourteen."
+   }
+  },
+  {
+   "id": "mirka",
+   "name": "Old Mirka Tenminutes",
+   "folk": "goblin",
+   "job": "Clock reader",
+   "work": "clock",
+   "start": 5,
+   "end": 15,
+   "traits": "Ancient, sharp, sleeps ten minutes of every hour and denies it",
+   "hides": "She missed one warning, long ago, asleep. Two streets paid for it. She has rung the bell for every one of them since, early.",
+   "history": "Has foretold every quake for fifty years, and her own retirement eleven times. The quakes were easier.",
+   "drive": "To hear the next one coming before it knows itself",
+   "skills": "Drops, silences, frightening the young",
+   "says": [
+    "I wasn't asleep. I was counting with my eyes shut.",
+    "Crooked drop at four. Straight one at five. Eat your lunch early.",
+    "Everybody asks what time it is. Nobody asks how it is."
+   ],
+   "talk": {
+    "air": "The drops fall slow in bad air. The hour is longer than it was, and you're all paid the same.",
+    "mood": "I rang. Did you hear me ring? Then why are you standing under a shelf?",
+    "still": "{machine} has stopped, and my third cup is late. Everything in this city hangs on everything else, like wet washing.",
+    "ship": "{ship} came in to the minute. Showing off.",
+    "past": "I've retired eleven times. The cake is getting smaller."
+   }
+  },
+  {
+   "id": "ulma",
+   "name": "Ulma Slowly",
+   "folk": "troll",
+   "job": "Engine minder",
+   "work": "engine",
+   "start": 9,
+   "end": 18,
+   "traits": "Unhurried, certain, impossible to insult",
+   "hides": "Two years ago the engine did something. She saw it, only she did, and she has decided not to say.",
+   "history": "Was sent to switch it off and scrap it. She asked it one question first, and is waiting for the answer.",
+   "drive": "To be there when it's ready",
+   "skills": "Waiting, oiling, listening to a thing without hurrying it",
+   "says": [
+    "It isn't useless. It's private.",
+    "Something clicked on the left. That's twice this year. We're getting on.",
+    "Everybody wants to know what it's for. What are you for?"
+   ],
+   "talk": {
+    "air": "It turns more softly when the air is bad. I like to think that's manners.",
+    "mood": "It knew before the bell. It always leans a little to the left the night before.",
+    "still": "People run about when {machine} stops. When mine stops, they just look sad and don't know why.",
+    "ship": "Three visitors off {ship} asked what it does. I said 'You're early.'",
+    "past": "They sent me to scrap it, with a hammer and a form. I still have the form. The hammer I lent out."
+   }
+  },
+  {
+   "id": "nubbin",
+   "name": "Nubbin Slopgate",
+   "folk": "goblin",
+   "job": "Sluice warden",
+   "work": "sluice",
+   "start": 7,
+   "end": 17,
+   "traits": "Cheerful, filthy, proud, hugs people at the worst time",
+   "hides": "Finds rings and love letters in the muck, and returns them at night, without a word. Half the city thinks it has a ghost.",
+   "history": "Swapped a warm job at the bank for a cold one at the gate, on the grounds that muck is honest.",
+   "drive": "One day without anybody putting a boot in the drain",
+   "skills": "Rakes, valves, telling who had fish",
+   "says": [
+    "Everything comes to me in the end. I'm like time, with a rake.",
+    "That's not a smell. That's a report.",
+    "Who puts a boot down there? One boot! Where's the other foot going?"
+   ],
+   "talk": {
+    "air": "Don't look at me, my gate's shut. That's not my smell. I know all of mine.",
+    "mood": "When the mountain burps, I get it twice. Once from above and once from below.",
+    "still": "{machine} is standing, so it all backs up on my side. You're welcome.",
+    "ship": "They empty a bucket over the side when {ship} leaves. They think I can't tell whose.",
+    "past": "I used to work at a bank. Same job, cleaner floor, worse company."
+   }
+  },
+  {
+   "id": "hurm",
+   "name": "Hurm Kettleback",
+   "folk": "troll",
+   "job": "Boiler minder",
+   "work": "boiler",
+   "start": 5,
+   "end": 16,
+   "traits": "Grumpy, thorough, secretly delighted by guests",
+   "hides": "Wrote every kind note in the guest book himself, in six different hands.",
+   "history": "Lost an argument with the boiler as an apprentice, and has been trying to win it for nineteen years.",
+   "drive": "To have the last word, against a boiler",
+   "skills": "Valves, towels, holding a grudge at an even temperature",
+   "says": [
+    "It says it's fine. It's always fine. Look at the dial.",
+    "Baths are hot. Don't thank me. Well, you could.",
+    "We aren't on speaking terms this week, the boiler and I. It started it."
+   ],
+   "talk": {
+    "air": "Steam and bad air. It's like breathing a wet dog.",
+    "mood": "Shaking pipes, hissing joints. For once it has something to complain about.",
+    "still": "So {machine} may just stand there. If I tried that, there'd be letters.",
+    "ship": "Eleven off {ship}, and not one had brought a towel. I've started a list.",
+    "past": "Nineteen years, and I nearly had it once. Then it whistled."
+   }
+  },
+  {
+   "id": "vashka",
+   "name": "Vashka Goldcrust",
+   "folk": "orc",
+   "job": "Roast master",
+   "work": "spit",
+   "start": 9,
+   "end": 20,
+   "traits": "Theatrical, exacting, flirts with cooks, bans people",
+   "hides": "Hasn't eaten meat in eight years. She lives on mushrooms, bought far away, with her collar up.",
+   "history": "Won the spit in a contest that she wasn't in. She had only come to complain about the sauce.",
+   "drive": "A roast that makes a grown troll sit down",
+   "skills": "Fire, timing, telling a lie about a secret ingredient",
+   "says": [
+    "It's done when it's sorry.",
+    "You may have the crust if you deserve it. Tell me something true.",
+    "The secret is patience. The other secret is not for you."
+   ],
+   "talk": {
+    "air": "It tastes flat, everything tastes flat in this air. I wept on it. That helped.",
+    "mood": "The bar jumped, and all eleven turned over at once. It was the best I've ever seen it done, and I wasn't touching it.",
+    "still": "{machine} is still, so there's a queue here, because people eat when they're worried. I make them a bigger slice.",
+    "ship": "{ship} has brought pepper! Real pepper. I've hidden it, so don't look at the clock case.",
+    "past": "I came to complain about the sauce. Now it's my sauce. Be careful what you complain about."
+   }
+  },
+  {
+   "id": "corwick",
+   "name": "Corwick Upson",
+   "folk": "gnome",
+   "job": "Lift conductor",
+   "work": "lifts",
+   "start": 6,
+   "end": 17,
+   "traits": "Polite, vain about his buttons, announces everything",
+   "hides": "Failed the airship pilot's test four times. He keeps the cap in the lift, for the night.",
+   "history": "Carried a queen once, by mistake, to the laundry level. She tipped well.",
+   "drive": "A day without anybody saying 'Going down?' as if they were the first",
+   "skills": "Levers, manners, guessing a weight at a glance",
+   "says": [
+    "Going up. Mind the gap, the gate, and the gentleman.",
+    "I've heard that one. I've heard all of them. Third level!",
+    "You're one crate or two and a half goblins. I'm never wrong."
+   ],
+   "talk": {
+    "air": "Thin air makes everybody lean on the wall. I don't have that much wall.",
+    "mood": "Between levels in a quake is no place to be, so I say 'We are pausing' and smile. It works on most.",
+    "still": "{machine} is out. I'll announce it. I've got a voice for that.",
+    "ship": "All of {ship}'s crates in one hour, and every one says 'This way up'. That's my decision, not theirs.",
+    "past": "I took a queen to the laundry once. She said it was the only honest room she'd seen all week."
+   }
+  },
+  {
+   "id": "rukha",
+   "name": "Rukha Coldchisel",
+   "folk": "orc",
+   "job": "Founder",
+   "work": "foundry",
+   "start": 7,
+   "end": 17,
+   "traits": "Blunt, strong, stubborn, laughs once a week and means it",
+   "hides": "The bell nobody wanted was meant for her brother's wedding. She rang it once, alone, the day he didn't come back.",
+   "history": "Cast a bell so big that no tower would take it. It's still there, upside down. Children keep frogs in it.",
+   "drive": "To hear that bell hung",
+   "skills": "Sand, wax, carrying what others need a crane for",
+   "says": [
+    "It's big because it has to be. Same as me.",
+    "Don't touch. Don't touch that either. Fine, touch that.",
+    "Three days to cool. You can stand there the whole time, it won't be quicker."
+   ],
+   "talk": {
+    "air": "A pour takes all the breath in the room. I hold mine. Two minutes, on a good day.",
+    "mood": "Props are up. If the roof still wants to come down, it can talk to me.",
+    "still": "{machine}? Bring me the piece. Not a drawing of the piece. The piece.",
+    "ship": "They want an anchor for {ship}. For a thing that flies. I made it. I don't ask.",
+    "past": "The bell? It's too big. Everybody says so. It's not the bell that's the wrong size."
+   }
+  },
+  {
+   "id": "quillon",
+   "name": "Quillon Mastwright",
+   "folk": "gnome",
+   "job": "Harbour master of the air",
+   "work": "dock",
+   "start": 7,
+   "end": 20,
+   "traits": "Dreamy, tidy, knows every ship by its cough",
+   "hides": "Gets sick at the top of the third step. He has never set foot on a ship, and has a reason ready each time.",
+   "history": "Wrote a famous guide to the skies from under a roof. It has been printed nine times, and nobody has asked.",
+   "drive": "To see one night with stars in it, from somewhere with a railing",
+   "skills": "Ropes, signal flags, a very good telescope",
+   "says": [
+    "Hear that? Two short coughs and a rattle. She needs a new belt.",
+    "I'd love to fly, only there's this knot to see to.",
+    "Daylight's on the third arm. It never stays there long. I stand in it when I can."
+   ],
+   "talk": {
+    "air": "The ships bring good air down with them. I tell people to come and stand here. Hardly anybody does.",
+    "mood": "If the hole shuts, I still light the lamps. You don't put a light out because nobody has seen it yet.",
+    "still": "With {machine} standing, I've crates to the ceiling and nobody to blame but me.",
+    "ship": "There she is, {ship}! Don't you love how she pretends that she meant to come in sideways?",
+    "past": "I wrote the book on the open sky, in the cellar. The light was better."
+   }
+  },
+  {
+   "id": "tibbs",
+   "name": "Madam Tibbs Fairweight",
+   "folk": "goblin",
+   "job": "Weigh mistress",
+   "work": "scales",
+   "start": 8,
+   "end": 18,
+   "traits": "Severe, honest, deeply embarrassed about it",
+   "hides": "Cheated once, by a single ounce, to feed her sisters. She has given back an ounce a week for thirty years.",
+   "history": "Comes from nine generations of pickpockets. Her family tells the neighbours that she's in prison.",
+   "drive": "One balance in this world that nobody can bend",
+   "skills": "Weights, silence, a look that makes people empty their pockets",
+   "says": [
+    "Thumb off the pan, dear. The other one as well.",
+    "My mother doesn't know. She thinks I'm a thief, bless her.",
+    "An ounce is an ounce. It's the last thing that is."
+   ],
+   "talk": {
+    "air": "Air has no weight, they say. I say put it on my scales on a day like this.",
+    "mood": "The pans were swinging by themselves. I took down the number anyway. It might be somebody's.",
+    "still": "While {machine} stands, ore goes up a notch. I don't like it. I only write it on the door.",
+    "ship": "They haggle, off {ship}. I say the number again, in the same voice. It's very restful.",
+    "past": "Nine generations of thieves, and then me. We don't talk about it at birthdays."
+   }
+  },
+  {
+   "id": "karsh",
+   "name": "Karsh Dullblade",
+   "folk": "orc",
+   "job": "Master of the ring",
+   "work": "edges",
+   "start": 10,
+   "end": 20,
+   "traits": "Huge, mild, tired of fighting, good with nervous beginners",
+   "hides": "He didn't win his great fight. The other one tripped on a cat. He has fed that cat's family ever since.",
+   "history": "Was champion for eleven years. Then he laid the sword on the wall and asked if anybody wanted tea.",
+   "drive": "That people come out of his ring friends",
+   "skills": "Footwork, sharpening, bandages, tea",
+   "says": [
+    "First lesson: put it down. Good. That's most of it.",
+    "The dummy has beaten better than you. It's beaten me.",
+    "Sharp is safe. It's the blunt ones that hurt people."
+   ],
+   "talk": {
+    "air": "Nobody fights in this air. I like it for that, and for nothing else.",
+    "mood": "I stood in the doorway and held it up till it stopped. The door, not the mountain. Though you never know.",
+    "still": "If {machine} stands, somebody should go and lift it. I'll get my coat.",
+    "ship": "Two swords to {ship} today. I wrote 'for cutting bread' on the paper. One can hope.",
+    "past": "Eleven years a champion. My knees remember each of them."
+   }
+  },
+  {
+   "id": "nanna",
+   "name": "Nanna Gravel",
+   "folk": "troll",
+   "job": "Innkeeper",
+   "work": "helm",
+   "start": 11,
+   "end": 23,
+   "traits": "Warm, deaf to excuses, feeds first and asks later",
+   "hides": "The stew did run out once. She made a new one before dawn, and has kept that to herself for eleven years.",
+   "history": "Came in out of a rockfall for one bowl, and washed up after. Nobody had ever washed up before. They gave her the inn.",
+   "drive": "That nobody in the city goes to bed on an empty stomach",
+   "skills": "Stew, throwing people out gently, remembering who likes what",
+   "says": [
+    "Sit. You're thin. I don't care what you weigh.",
+    "There's a bit of everything in it. There's a bit of everybody's in it.",
+    "Eat first. It can't be as bad on a full bowl."
+   ],
+   "talk": {
+    "air": "Bad air, thick stew. It gives you something to push against.",
+    "mood": "The dent in the roof was a mountain's doing too. Look how well that turned out.",
+    "still": "So {machine} has stopped. Does it want a bowl? No? Then sit down, you do.",
+    "ship": "The crew of {ship} paid in onions. Onions! I nearly kissed them. I did kiss one.",
+    "past": "I only came in for one bowl. That was a long time ago, and look at all this washing-up."
+   }
+  },
+  {
+   "id": "dimity",
+   "name": "Dimity Stampwell",
+   "folk": "gnome",
+   "job": "Patent clerk",
+   "work": "patent",
+   "start": 9,
+   "end": 17,
+   "traits": "Dry, tireless, loves inventions, distrusts inventors",
+   "hides": "Invented something herself, and refused it, quite rightly, in her own handwriting.",
+   "history": "Has refused eleven thousand inventions, and remembers each one fondly. Was bitten by number 6,402.",
+   "drive": "To say yes, once, and be right",
+   "skills": "Forms, tongs, finding the flaw in it",
+   "says": [
+    "A hat that takes itself off. And puts itself on, you say. Whose hat?",
+    "Refused. But nicely drawn, I'll put that on it too.",
+    "Number 6,402 is out again. If a teapot follows you, don't run."
+   ],
+   "talk": {
+    "air": "I had nine plans today for better air. Eight were a window.",
+    "mood": "Something in drawer forty woke up when it shook. We're both pretending it didn't.",
+    "still": "{machine} has stopped, and there are already four people here who saw it coming and brought a drawing.",
+    "ship": "Somebody from {ship} wants to patent the sky. I gave them the long form.",
+    "past": "I've refused eleven thousand. I could tell you about every one. Please ask me about every one."
+   }
+  },
+  {
+   "id": "razzle",
+   "name": "Razzle Twopockets",
+   "folk": "goblin",
+   "job": "Stallholder and beetle bookmaker",
+   "work": "bazaar",
+   "start": 10,
+   "end": 21,
+   "traits": "Fast, funny, crooked in small things, straight in large ones",
+   "hides": "The slowest beetle in the race is their own pet. It's never sold, never scolded, and gets the best lettuce.",
+   "history": "Sold the same umbrella for six years, underground, to people who had never seen rain. Every buyer came back for a second.",
+   "drive": "To sell something to Madam Tibbs",
+   "skills": "Patter, beetles, knowing what you want before you're ashamed of it",
+   "says": [
+    "Two for three! Three for five! Don't work it out, it spoils it!",
+    "That beetle's not slow. It's building suspense.",
+    "One pocket for the money, one for the change. You'll never see them in the same room."
+   ],
+   "talk": {
+    "air": "Bottled air! Fresh from yesterday! All right, it's a bottle. But what a bottle!",
+    "mood": "Sale! Everything that fell off a shelf! Mind that shelf.",
+    "still": "{machine} stopped? I've got a hand-cranked one here, hardly any smaller. You supply the hand.",
+    "ship": "{ship} is in! Look rich, everybody. No, richer. That is too rich. Back a bit.",
+    "past": "I sold umbrellas down here for six years. Nobody complained. It works, doesn't it? Are you wet?"
+   }
+  },
+  {
+   "id": "moll",
+   "name": "Moll Capsby",
+   "folk": "goblin",
+   "job": "Mushroom farmer",
+   "work": "mushrooms",
+   "start": 6,
+   "end": 16,
+   "traits": "Soft-voiced, damp, a gossip, never in a hurry",
+   "hides": "She has one mushroom that hums back. She has moved it to her kitchen, and they do duets.",
+   "history": "Married into the terraces for love of a farmer, buried him among the caps, and says they've never been so big.",
+   "drive": "A white cap as large as a table, with chairs",
+   "skills": "Muck, whispering, telling supper from poison",
+   "says": [
+    "They like gossip. I tell them who's courting. They come up overnight.",
+    "That one's supper, that one's a hat, and that one is goodbye.",
+    "Quiet, please. The little ones are listening."
+   ],
+   "talk": {
+    "air": "My lot breathe the wrong way round, bless them. Bad for us is Sunday for them.",
+    "mood": "They all shut at once, like umbrellas. When they open again, then I'll believe it's over.",
+    "still": "It's a shame about {machine}. I told the caps. They went a shade paler.",
+    "ship": "Folk on {ship} eat things that have stood in the sun. In the SUN. I said nothing.",
+    "past": "He's over there, third ledge, under the big ones. He always did want to be useful."
+   }
+  },
+  {
+   "id": "osk",
+   "name": "Little Osk",
+   "folk": "troll",
+   "job": "Lamplighter",
+   "work": "ladder",
+   "start": 13,
+   "end": 23,
+   "traits": "The smallest troll there is, brave, careful, never makes a joke about it",
+   "hides": "He isn't from here. He fell off a cart as a pebble-sized child, and has never told the couple who found him that he remembers the cart.",
+   "history": "Is the only troll the ladder will hold. The last lamplighter took one look at him and handed over the pole.",
+   "drive": "All the lamps lit at once, for the length of one breath",
+   "skills": "Climbing, knots, seeing who's lonely by which lamps are out",
+   "says": [
+    "It's nine hundred and four rungs. The last one's loose. Everybody finds out for themselves.",
+    "From up there you can't tell who's big.",
+    "I know every window. I don't look in. But I know them."
+   ],
+   "talk": {
+    "air": "There's a line on the ladder where the good air stops. It's six rungs lower today.",
+    "mood": "I go up in it all the same. If it's dark and shaking, a lamp's worth two.",
+    "still": "I can see {machine} from the top, not moving. It looks like something holding its breath.",
+    "ship": "I lit the mast before {ship} had even coughed. They blinked their light at me. Twice.",
+    "past": "The old lamplighter said 'You'll do' and went to bed. That was my whole training."
+   }
+  },
+  {
+   "id": "fenk",
+   "name": "Fenk Dropwell",
+   "folk": "goblin",
+   "job": "Catwalk keeper",
+   "work": "dangle",
+   "start": 12,
+   "end": 22,
+   "traits": "Fearless, barefoot, tells the truth so oddly that nobody believes it",
+   "hides": "Ties himself on at night with four ropes, and dreams of floors.",
+   "history": "Fell off the city at six, landed in his grandmother's washing line, and went back up to ask for a go on it.",
+   "drive": "To hang one more room, further down, with a window in the floor",
+   "skills": "Rope, balance, not looking up",
+   "says": [
+    "It's perfectly safe. It's the falling that isn't.",
+    "Look down once, properly, and then you've done it.",
+    "I lost a hat here in spring. It comes past sometimes."
+   ],
+   "talk": {
+    "air": "The bad stuff sinks, so I get it first. I hang my socks out. If they droop, I ring.",
+    "mood": "It all swung like a cradle. The kettle went all the way round and didn't spill.",
+    "still": "When {machine} stops, the ropes go quiet. I don't care for quiet ropes.",
+    "ship": "I saw the belly of {ship} from here. There's a patch on it shaped like a goose.",
+    "past": "I fell off at six. Gran's washing caught me. She said 'Mind the sheets.'"
+   }
+  }
+ ],
+ "guests": [
+  {
+   "id": "stroud",
+   "name": "Captain Wilhelmina Stroud",
+   "folk": "human",
+   "job": "Airship captain",
+   "comes": "ship",
+   "every": 2,
+   "from": 0,
+   "start": 8,
+   "end": 17,
+   "goes": [
+    "dock",
+    "helm",
+    "bazaar",
+    "spit"
+   ],
+   "purse": 9,
+   "says": [
+    "I've crossed two oceans, and this is where I bump my head.",
+    "Your harbour master writes beautifully about the sky. When is he coming up?"
+   ]
+  },
+  {
+   "id": "bolgur",
+   "name": "Bolgur Stonepurse",
+   "folk": "dwarf",
+   "job": "Ore merchant",
+   "comes": "bridge",
+   "every": 3,
+   "from": 1,
+   "start": 9,
+   "end": 18,
+   "goes": [
+    "scales",
+    "helm",
+    "hoist",
+    "edges"
+   ],
+   "purse": 12,
+   "says": [
+    "I bring ore to a city on a mountain. Don't think I haven't noticed.",
+    "She weighed my beard. She was right to."
+   ]
+  },
+  {
+   "id": "hettie",
+   "name": "Hettie Plum",
+   "folk": "human",
+   "job": "Painter",
+   "comes": "ship",
+   "every": 4,
+   "from": 2,
+   "start": 9,
+   "end": 20,
+   "goes": [
+    "engine",
+    "ladder",
+    "dangle",
+    "helm"
+   ],
+   "purse": 6,
+   "says": [
+    "I've run out of red again. I brought eleven tubes.",
+    "Hold still. No, not you. The mountain."
+   ]
+  },
+  {
+   "id": "orsik",
+   "name": "Inspector Orsik Flint",
+   "folk": "dwarf",
+   "job": "Inspector of safe workplaces",
+   "comes": "bridge",
+   "every": 5,
+   "from": 3,
+   "start": 9,
+   "end": 17,
+   "goes": [
+    "crusher",
+    "dippers",
+    "dangle",
+    "helm"
+   ],
+   "purse": 8,
+   "says": [
+    "Where is the railing? Where is ANY railing?",
+    "I've written 'see above' so often that I've had a stamp made."
+   ]
+  }
+ ],
+ "ships": [
+  {
+   "berth": 0,
+   "call": 0,
+   "name": "The Second Opinion",
+   "brings": "Flour, onions and the post",
+   "takes": "Blades and gizmos"
+  },
+  {
+   "berth": 0,
+   "call": 1,
+   "name": "Aunt Dorothea",
+   "brings": "Timber, and visitors with trunks",
+   "takes": "Crafts and gems"
+  },
+  {
+   "berth": 1,
+   "call": 0,
+   "name": "The Slow Apology",
+   "brings": "Bolts of cloth and dried fish",
+   "takes": "Metal in bars"
+  },
+  {
+   "berth": 1,
+   "call": 1,
+   "name": "Loose Change",
+   "brings": "Whatever was cheap, and gamblers",
+   "takes": "Gizmos, no questions"
+  },
+  {
+   "berth": 2,
+   "call": 0,
+   "name": "Patient Goose",
+   "brings": "Timber, seeds and apples",
+   "takes": "Pots, lamps and blades"
+  },
+  {
+   "berth": 2,
+   "call": 1,
+   "name": "Borrowed Time",
+   "brings": "Food in tins, and people in a hurry",
+   "takes": "Armour and gears"
+  }
+ ],
+ "pairs": [
+  {
+   "who": [
+    "mossa",
+    "pindle"
+   ],
+   "when": "",
+   "lines": [
+    [
+     "mossa",
+     "This one's called Prudence."
+    ],
+    [
+     "pindle",
+     "Prudence is four grams over."
+    ],
+    [
+     "mossa",
+     "She's shy about it."
+    ]
+   ]
+  },
+  {
+   "who": [
+    "dorrug",
+    "mirka"
+   ],
+   "when": "",
+   "lines": [
+    [
+     "mirka",
+     "You were half a second late at noon."
+    ],
+    [
+     "dorrug",
+     "What? Other side."
+    ],
+    [
+     "mirka",
+     "I said you're the finest drummer in the city."
+    ],
+    [
+     "dorrug",
+     "Thank you."
+    ]
+   ]
+  },
+  {
+   "who": [
+    "razzle",
+    "tibbs"
+   ],
+   "when": "",
+   "lines": [
+    [
+     "razzle",
+     "Madam Tibbs! For you, half price."
+    ],
+    [
+     "tibbs",
+     "Half of what?"
+    ],
+    [
+     "razzle",
+     "You see, that's what I love about you."
+    ]
+   ]
+  },
+  {
+   "who": [
+    "hurm",
+    "nanna"
+   ],
+   "when": "",
+   "lines": [
+    [
+     "nanna",
+     "You're smiling."
+    ],
+    [
+     "hurm",
+     "It's the steam."
+    ],
+    [
+     "nanna",
+     "Then have some more steam. With dumplings."
+    ]
+   ]
+  },
+  {
+   "who": [
+    "quillon",
+    "corwick"
+   ],
+   "when": "",
+   "lines": [
+    [
+     "corwick",
+     "Going up, harbour master? All the way?"
+    ],
+    [
+     "quillon",
+     "I would, only there's this knot."
+    ],
+    [
+     "corwick",
+     "It's been a long knot."
+    ],
+    [
+     "quillon",
+     "It's a very good one."
+    ]
+   ]
+  },
+  {
+   "who": [
+    "ulma",
+    "dimity"
+   ],
+   "when": "",
+   "lines": [
+    [
+     "dimity",
+     "I need to put down what it's for. There's a line for it on the form."
+    ],
+    [
+     "ulma",
+     "Leave the line. It's a nice line."
+    ]
+   ]
+  },
+  {
+   "who": [
+    "vashka",
+    "moll"
+   ],
+   "when": "",
+   "lines": [
+    [
+     "moll",
+     "The usual, dear? Three baskets, and I never saw you?"
+    ],
+    [
+     "vashka",
+     "They're for the sauce."
+    ],
+    [
+     "moll",
+     "Of course they are."
+    ]
+   ]
+  },
+  {
+   "who": [
+    "nubbin",
+    "hurm"
+   ],
+   "when": "",
+   "lines": [
+    [
+     "nubbin",
+     "Come here, you!"
+    ],
+    [
+     "hurm",
+     "Don't you hug me in clean towels. Don't you... oh, for pity's sake."
+    ]
+   ]
+  },
+  {
+   "who": [
+    "rukha",
+    "osk"
+   ],
+   "when": "",
+   "lines": [
+    [
+     "osk",
+     "It'd sound well from the top of the ladder. The bell."
+    ],
+    [
+     "rukha",
+     "It weighs as much as a street."
+    ],
+    [
+     "osk",
+     "I only said it'd sound well."
+    ],
+    [
+     "rukha",
+     "I know it would."
+    ]
+   ]
+  },
+  {
+   "who": [
+    "fenk",
+    "orsik"
+   ],
+   "when": "",
+   "lines": [
+    [
+     "orsik",
+     "How many ropes hold this up?"
+    ],
+    [
+     "fenk",
+     "Enough."
+    ],
+    [
+     "orsik",
+     "'Enough' isn't a number."
+    ],
+    [
+     "fenk",
+     "Then don't lean on that one."
+    ]
+   ]
+  },
+  {
+   "who": [
+    "oda",
+    "corwick"
+   ],
+   "when": "",
+   "lines": [
+    [
+     "oda",
+     "Seven thousand and two."
+    ],
+    [
+     "corwick",
+     "Good morning."
+    ],
+    [
+     "oda",
+     "Seven thousand and... now look what you've done."
+    ]
+   ]
+  },
+  {
+   "who": [
+    "gethra",
+    "zibb"
+   ],
+   "when": "",
+   "lines": [
+    [
+     "gethra",
+     "Who left the door open?"
+    ],
+    [
+     "zibb",
+     "It's a glassworks. It has no door."
+    ],
+    [
+     "gethra",
+     "Then who left the glassworks open?"
+    ]
+   ]
+  },
+  {
+   "who": [
+    "karsh",
+    "brakka"
+   ],
+   "when": "",
+   "lines": [
+    [
+     "karsh",
+     "Tea?"
+    ],
+    [
+     "brakka",
+     "Is it hot?"
+    ],
+    [
+     "karsh",
+     "You stir lava."
+    ],
+    [
+     "brakka",
+     "So I know what hot is."
+    ]
+   ]
+  },
+  {
+   "who": [
+    "grund",
+    "mossa"
+   ],
+   "when": "",
+   "lines": [
+    [
+     "grund",
+     "All up tonight."
+    ],
+    [
+     "mossa",
+     "All up?"
+    ],
+    [
+     "grund",
+     "And the sandwich."
+    ]
+   ]
+  },
+  {
+   "who": [
+    "tansy",
+    "grund"
+   ],
+   "when": "",
+   "lines": [
+    [
+     "tansy",
+     "How's the breath down there?"
+    ],
+    [
+     "grund",
+     "They're singing."
+    ],
+    [
+     "tansy",
+     "Then it's good. Nobody sings on bad air."
+    ]
+   ]
+  },
+  {
+   "who": [
+    "zibb",
+    "osk"
+   ],
+   "when": "",
+   "lines": [
+    [
+     "zibb",
+     "That lamp was the best I've ever made. Where did you hang it?"
+    ],
+    [
+     "osk",
+     "Where it was darkest."
+    ],
+    [
+     "zibb",
+     "Nobody goes there!"
+    ],
+    [
+     "osk",
+     "They do now."
+    ]
+   ]
+  },
+  {
+   "who": [
+    "dimity",
+    "razzle"
+   ],
+   "when": "",
+   "lines": [
+    [
+     "razzle",
+     "Umbrella with a beetle in the handle. Tell me that's not genius."
+    ],
+    [
+     "dimity",
+     "What does the beetle do?"
+    ],
+    [
+     "razzle",
+     "Company."
+    ]
+   ]
+  },
+  {
+   "who": [
+    "nanna",
+    "karsh"
+   ],
+   "when": "",
+   "lines": [
+    [
+     "karsh",
+     "They were fighting outside again."
+    ],
+    [
+     "nanna",
+     "Did you stop it?"
+    ],
+    [
+     "karsh",
+     "I asked if they'd eaten."
+    ],
+    [
+     "nanna",
+     "That's my boy."
+    ]
+   ]
+  },
+  {
+   "who": [
+    "stroud",
+    "quillon"
+   ],
+   "when": "",
+   "lines": [
+    [
+     "stroud",
+     "There's a free bunk on my ship, you know. By the window."
+    ],
+    [
+     "quillon",
+     "How is the railing?"
+    ],
+    [
+     "stroud",
+     "It's a railing."
+    ],
+    [
+     "quillon",
+     "I'll think about it."
+    ]
+   ]
+  },
+  {
+   "who": [
+    "bolgur",
+    "tibbs"
+   ],
+   "when": "",
+   "lines": [
+    [
+     "bolgur",
+     "It was heavier at home."
+    ],
+    [
+     "tibbs",
+     "Things are, at home."
+    ]
+   ]
+  },
+  {
+   "who": [
+    "hettie",
+    "ulma"
+   ],
+   "when": "",
+   "lines": [
+    [
+     "hettie",
+     "Has it moved since last time?"
+    ],
+    [
+     "ulma",
+     "It's always moving."
+    ],
+    [
+     "hettie",
+     "I mean differently."
+    ],
+    [
+     "ulma",
+     "So do I."
+    ]
+   ]
+  },
+  {
+   "who": [
+    "fenk",
+    "moll"
+   ],
+   "when": "",
+   "lines": [
+    [
+     "fenk",
+     "Your ledge drips on my roof."
+    ],
+    [
+     "moll",
+     "That's the good drip, dear. You could grow something."
+    ],
+    [
+     "fenk",
+     "I am. It's my ceiling."
+    ]
+   ]
+  },
+  {
+   "who": [
+    "mirka",
+    "ulma"
+   ],
+   "when": "",
+   "lines": [
+    [
+     "mirka",
+     "Mine tells the time. What does yours tell?"
+    ],
+    [
+     "ulma",
+     "Nothing yet."
+    ],
+    [
+     "mirka",
+     "At my age I'd call that good company."
+    ]
+   ]
+  },
+  {
+   "who": [
+    "rukha",
+    "gethra"
+   ],
+   "when": "",
+   "lines": [
+    [
+     "rukha",
+     "I need it hotter."
+    ],
+    [
+     "gethra",
+     "Everybody says they need it hotter. YOU have never once worn a scarf."
+    ]
+   ]
+  },
+  {
+   "who": [
+    "nubbin",
+    "tibbs"
+   ],
+   "when": "",
+   "lines": [
+    [
+     "nubbin",
+     "Found another boot."
+    ],
+    [
+     "tibbs",
+     "Left or right?"
+    ],
+    [
+     "nubbin",
+     "Left. It's always left."
+    ],
+    [
+     "tibbs",
+     "Then somewhere there's a very careful person with one foot."
+    ]
+   ]
+  },
+  {
+   "who": [
+    "tansy",
+    "zibb"
+   ],
+   "when": "air_low",
+   "lines": [
+    [
+     "zibb",
+     "I can't blow a thimble in this."
+    ],
+    [
+     "tansy",
+     "Then don't. Lend me the breath."
+    ],
+    [
+     "zibb",
+     "You're joking."
+    ],
+    [
+     "tansy",
+     "I'm saving my breath for it."
+    ]
+   ]
+  },
+  {
+   "who": [
+    "mirka",
+    "nanna"
+   ],
+   "when": "bad",
+   "lines": [
+    [
+     "nanna",
+     "You rang, so I put the good bowls away."
+    ],
+    [
+     "mirka",
+     "And the bad ones?"
+    ],
+    [
+     "nanna",
+     "The bad ones have survived worse."
+    ]
+   ]
+  }
+ ],
+ "talk": {
+  "gas": {
+   "goblin": [
+    "It smells of eggs and regret out there.",
+    "Yellow fog! I put my nose in my hat and my hat in my coat."
+   ],
+   "gnome": [
+    "There's a yellow haze up from the bed. I've closed what closes and stuffed what doesn't.",
+    "I tried to describe the smell for the log, and the pen refused."
+   ],
+   "troll": [
+    "The fog is yellow. I stand higher than it. I'll tell you when it's gone.",
+    "Bad breath from below. Everybody has a day like that."
+   ],
+   "orc": [
+    "Gas. Wet cloth over the face, and no singing.",
+    "It bites, this fog. I've bitten back. It doesn't help."
+   ]
+  },
+  "ash": {
+   "goblin": [
+    "It's snowing! No. It's raining dirt. It's raining DIRT.",
+    "I wrote my name on somebody's windowsill. They'll never know it was me."
+   ],
+   "gnome": [
+    "Ash in every bearing. I shall be brushing till Thursday.",
+    "You can't see the third street for ash. On the bright side, one can't see the third street."
+   ],
+   "troll": [
+    "Soft weather. It fills in the cracks.",
+    "I stood still for a while. I'm a hill now."
+   ],
+   "orc": [
+    "Black rain, black bread, black mood. Pass the broom.",
+    "Cover the fires and cover your bread."
+   ]
+  },
+  "surge": {
+   "goblin": [
+    "The fall's gone fat! Look at it! Don't stand there and look at it!",
+    "Everything's running double. I had two breakfasts to keep up."
+   ],
+   "gnome": [
+    "There's half again as much coming down. Lovely for the gears, for about an hour.",
+    "Sparks as far as the second row. I've moved the parchment."
+   ],
+   "troll": [
+    "The big red one is in a hurry today.",
+    "It is louder. I like it louder. The pillars don't."
+   ],
+   "orc": [
+    "That's what I call a fire.",
+    "Too much of a good thing, and it's coming down on our heads."
+   ]
+  },
+  "quake": {
+   "goblin": [
+    "Was that you or the floor?",
+    "I was under the table before the table was."
+   ],
+   "gnome": [
+    "It lasted as long as it takes to say 'It will be over in a moment' nine times.",
+    "The stairs are where I left them. Most of them."
+   ],
+   "troll": [
+    "It only turned over in its sleep.",
+    "I held the wall. The wall held me. That's neighbours."
+   ],
+   "orc": [
+    "Stand in a doorway, count your children, then swear.",
+    "She kicks like a mule, this mountain."
+   ]
+  },
+  "closed": {
+   "goblin": [
+    "No daylight, no ships, no pepper. Somebody's shut the lid on us.",
+    "The hole's shut. It's like living in a sack."
+   ],
+   "gnome": [
+    "There's a storm on the roof, by the sound of it. No ship will try the hole in that.",
+    "I went to look at the daylight, and it had gone out."
+   ],
+   "troll": [
+    "It's dark at the top. It was dark for longer before there was a hole.",
+    "The sky is closed. We have a roof. We're all right."
+   ],
+   "orc": [
+    "No ships till it opens. Count the sacks.",
+    "Something's roaring up there. Good. Let it roar up there."
+   ]
+  },
+  "calm": {
+   "goblin": [
+    "It's so quiet that I checked if everybody was still here.",
+    "Nothing's on fire that shouldn't be. I don't trust it."
+   ],
+   "gnome": [
+    "A steady day. One could cut a gear in it.",
+    "All the needles are where needles ought to be. I looked twice."
+   ],
+   "troll": [
+    "Today is a flat stone. I like those.",
+    "Nice day. It hasn't said anything."
+   ],
+   "orc": [
+    "A quiet mountain is a mountain thinking.",
+    "Good day for work. Bad day for excuses."
+   ]
+  },
+  "dark": {
+   "goblin": [
+    "Who's saving on lamps? I shook hands with a post.",
+    "I've put the candle on my hat. Now I need a hat."
+   ],
+   "gnome": [
+    "There aren't lamps enough for the streets. I walked home by memory and met a wall.",
+    "I've asked for a lamp in triplicate. I couldn't see the form."
+   ],
+   "troll": [
+    "It's dark in the streets. I hum, so that nobody bumps into me.",
+    "The small ones hold my finger when the lamps are out."
+   ],
+   "orc": [
+    "Black as a boot out there.",
+    "No lamps. Walk in the middle and keep talking."
+   ]
+  },
+  "hungry": {
+   "goblin": [
+    "I had soup of soup today.",
+    "The stores are so empty that even the mice left a note."
+   ],
+   "gnome": [
+    "I divided the bread by four and got crumbs, to three places.",
+    "The stores are low. I've started to look at the glue."
+   ],
+   "troll": [
+    "The big pot had a bottom today. I'd never seen it.",
+    "I gave mine to the little one. I'm large. I keep."
+   ],
+   "orc": [
+    "Belts in a notch.",
+    "An empty store is a short temper. Mine's gone already."
+   ]
+  }
+ },
+ "tales": [
+  "Once the whole city stopped for a day, and people found out that their neighbours had been singing all along.",
+  "There was a troll who went to sleep on the rim and was a bridge for nine years. They still ask before they cross.",
+  "The first goblin here stopped to tie a boot. The city grew up round them while they looked for the lace.",
+  "They say the fall is the mountain's tail, and that one day somebody will be silly enough to pull it.",
+  "A gnome once measured the hole exactly. It's a little larger now, and the gnome was never the same.",
+  "An orc bet that she could walk the edge with her eyes shut. She won. She has never said how it felt.",
+  "There's a lamp down there that nobody hung. It moves. We wave to it."
+ ],
+ "bubbles": [
+  "It came out as a pear with an elbow.",
+  "It came out as a cat, from one side.",
+  "It came out perfect, and then it popped.",
+  "It came out as your own nose. Everybody saw it.",
+  "It came out as a teapot with no way in."
+ ],
+ "refusals": [
+  "it needs a second person to say that it works",
+  "it is a spoon",
+  "number 3,118 did it first, and worse",
+  "the drawing is upside down, and so is the idea",
+  "it works, which is exactly the problem",
+  "nobody has three hands"
+ ],
+ "beetles": [
+  "Gravy",
+  "Miss Fortune",
+  "The Accountant"
+ ],
+ "patents": [
+  "A spoon that stirs clockwise and also the other way",
+  "Boots for a table",
+  "A lamp that shows only the nice things in a room"
+ ]
+}

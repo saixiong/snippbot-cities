@@ -1,0 +1,601 @@
+{
+  "about": "The three peoples of High Skerry: their names, the work those outside the city's books do, and the errands that work sends them on. Read by skerry_folk.py and skerry_hours.py. Human names are the city's old lists (FIRST and FAMILY in skerry_folk.py), so no human who was named before is named anew.",
+  "words": {
+    "elf": [
+      "High Elf",
+      "High Elves"
+    ],
+    "human": [
+      "Human",
+      "Humans"
+    ],
+    "fairy": [
+      "Fairy",
+      "Fairies"
+    ]
+  },
+  "given": {
+    "elf": {
+      "f": "Aelira Aethwen Alinore Amarith Ansiel Ardaleth Auriel Caelith Calenwe Celandine Cirielle Elaria Elowyn Eluned Ilvane Isilwen Ithriel Lirien Lisaveth Lorielle Maelis Mirethil Miriel Naeriel Nirwen Oriane Phaedra Quenneth Rilith Saeriel Seraphine Silvaine Sylvaris Taliesa Thalindra Tirwen Valandra Vaneth Velisande Vesper Viraine Ysmay Ysolwen Elsiriel Aranel Faeleth Galiwen Ithilde Merewyn Nessaria Orlaith Rhoswen Sariel Selvane Taliwyn Elendis Aubrielle Aelindra Calira Evaine",
+      "m": "Aelric Aerendor Alaric Ancalen Arandil Arvelin Athelric Belarion Caeldor Calaron Castien Cirion Elandor Elaron Eldrin Erevan Faelan Fenrian Galadorn Halvarin Ilmaren Ithiron Kaelen Laerion Lindorel Maelor Mirandor Naerith Nelvarin Quessian Rhovan Saelor Seldarin Silvanor Taerion Thalion Thandril Tirandor Vaelen Varion Velaren Ysandor Aurelian Caspian Corentin Evander Lysander Peregrine Severin Tancred Theodric Valerian Isandor Arcturan Eryndor Halcyon Oberin Aldaren Senthir Corvalis"
+    },
+    "fairy": {
+      "f": "Asphodel Betony Bluebell Bryony Buttercup Campion Cicely Clover Columbine Cowslip Daisy Dewberry Elsie Eyebright Foxtail Gillyflower Harebell Heather Holly Honesty Hyssop Ivy Jessamine Kingcup Lark Lavender Lupin Mallow Marjoram Meadowsweet Melilot Milkwort Mimosa Nettie Orris Pansy Pennyroyal Periwinkle Pimpernel Poppy Primrose Quince Rue Saffron Sorrel Speedwell Tansy Teasel Thrift Tulip Vervain Violet Wisteria Celandry Mayflower Snowberry Dimity Petra Tilly Wynne",
+      "m": "Acorn Ash Barley Beck Blackthorn Bracken Bramble Burdock Burr Chaff Cob Conker Cress Dock Elm Fern Flax Furze Gorse Hob Larch Lichen Moss Nutmeg Oak Pip Puck Quill Reed Rook Rush Sedge Sloe Spruce Thistle Thorn Tod Twig Wick Yew Bilberry Clove Dill Hawk Pebble Teak Tumble Bean Chervil Cumin Hops Kale Mint Nib Parsnip Rye Sage Tare Wort Bodkin"
+    }
+  },
+  "family": {
+    "elf": [
+      "Silver Star Moon Dawn Frost Cloud Swan Willow Ever High Lumen Aster Winter Pale Crystal Light Sky Mist Gold Rime",
+      "bough mere vale song brook wood fall crest light thorn veil water leaf wind spire glen"
+    ],
+    "fairy": [
+      "Dew Moth Petal Glim Honey Thistle Acorn Fern Moss Rain Glow Wisp Mallow Briar Pollen Bud",
+      "wing light drop down bell dust hollow leaf spark blossom whistle skip"
+    ]
+  },
+  "kin": {
+    "home": {
+      "child": [
+        "The youngest. Too small for the city's books, and says so to everybody.",
+        "Next to youngest. Knows where everything is, having put it there.",
+        "A grandchild who stays while the parents are at work below.",
+        "The middle one. Wants to fly, whatever people they are."
+      ],
+      "old": [
+        "The oldest in the house. Was in the books for sixty years, and has had enough of them.",
+        "A great-aunt or a great-uncle. Nobody has dared to ask which.",
+        "Grandparent of the house, who still mends what the others break."
+      ],
+      "adult": [
+        "A cousin who came up for one summer and stayed for the view.",
+        "Married into the family, and says so at every supper.",
+        "Lodges in the box room. Isn't in the books yet, because the form blew off the edge.",
+        "The eldest, who never moved out.",
+        "An aunt or uncle of the house, between two homes.",
+        "Waits for a letter from below, and asks the post every morning."
+      ]
+    },
+    "shop": {
+      "child": [
+        "Grew up over the shop. Too small for the city's books.",
+        "The keeper's youngest, who sweeps for a sweet."
+      ],
+      "old": [
+        "Kept the shop before. Gave up the work, but not the chair."
+      ],
+      "adult": [
+        "Learns the trade here, and sleeps over it. In the books from next year.",
+        "Fetches, carries and sweeps, for a bed and three suppers.",
+        "Second year of learning. Is allowed to touch things now.",
+        "Packs what is sold, and ties every parcel with a different knot.",
+        "Writes the price tags, and has a view on every price.",
+        "Keeps the books of the shop, and the shop's secrets."
+      ]
+    },
+    "bed": {
+      "child": [
+        "A lodger's child, who knows every guest by their boots."
+      ],
+      "old": [
+        "Has the bed by the warm pipe, and won't give it up.",
+        "Came for one night. That was before the last snow."
+      ],
+      "adult": [
+        "Lodges here until the money comes up from below. It is on its way.",
+        "Makes the beds here, and tests them.",
+        "Writes a guide to the city's lodgings. This is the first one.",
+        "Waits for a balloon that left yesterday.",
+        "Plays cards for buttons. Has a great many buttons."
+      ]
+    },
+    "place": {
+      "child": [],
+      "old": [
+        "Has worked here longer than anyone, and shows the young ones how."
+      ],
+      "adult": [
+        "Learns the work of this place, and may touch the brass now.",
+        "Has a hammock upstairs, and is on call day and night.",
+        "Oils whatever squeaks, by day and night in turns.",
+        "Writes down what happens here. It happened again.",
+        "Cooks for those who work here.",
+        "Second to the one in charge, and says so.",
+        "Carries messages from floor to floor. There is one stair too many.",
+        "Shows visitors round, and counts them again at the end."
+      ]
+    },
+    "bare": [
+      "Sweeps the house out while it waits for new people.",
+      "Measures up for new shelves. Holds the rod the wrong way round.",
+      "Airs the rooms. The last people cooked with onions.",
+      "Minds the lamps, so that the street doesn't look sad.",
+      "Mends the stairs before somebody new falls down them.",
+      "Counts what was left behind: eleven hooks and a hat.",
+      "Was told to wait here for the new people. Brought a lunch."
+    ],
+    "goer": [
+      "Has a room on this floor, and works across the city as a {trade}.",
+      "Lodges here with the family, and goes out to work as a {trade}.",
+      "A {trade}. Sleeps here, and is out from morning to evening.",
+      "Rents the room at the end of the passage. Works as a {trade}.",
+      "Came up to work as a {trade}, and found a bed here first."
+    ]
+  },
+  "trades": {
+    "elf": [
+      [
+        "charts",
+        "star chart copyist",
+        "Copies star charts for the orrery",
+        "charts",
+        "orrery",
+        [
+          10,
+          15
+        ]
+      ],
+      [
+        "harp",
+        "harpist",
+        "Tunes harps and plays at suppers",
+        "music",
+        "fun",
+        [
+          11,
+          17
+        ]
+      ],
+      [
+        "glass",
+        "glassblower",
+        "Blows glass for lamps and windows",
+        "glass",
+        "ware",
+        [
+          9,
+          14
+        ]
+      ],
+      [
+        "books",
+        "bookbinder",
+        "Binds and mends the libraries' books",
+        "books",
+        "learn",
+        [
+          10,
+          16
+        ]
+      ],
+      [
+        "letters",
+        "teacher",
+        "Teaches children their letters",
+        "teach",
+        "learn",
+        [
+          9,
+          13
+        ]
+      ],
+      [
+        "maps",
+        "map maker",
+        "Draws maps of the cloud roads",
+        "maps",
+        "office",
+        [
+          11,
+          16
+        ]
+      ],
+      [
+        "law",
+        "lawyer",
+        "Writes out contracts and settles quarrels",
+        "law",
+        "office",
+        [
+          10,
+          15
+        ]
+      ],
+      [
+        "lenses",
+        "lens grinder",
+        "Grinds lenses for spyglasses",
+        "lenses",
+        "ware",
+        [
+          12,
+          17
+        ]
+      ],
+      [
+        "choir",
+        "choir singer",
+        "Sings in the castle's choir",
+        "choir",
+        "castle",
+        [
+          17,
+          19
+        ]
+      ],
+      [
+        "accounts",
+        "steward",
+        "Keeps the accounts of a great house",
+        "accounts",
+        "noble",
+        [
+          10,
+          16
+        ]
+      ],
+      [
+        "silk",
+        "silk weaver",
+        "Weaves silk for robes and banners",
+        "silk",
+        "ware",
+        [
+          9,
+          14
+        ]
+      ],
+      [
+        "gardens",
+        "gardener",
+        "Tends the high gardens of the great houses",
+        "garden",
+        "gardens",
+        [
+          7,
+          11
+        ]
+      ]
+    ],
+    "human": [
+      [
+        "lift",
+        "lift porter",
+        "Carries crates for the goods lift",
+        "lift",
+        "landing",
+        [
+          9,
+          17
+        ]
+      ],
+      [
+        "bread",
+        "baker",
+        "Bakes before dawn",
+        "bread",
+        "meal",
+        [
+          4,
+          6
+        ]
+      ],
+      [
+        "shoes",
+        "shoe mender",
+        "Mends shoes and boots",
+        "shoes",
+        "fix",
+        [
+          10,
+          15
+        ]
+      ],
+      [
+        "market",
+        "market seller",
+        "Sells at a market stall",
+        "market",
+        "meal",
+        [
+          9,
+          16
+        ]
+      ],
+      [
+        "cart",
+        "carter",
+        "Pulls a handcart of goods between the stores",
+        "cart",
+        "store",
+        [
+          10,
+          16
+        ]
+      ],
+      [
+        "trains",
+        "carriage cleaner",
+        "Scrubs the Thunderfoot's carriages",
+        "trains",
+        "station",
+        [
+          6,
+          7
+        ]
+      ],
+      [
+        "sweep",
+        "chimney sweep",
+        "Sweeps chimneys",
+        "sweep",
+        "home",
+        [
+          10,
+          14
+        ]
+      ],
+      [
+        "engine",
+        "engine stoker",
+        "Feeds the engine's fires",
+        "engine",
+        "engine",
+        [
+          5,
+          6
+        ]
+      ],
+      [
+        "wash",
+        "washer",
+        "Washes linen for the lodgings",
+        "wash",
+        "care",
+        [
+          9,
+          13
+        ]
+      ],
+      [
+        "water",
+        "water carrier",
+        "Fetches water from the pumps",
+        "water",
+        "pump",
+        [
+          6,
+          7
+        ]
+      ],
+      [
+        "watch",
+        "night watch",
+        "Walks the night watch",
+        "round",
+        "guard",
+        [
+          1,
+          2
+        ]
+      ],
+      [
+        "builder",
+        "wall mender",
+        "Mends walls, steps and railings",
+        "mend",
+        "home",
+        [
+          10,
+          16
+        ]
+      ]
+    ],
+    "fairy": [
+      [
+        "post",
+        "post fairy",
+        "Carries the post to high windows",
+        "post",
+        "home",
+        [
+          9,
+          16
+        ]
+      ],
+      [
+        "lamps",
+        "lamplighter",
+        "Lights the street lamps at dusk and puts them out at dawn",
+        "lamps",
+        "home",
+        [
+          18,
+          19
+        ]
+      ],
+      [
+        "windows",
+        "window polisher",
+        "Polishes the city's high windows",
+        "windows",
+        "home",
+        [
+          10,
+          16
+        ]
+      ],
+      [
+        "blossoms",
+        "blossom tender",
+        "Tends the blossoms on the terraces",
+        "blossoms",
+        "gardens",
+        [
+          7,
+          11
+        ]
+      ],
+      [
+        "dew",
+        "dew catcher",
+        "Catches dew for the teapot before the sun is up",
+        "dew",
+        "teapot",
+        [
+          5,
+          6
+        ]
+      ],
+      [
+        "gutters",
+        "gutter mender",
+        "Mends gutters, weathervanes and the high places",
+        "gutters",
+        "home",
+        [
+          11,
+          16
+        ]
+      ],
+      [
+        "messages",
+        "messenger",
+        "Carries messages for the great houses",
+        "message",
+        "noble",
+        [
+          10,
+          17
+        ]
+      ],
+      [
+        "orrery",
+        "orrery duster",
+        "Dusts the orrery's planets",
+        "orrery",
+        "orrery",
+        [
+          12,
+          16
+        ]
+      ],
+      [
+        "pollen",
+        "pollen carrier",
+        "Carries pollen from bed to bed on the terraces",
+        "pollen",
+        "gardens",
+        [
+          9,
+          13
+        ]
+      ],
+      [
+        "seeds",
+        "seed sorter",
+        "Sorts seeds for the Seed Library",
+        "seeds",
+        "seedhouse",
+        [
+          11,
+          15
+        ]
+      ]
+    ]
+  },
+  "at_home": {
+    "charts": "Copies a star chart by lamplight",
+    "harp": "Practises a new air on the harp",
+    "glass": "Polishes new glass at the window bench",
+    "books": "Stitches a torn book back together",
+    "letters": "Marks the children's copybooks",
+    "maps": "Inks a map of the cloud roads",
+    "law": "Writes out a contract in a fair hand",
+    "lenses": "Grinds a lens, slowly",
+    "choir": "Learns the evening's song",
+    "accounts": "Adds up a great house's accounts",
+    "silk": "Weaves at the loom",
+    "gardens": "Pots up cuttings on the sill",
+    "lift": "Mends a crate for the goods lift",
+    "bread": "Sets the dough to rise",
+    "shoes": "Stitches a boot",
+    "market": "Packs tomorrow's goods for the stall",
+    "cart": "Greases the handcart's wheels",
+    "trains": "Scrubs the brushes clean",
+    "sweep": "Knocks the soot out of the brushes",
+    "engine": "Oils a spare valve",
+    "wash": "Irons and folds the linen",
+    "water": "Mends a leaking bucket",
+    "watch": "Polishes the watch lantern",
+    "builder": "Sharpens the chisels",
+    "post": "Sorts the letters into bundles",
+    "lamps": "Trims the lamp wicks",
+    "windows": "Wrings out the cloths",
+    "blossoms": "Ties up seedlings",
+    "dew": "Washes the dew flasks",
+    "gutters": "Mends a little weathervane",
+    "messages": "Writes a message out fair",
+    "orrery": "Polishes a little brass planet",
+    "pollen": "Sorts pollen by colour",
+    "seeds": "Sorts seeds into paper packets"
+  },
+  "chores": {
+    "6": "Lights the stove",
+    "7": "Lays the table for breakfast",
+    "9": "Makes the beds",
+    "10": "Sweeps and dusts",
+    "11": "Cooks the midday meal",
+    "12": "Cooks the midday meal",
+    "14": "Washes up",
+    "15": "Mends clothes",
+    "16": "Tends the window box",
+    "17": "Brings in the washing",
+    "18": "Cooks supper",
+    "19": "Clears the table",
+    "20": "Washes up after supper",
+    "21": "Banks the fire"
+  },
+  "evenings": [
+    "Reads by the fire",
+    "Plays cards with the family",
+    "Plays a tune",
+    "Knits by the lamp",
+    "Writes a letter below",
+    "Talks over the day",
+    "Mends a toy for a child",
+    "Reads to a child",
+    "Sings with the others",
+    "Plays draughts"
+  ],
+  "play": [
+    "Spins a top",
+    "Draws on a slate",
+    "Builds a tower of spools",
+    "Reads a picture book",
+    "Plays at shops",
+    "Practises letters"
+  ],
+  "role_work": {
+    "meal": "Cooks and serves at {b}",
+    "ware": "Makes and sells {goods} at {b}",
+    "care": "Sees to customers at {b}",
+    "fun": "Gets the show ready at {b}",
+    "fix": "Mends what is brought to {b}",
+    "grow": "Tends the growing beds at {b}",
+    "mill": "Grinds flour at {b}",
+    "make": "Works at the bench at {b}",
+    "store": "Counts and stacks crates at {b}",
+    "catch": "Sorts what came in at {b}",
+    "pump": "Works the pumps at {b}",
+    "guard": "Keeps watch from {b}",
+    "call": "Sorts and sends at {b}",
+    "learn": "Teaches at {b}",
+    "office": "Writes and stamps papers at {b}",
+    "aid": "Looks after the guests at {b}",
+    "bed": "Keeps the lodgings",
+    "noble": "Sees to the great house's business",
+    "home": "Works at {b}",
+    "place": "Works at {b}"
+  }
+}

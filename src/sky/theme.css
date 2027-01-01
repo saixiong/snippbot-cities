@@ -1,0 +1,59 @@
+/* High Skerry's colours: silver towers in the clouds, and the teal of the Stormglass. They are the module's own (city.css),
+   so there is nothing to set but what its drawing writes on the picture itself. */
+.city-skerry {
+  --city-accent: #5eead4;
+}
+/* names on the picture */
+.city-skerry .tv-marks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* a talk, over the head of who speaks */
+.city-skerry .tv-bub {
+  --by: #ffb05c;
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: min(290px, calc(100% - 24px));
+  padding: 9px 14px 10px;
+  border: 1.5px solid var(--by);
+  border-radius: 15px;
+  background: var(--city-solid);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+}
+.city-skerry .tv-bub-o {
+  --by: #5eead4;
+}
+.city-skerry .tv-bub > * {
+  display: block;
+  font-style: normal;
+}
+.city-skerry .tv-bub small {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--by);
+}
+.city-skerry .tv-bub i {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--city-soft);
+}
+.city-skerry .tv-bub i:empty {
+  display: none;
+}
+.city-skerry .tv-bub::after {
+  content: "";
+  position: absolute;
+  left: var(--tv-tip, 50%);
+  bottom: -8px;
+  width: 13px;
+  height: 13px;
+  margin-left: -7px;
+  transform: rotate(45deg);
+  background: var(--city-solid);
+  border: solid var(--by);
+  border-width: 0 1.5px 1.5px 0;
+}

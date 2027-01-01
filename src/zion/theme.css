@@ -1,0 +1,26 @@
+/* Zionnel's colours: sunburnt paper, rust and saffron, and the letters of a painted sign. The page is light, the canyon
+   behind it is dark at night: what is written on the picture itself stands on paper of its own. */
+.city-zionnel {
+  --city-scheme: light;
+  --city-back: #1a0f12;
+  --city-panel: rgba(252, 243, 226, 0.95);
+  --city-solid: #fbf1df;
+  --city-line: rgba(122, 60, 34, 0.26);
+  --city-edge: #9a6247;
+  --city-ink: #2b1a12;
+  --city-soft: #6a4736;
+  --city-hover: rgba(168, 67, 42, 0.1);
+  --city-main: #a8432a;
+  --city-main-hover: #8c3420;
+  --city-main-ink: #fff7e8;
+  --city-pick: #f4cd8a;
+  --city-pick-line: #b9742a;
+  --city-tint: rgba(232, 163, 60, 0.22);
+  --city-accent: #34458c;
+  --city-ring: #ffdf9e;
+  --city-warn: #8a4a06;
+  --city-bad: #a02440;
+  --city-font: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+  --city-round: 11px;
+  --city-blur: none;
+}

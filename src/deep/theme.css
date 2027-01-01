@@ -1,0 +1,82 @@
+/* Lavahold's look: a city under a mountain, lit by lava. Iron plates that lie flat, brass edges and the orange of the fall;
+   small corners, and nothing of glass. */
+.city-lavahold {
+  --city-back: #07060c;
+  --city-panel: linear-gradient(
+    rgba(45, 32, 27, 0.97),
+    rgba(26, 20, 19, 0.96) 170px
+  );
+  --city-solid: #1a1413;
+  --city-line: rgba(222, 168, 118, 0.22);
+  --city-edge: rgba(214, 160, 110, 0.66);
+  --city-ink: #f4e9da;
+  --city-soft: #c3ab95;
+  --city-hover: rgba(222, 168, 118, 0.13);
+  --city-main: #f08a3c;
+  --city-main-hover: #ffa055;
+  --city-main-ink: #1d0d04;
+  --city-pick: #5a3a20;
+  --city-pick-line: #d9a350;
+  --city-tint: rgba(240, 138, 60, 0.13);
+  --city-accent: #f0b35a;
+  --city-warn: #ffc27a;
+  --city-bad: #ff9f8a;
+  --city-font: "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --city-round: 7px;
+  --city-blur: none;
+}
+/* names on the picture */
+.city-lavahold .dp-marks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* a talk, over the head of who speaks: ink on hide */
+.city-lavahold .dp-bub {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: max-content;
+  max-width: min(300px, 80%);
+  padding: 9px 13px;
+  border: 2px solid #5a3a20;
+  border-radius: 4px;
+  background: #efe0c8;
+  color: #2a1a10;
+  line-height: 1.4;
+  opacity: 0;
+}
+.city-lavahold .dp-bub-o {
+  background: #ffdcb4;
+}
+.city-lavahold .dp-bub > * {
+  display: block;
+  font-style: normal;
+}
+.city-lavahold .dp-bub small {
+  font-size: 12px;
+  font-weight: 700;
+  color: #7a3a12;
+}
+.city-lavahold .dp-bub i {
+  margin-top: 4px;
+  font-size: 12px;
+  color: #5f4a38;
+}
+.city-lavahold .dp-bub i:empty {
+  display: none;
+}
+.city-lavahold .dp-bub::after {
+  content: "";
+  position: absolute;
+  left: var(--dp-tip, 50%);
+  bottom: -9px;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  transform: rotate(45deg);
+  background: inherit;
+  border: solid #5a3a20;
+  border-width: 0 2px 2px 0;
+}

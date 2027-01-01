@@ -1,0 +1,726 @@
+{
+ "names": {
+  "city": "Labyrinth",
+  "tree": "Anwe",
+  "people": "the Anwei"
+ },
+ "about": "A jungle city that was never built, only grown, coiled round Anwe, the Tree of Life. By day the Tree drinks; at dusk it pours its light back down, and a second city wakes inside the first. There is no coin: everybody wears a debt-cord, and a favor ties a knot in two of them.",
+ "places": [
+  {
+   "id": "thirst",
+   "name": "The Thirst",
+   "sort": "loop",
+   "what": "Root mouths in the Underglow that drink the dark water by day.",
+   "actions": [
+    "listen_thirst",
+    "clear_mouth"
+   ]
+  },
+  {
+   "id": "cups",
+   "name": "The Thousand Cups",
+   "sort": "loop",
+   "what": "Flower-basins in the crown, each as wide as a plaza, where sunlight ripens water into glim.",
+   "actions": [
+    "look_cups",
+    "hum"
+   ]
+  },
+  {
+   "id": "bowl",
+   "name": "The Listening Bowl",
+   "sort": "station",
+   "what": "It gathers the pour and shares it into two arms.",
+   "actions": [
+    "listen_bowl",
+    "hum"
+   ]
+  },
+  {
+   "id": "choir",
+   "name": "The Slow Choir",
+   "sort": "station",
+   "what": "Hollow limbs that sing the hours.",
+   "actions": [
+    "hear_hour"
+   ]
+  },
+  {
+   "id": "laddering",
+   "name": "The Laddering",
+   "sort": "station",
+   "what": "The great lifts: four baskets, two up and two down.",
+   "actions": [
+    "ride_lift"
+   ]
+  },
+  {
+   "id": "kitchen",
+   "name": "The Kitchen of a Hundred Hands",
+   "sort": "station",
+   "what": "Whoever is hungry eats, and whoever has eaten stirs.",
+   "actions": [
+    "eat",
+    "stir"
+   ]
+  },
+  {
+   "id": "looms",
+   "name": "The Breathing Looms",
+   "sort": "station",
+   "what": "Looms drawn by tendon-vines weave silk, rope and sails.",
+   "actions": [
+    "weave"
+   ]
+  },
+  {
+   "id": "laugh",
+   "name": "The Long Laugh",
+   "sort": "station",
+   "what": "The pumps and gates of a slide that circles the Tree nine times.",
+   "actions": [
+    "slide"
+   ]
+  },
+  {
+   "id": "stage",
+   "name": "The Turning Stage",
+   "sort": "station",
+   "what": "A theater whose scenery grows during the play.",
+   "actions": [
+    "watch_play"
+   ]
+  },
+  {
+   "id": "steeps",
+   "name": "The Seven Steeps",
+   "sort": "station",
+   "what": "Seven terraced baths, one below the other.",
+   "actions": [
+    "bathe"
+   ]
+  },
+  {
+   "id": "seedhouse",
+   "name": "The Seedhouse",
+   "sort": "station",
+   "what": "A library of seeds, each filed with its story.",
+   "actions": [
+    "borrow_seed",
+    "bring_seeds"
+   ]
+  },
+  {
+   "id": "heart",
+   "name": "The Still Heart",
+   "sort": "station",
+   "what": "A round plaza inside the trunk where nothing moves and nobody sells anything. In its far wall is the Door That Grew.",
+   "actions": [
+    "sit_still",
+    "touch_door"
+   ]
+  },
+  {
+   "id": "mirror",
+   "name": "The Mirror",
+   "sort": "cap",
+   "what": "A swimming pool that fills an upturned violet cap to the brim.",
+   "actions": [
+    "swim"
+   ]
+  },
+  {
+   "id": "drumcap",
+   "name": "The Drumcap",
+   "sort": "cap",
+   "what": "The playing field: its skin throws players three times their height in skirl.",
+   "actions": [
+    "play_skirl"
+   ]
+  },
+  {
+   "id": "gills",
+   "name": "The Quiet Gills",
+   "sort": "cap",
+   "what": "Silk cells hung between the gills beneath a cap. Spores fall like slow snow.",
+   "actions": [
+    "sit_silent"
+   ]
+  },
+  {
+   "id": "spill",
+   "name": "The Spill",
+   "sort": "cap",
+   "what": "Three pools joined by slides, always full of children and at least one dignified elder.",
+   "actions": [
+    "slide_spill"
+   ]
+  },
+  {
+   "id": "steeping",
+   "name": "The Steeping Ring",
+   "sort": "cap",
+   "what": "Seven caps stepped like petals, each a hot bath of another scent, warmed by compost fermenting in the stalk.",
+   "actions": [
+    "soak"
+   ]
+  },
+  {
+   "id": "saucer",
+   "name": "The Angler's Saucer",
+   "sort": "cap",
+   "what": "A stocked fishing lake with reed jetties, floating stools and one fish named Uncle.",
+   "actions": [
+    "fish"
+   ]
+  },
+  {
+   "id": "ward",
+   "name": "The Seedling Ward",
+   "sort": "cap",
+   "what": "A nursery for houses: knee-high homes in rows, with their future owners watering them.",
+   "actions": [
+    "water_house"
+   ]
+  },
+  {
+   "id": "moonmarket",
+   "name": "The Moonmarket",
+   "sort": "cap",
+   "what": "Closed and folded by day. At night the cap opens and four hundred stalls light up at once.",
+   "actions": [
+    "trade_night"
+   ]
+  },
+  {
+   "id": "wrong",
+   "name": "The House of Wrong Turns",
+   "sort": "place",
+   "what": "An inn that only the lost can find.",
+   "actions": [
+    "find_inn"
+   ]
+  },
+  {
+   "id": "noodles",
+   "name": "Surrender Noodles",
+   "sort": "place",
+   "what": "Run by the descendants of an army, with the old banners as tablecloths.",
+   "actions": [
+    "eat_noodles"
+   ]
+  },
+  {
+   "id": "post",
+   "name": "The Whispering Post",
+   "sort": "place",
+   "what": "Messages spoken into flowers and carried by bees.",
+   "actions": [
+    "whisper"
+   ],
+   "words": true
+  },
+  {
+   "id": "court",
+   "name": "The Court of Six Shells",
+   "sort": "place",
+   "what": "Where the Mossbacks deliberate. The council waits for the end of each sentence.",
+   "actions": [
+    "hear_court"
+   ]
+  },
+  {
+   "id": "upside",
+   "name": "The Upside Garden",
+   "sort": "place",
+   "what": "It grows downward from a bough and is picked by swing.",
+   "actions": [
+    "pick_swing"
+   ]
+  },
+  {
+   "id": "mending",
+   "name": "The Mending Hollow",
+   "sort": "place",
+   "what": "Healing rooms in a tree that closes round the patient.",
+   "actions": [
+    "rest"
+   ]
+  },
+  {
+   "id": "museum",
+   "name": "The Museum of Straight Lines",
+   "sort": "place",
+   "what": "Foreign objects, considered hilarious.",
+   "actions": [
+    "see_straight"
+   ]
+  },
+  {
+   "id": "stair",
+   "name": "The Last Stair",
+   "sort": "place",
+   "what": "It climbs to the crown, one step longer every year.",
+   "actions": [
+    "climb_stair"
+   ]
+  },
+  {
+   "id": "rain",
+   "name": "The Rain Room",
+   "sort": "place",
+   "what": "A theater where a storm is the performer.",
+   "actions": [
+    "watch_storm"
+   ]
+  },
+  {
+   "id": "elsewhere-0",
+   "name": "The Landing Leaf",
+   "sort": "venue",
+   "what": "Where the lost are cheerfully collected. Bring nothing; you will be given soup.",
+   "actions": [
+    "be_collected"
+   ]
+  },
+  {
+   "id": "elsewhere-1",
+   "name": "Wick-Lenders",
+   "sort": "venue",
+   "what": "A beetle for a favor. It sulks when ignored.",
+   "actions": [
+    "borrow_wick",
+    "give_wick"
+   ]
+  },
+  {
+   "id": "barter-0",
+   "name": "Long Cord Exchange",
+   "sort": "venue",
+   "what": "Bring your cord. Nobody trusts a bare one.",
+   "actions": [
+    "show_cord"
+   ]
+  },
+  {
+   "id": "hands-1",
+   "name": "Fallen Wood Carvers",
+   "sort": "venue",
+   "what": "Only what fell. They ask the tree anyway.",
+   "actions": []
+  },
+  {
+   "id": "barter-3",
+   "name": "Eleven Honeys",
+   "sort": "venue",
+   "what": "The eleventh is green. It is an acquired trust.",
+   "actions": []
+  }
+ ],
+ "people": [
+  {
+   "id": "orwen",
+   "name": "Orwen Slowring",
+   "kindred": "bole",
+   "craft": "keeper",
+   "shift": "day",
+   "work": "stair",
+   "friends": [
+    "pell",
+    "tamsin"
+   ],
+   "grudge": "Ivo Fernlap, over who had the shade of the east porch first, forty years ago",
+   "look": "Broad, slow, bark-grained to the elbow, a moss cloak with a beetle for a clasp.",
+   "says": [
+    "You are not lost. You are being taken somewhere.",
+    "That stair was a step shorter last spring. I measured.",
+    "Two ways to the Tree from every door. I check."
+   ]
+  },
+  {
+   "id": "ivo",
+   "name": "Ivo Fernlap",
+   "kindred": "bole",
+   "craft": "grower",
+   "shift": "day",
+   "work": "ward",
+   "friends": [
+    "mabbet"
+   ],
+   "grudge": "Orwen Slowring, over the shade of the east porch",
+   "look": "Green to the wrists from binding young vines, one ear always listening to wood.",
+   "says": [
+    "That vine will be a bridge in ten years. I won't hurry it.",
+    "I asked the branch. It said not this year.",
+    "The shade was mine first. Ask anybody old enough."
+   ]
+  },
+  {
+   "id": "tamsin",
+   "name": "Tamsin Deepgrain",
+   "kindred": "bole",
+   "craft": "teacher",
+   "shift": "day",
+   "work": "seedhouse",
+   "friends": [
+    "orwen",
+    "quill"
+   ],
+   "grudge": "the Museum of Straight Lines, for laughing at her ruler",
+   "look": "Reading bark with one finger, a collar of orchids that open when she is right.",
+   "says": [
+    "One ring at a time. Nobody reads a tree in a day.",
+    "Every seed has a story. Some of them are even true.",
+    "Bring back two. That is the whole rule."
+   ]
+  },
+  {
+   "id": "brannoc",
+   "name": "Brannoc Greyburl",
+   "kindred": "bole",
+   "craft": "carver",
+   "shift": "night",
+   "work": "hands-1",
+   "friends": [
+    "sorrel"
+   ],
+   "grudge": "whoever first said a limb could be cut, a thousand years ago",
+   "look": "Shavings in the beard, blue elbows from the dye vats next door.",
+   "says": [
+    "Only what fell. I ask the tree anyway.",
+    "A great limb came down once in my father's time. We mourned a day and traded for a month.",
+    "Your table will outlive you. That is the point of a table."
+   ]
+  },
+  {
+   "id": "mabbet",
+   "name": "Mabbet Loud Ladle",
+   "kindred": "cap",
+   "craft": "cook",
+   "shift": "day",
+   "work": "kitchen",
+   "friends": [
+    "ivo",
+    "pell"
+   ],
+   "grudge": "her brother, who claims the soup",
+   "look": "Round, loud, flour to the elbows, a ladle worn on a cord like a badge.",
+   "says": [
+    "Whoever is hungry eats. Whoever has eaten stirs.",
+    "My cord is long. That's a good cord.",
+    "It is not burnt. It is decided."
+   ]
+  },
+  {
+   "id": "sorrel",
+   "name": "Sorrel Bellgill",
+   "kindred": "cap",
+   "craft": "healer",
+   "shift": "night",
+   "work": "mending",
+   "friends": [
+    "brannoc",
+    "wynn"
+   ],
+   "grudge": "the patient who stayed in the Mending Hollow a month because he liked it",
+   "look": "Bitter herbs at the belt, sweet ones in the pocket, never confuses them.",
+   "says": [
+    "The bitter smell is the cure. The sweet one is lunch.",
+    "The tree closes round you. It opens when you are bored.",
+    "Rest. That is a medicine as well, and it is free."
+   ]
+  },
+  {
+   "id": "pell",
+   "name": "Pell Saffron",
+   "kindred": "cap",
+   "craft": "bather",
+   "shift": "day",
+   "work": "steeps",
+   "friends": [
+    "mabbet",
+    "orwen"
+   ],
+   "grudge": "the seventh pool, which is never as warm as she says",
+   "look": "Never quite dry, a towel of mushroom leather round the neck.",
+   "says": [
+    "Each pool a little cooler and a little more honest.",
+    "When the Steeps go dark, the water still remembers.",
+    "Get in. Complain afterwards."
+   ]
+  },
+  {
+   "id": "hobb",
+   "name": "Hobb Morel",
+   "kindred": "cap",
+   "craft": "bedkeeper",
+   "shift": "night",
+   "work": "steeping",
+   "friends": [
+    "wynn"
+   ],
+   "grudge": "anybody who throws scraps in the water",
+   "look": "Spores in the hair, a rake of cane, smells of a good cellar.",
+   "says": [
+    "Nothing is ever thrown away here. It is only sent down.",
+    "Scraps make beds, beds make soil, soil makes roots. Roots make glim.",
+    "Warm stalk, warm bath. Thank the compost."
+   ]
+  },
+  {
+   "id": "wynn",
+   "name": "Wynn Slack Water",
+   "kindred": "reed",
+   "craft": "tender",
+   "shift": "night",
+   "work": "thirst",
+   "friends": [
+    "hobb",
+    "sorrel"
+   ],
+   "grudge": "the people of the crown, who think the Tree drinks by itself",
+   "look": "Lean, webbed fingers, mud to the knee, listens to the roots with an ear on the water.",
+   "says": [
+    "I can hear it drink. Tonight it is thirsty.",
+    "Feed the roots before the gardens. The Tree first.",
+    "The joke comes tomorrow. Wait for it."
+   ]
+  },
+  {
+   "id": "quill",
+   "name": "Quill Heron",
+   "kindred": "reed",
+   "craft": "fisher",
+   "shift": "night",
+   "work": "saucer",
+   "friends": [
+    "tamsin"
+   ],
+   "grudge": "Uncle, a fish",
+   "look": "A glass-floored raft, a line, patience, one eye always on the deep end.",
+   "says": [
+    "Nearly had him. Uncle, I mean.",
+    "Fish ask nothing of the Tree. That is why they're there when it gives little.",
+    "Sit still. The water will tell you something, eventually."
+   ]
+  },
+  {
+   "id": "dace",
+   "name": "Dace Underlap",
+   "kindred": "reed",
+   "craft": "diver",
+   "shift": "day",
+   "work": "thirst",
+   "friends": [
+    "wynn"
+   ],
+   "grudge": "the rain, which silts the root mouths faster than she can clear them",
+   "look": "Hair always wet, silt under the nails, holds her breath while she talks about it.",
+   "says": [
+    "A choked mouth drinks nothing. I clear them.",
+    "After great rain there is silt in everything.",
+    "Down there it's dark and clear and very old."
+   ]
+  },
+  {
+   "id": "otter",
+   "name": "Ottilie Two Oar",
+   "kindred": "reed",
+   "craft": "ferrier",
+   "shift": "either",
+   "work": "court",
+   "friends": [
+    "quill",
+    "lark"
+   ],
+   "grudge": "the Mossback who stopped mid-sentence on the canal bridge for a whole morning",
+   "look": "A pole, a gondola, a running commentary on how you sit.",
+   "says": [
+    "Sit in the middle. No, the middle.",
+    "Scraps down, people up. That's the canal.",
+    "The Mossbacks vote. They take their time."
+   ]
+  },
+  {
+   "id": "lark",
+   "name": "Lark Highloop",
+   "kindred": "skein",
+   "craft": "weaver",
+   "shift": "day",
+   "work": "looms",
+   "friends": [
+    "otter",
+    "fen"
+   ],
+   "grudge": "the looms, when the dawn arm runs thin and they breathe too slowly",
+   "look": "Small and quick, silk on every finger, a nest that sways with the hour.",
+   "says": [
+    "The looms breathe when the glim is in them.",
+    "Silk is asked for in the morning and spun by noon.",
+    "Everything I own is lighter than a kettle."
+   ]
+  },
+  {
+   "id": "fen",
+   "name": "Fen Featherknot",
+   "kindred": "skein",
+   "craft": "messenger",
+   "shift": "either",
+   "work": "post",
+   "friends": [
+    "lark"
+   ],
+   "grudge": "the bees of the Whispering Post, who are faster",
+   "look": "Boots on even asleep, a dart on the shoulder that chooses who may leave.",
+   "says": [
+    "Speak into the flower. The bee won't say what it thought.",
+    "I carry what doesn't fit in a flower.",
+    "Fearless? I just don't look down."
+   ]
+  },
+  {
+   "id": "moth",
+   "name": "Moth Windlace",
+   "kindred": "skein",
+   "craft": "flyer",
+   "shift": "either",
+   "work": "elsewhere-0",
+   "friends": [
+    "fen",
+    "lark"
+   ],
+   "grudge": "the airships at the rim, which may not enter the canopy and complain about it",
+   "look": "Velvet dust on the sleeves from a velamoth who chose her nine years ago.",
+   "says": [
+    "A flyer and its companion choose each other. Flyers have days off.",
+    "In the moult nobody flies. We walk, like you.",
+    "They detour for flowers. So do I."
+   ]
+  },
+  {
+   "id": "kestrel",
+   "name": "Kestrel Cloudstitch",
+   "kindred": "skein",
+   "craft": "messenger",
+   "shift": "night",
+   "work": "stage",
+   "friends": [
+    "fen",
+    "sorrel"
+   ],
+   "grudge": "the Turning Stage's vine, which grew into her balcony during a play",
+   "look": "Paint on the hands lit by glim: tonight the pattern says messenger, Cloudstitch, cheerful.",
+   "says": [
+    "The scenery is planted in the first act and in fruit by the third.",
+    "At dusk I paint my hands. Read them, if you can.",
+    "Messages by night are quieter. People say more."
+   ]
+  }
+ ],
+ "first": {
+  "bole": [
+   "Orrin",
+   "Hesk",
+   "Maudry",
+   "Tobe",
+   "Wenna",
+   "Corrow",
+   "Ansel",
+   "Brisk",
+   "Elm",
+   "Gaddo",
+   "Irel",
+   "Joss",
+   "Kelda",
+   "Lorn",
+   "Merrit",
+   "Nyle",
+   "Osk",
+   "Pruett",
+   "Rowan",
+   "Sabe",
+   "Tull",
+   "Ulla",
+   "Verrin",
+   "Wode"
+  ],
+  "cap": [
+   "Bunna",
+   "Pom",
+   "Ruddle",
+   "Gilly",
+   "Morra",
+   "Tib",
+   "Flossy",
+   "Dumble",
+   "Hettie",
+   "Bram",
+   "Cobb",
+   "Dottle",
+   "Esk",
+   "Fudge",
+   "Ginny",
+   "Hob",
+   "Ivy",
+   "Jumble",
+   "Kip",
+   "Lummy",
+   "Nutt",
+   "Oona",
+   "Puck",
+   "Rennet"
+  ],
+  "reed": [
+   "Sedge",
+   "Wade",
+   "Mere",
+   "Finn",
+   "Lissom",
+   "Rill",
+   "Tarn",
+   "Ebb",
+   "Coot",
+   "Dabble",
+   "Eddy",
+   "Fleet",
+   "Gale",
+   "Haze",
+   "Inlet",
+   "Jinny",
+   "Kelp",
+   "Loach",
+   "Minnow",
+   "Nell",
+   "Ouse",
+   "Perch",
+   "Quay",
+   "Rudd"
+  ],
+  "skein": [
+   "Tilly",
+   "Pip",
+   "Wisp",
+   "Nim",
+   "Flit",
+   "Dart",
+   "Ash",
+   "Bree",
+   "Cirrus",
+   "Dew",
+   "Elfin",
+   "Fay",
+   "Gust",
+   "Hollis",
+   "Iris",
+   "Jay",
+   "Kit",
+   "Lace",
+   "Mote",
+   "Nettle",
+   "Ode",
+   "Plume",
+   "Quick",
+   "Ree"
+  ]
+ }
+}

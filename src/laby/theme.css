@@ -1,0 +1,23 @@
+/* Labyrinth's colours: the dark green of the gorge at evening, and the gold of the glim that comes down the Tree. Its drawing
+   writes nothing on the picture itself, so there is nothing here but the variables of city.css. */
+.city-labyrinth {
+  --city-back: #0b120e;
+  --city-panel: rgba(18, 26, 20, 0.9);
+  --city-solid: #121a14;
+  --city-line: rgba(242, 234, 210, 0.17);
+  --city-edge: rgba(226, 214, 176, 0.58);
+  --city-ink: #f2ead2;
+  --city-soft: #c0ba9f;
+  --city-hover: rgba(242, 234, 210, 0.11);
+  --city-main: #f3d27a;
+  --city-main-hover: #ffe39b;
+  --city-main-ink: #2a2008;
+  --city-pick: #4b4425;
+  --city-pick-line: rgba(243, 210, 122, 0.6);
+  --city-tint: rgba(243, 210, 122, 0.11);
+  --city-accent: #f3d27a;
+  --city-warn: #f4b48e;
+  --city-bad: #ffa3a0;
+  --city-font: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --city-round: 14px;
+}
