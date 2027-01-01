@@ -433,45 +433,28 @@ describe("one set of controls", () => {
     for (const k of ["PageUp", "Escape", "a", "Tab"])
       expect(press(k).defaultPrevented, k).toBe(false);
   });
-  it("the steps of the page's buttons are the ones that visitors know", () => {
-    expect(BUTTON).toEqual({ nearer: 1.35, turn: 0.22, lean: 0.15 });
+  it("the numbers are those every visitor knows by now", () => {
+    expect({ TURN, TILT, WHEEL, PAD, LINE, STEP, QUARTER, LEAN, NEARER, NEAR_FINGER, NEAR_MIDDLE, SLIP, BUTTON }).toEqual({
+      ...{ TURN: 0.0055, TILT: 0.004, WHEEL: 0.0014, PAD: 0.01, LINE: 30 },
+      ...{ STEP: 70, QUARTER: 0.25, LEAN: 0.15, NEARER: 1.25, NEAR_FINGER: 8, NEAR_MIDDLE: 24 },
+      ...{ SLIP: { touch: 9, mouse: 4 }, BUTTON: { nearer: 1.35, turn: 0.22, lean: 0.15 } },
+    }); // prettier-ignore
+    // How fast the eye follows: the wheel, the hand, a pressed point, a turn, the arrows, and a flight.
+    expect(PACE).toMatchObject({ wheel: 9, hand: 16, aim: 5, turn: 6, keys: 7, flight: 3.7 });
   });
-  it("the numbers are High Skerry's own, as its code has them", () => {
-    const sky = read("sky/mount.ts");
-    const has = (s: string) => expect(sky.includes(s), s).toBe(true);
-    has(`drag.yaw - dx * ${TURN}`);
-    has(`drag.pitch + dy * ${TILT}`);
-    has(`e.pointerType === "touch" ? ${SLIP.touch} : ${SLIP.mouse}`);
-    has(`e.ctrlKey ? ${PAD} : ${WHEEL}`);
-    has(`ArrowUp: [0, ${STEP}]`);
-    has(`ArrowLeft: [${STEP}, 0]`);
-    has(`e.key === "q" ? -${QUARTER} : ${QUARTER}`);
-    has(`setFar(goal.far / ${NEARER})`);
-    has(`pan: spaced || e.button === 1 || e.button === 2,`);
-    has(`tilt: e.shiftKey`);
-    has(`tiltBy(y > 0 ? ${LEAN} : -${LEAN})`);
-    has(`const FLIGHT = ${PACE.flight}`);
-    has(`choose(local(e), e.pointerType === "touch" ? ${NEAR_FINGER} : 0)`);
-    has(`inset.top + use().h / 2], ${NEAR_MIDDLE})`);
-    has(`e.deltaMode ? ${LINE} : 1`);
-    // How fast the eye follows, where each is set: the wheel, the hand, a pressed point, `q` and `e`, the arrows.
-    const paces = [...sky.matchAll(/rig\.pace = (\d+)/g)].map((m) =>
-      Number(m[1]),
-    );
-    expect(paces).toEqual([
-      PACE.wheel,
-      PACE.hand,
-      PACE.hand,
-      PACE.aim,
-      PACE.turn,
-      PACE.turn,
-      PACE.keys,
-    ]);
-    // How far it tilts over the city and in an open building, here and in Northhold.
-    expect(sky.replace(/\s+/g, " ")).toContain("single() ? 1.5 : 1.35");
-    expect(readFileSync("src/hold/page/steer.ts", "utf8")).toContain(
-      '=== "inside" ? 1.5 : 1.35',
-    );
+  it("one looks down as steeply over each city, and into an open building", () => {
+    const has = (file: string, text: string) => expect(read(file).replace(/\s+/g, " "), file).toContain(text);
+    has("sky/mount.ts", "single() ? 1.5 : 1.35");
+    has("deep/mount.ts", "single() ? 1.5 : Math.max(1.35, goal.pitch)"); // (a roof may have made it look down more steeply already)
+    has("hold/page/steer.ts", '=== "inside" ? 1.5 : 1.35');
+    for (const city of ["zion", "laby"]) has(`${city}/page/steer.ts`, "const [UNDER, OVER, INTO] = [-0.35, 1.35, 1.5];");
+  });
+  it("High Skerry and Lavahold have no speeds of their own for what the controls have one for", () => {
+    for (const city of ["sky", "deep"]) {
+      const code = read(`${city}/mount.ts`);
+      expect(code).toContain("const FLIGHT = PACE.flight;");
+      expect(code.match(/\.pace = [\d.]+/g), city).toBeNull();
+    }
   });
 });
 

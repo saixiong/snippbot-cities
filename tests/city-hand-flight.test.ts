@@ -113,7 +113,7 @@ const stage = async (): Promise<[HTMLCanvasElement]> => {
   return [canvas];
 };
 const options = () =>
-  ({ desk: true, overlay: document.body.appendChild(document.createElement("div")), inset: { left: 0, top: 0, right: 400, bottom: 60 }, onSelect() {}, onPlayed() {}, onView() {}, onPicture() {}, onSee() {}, onFloors() {}, onAlone() {} }) as never;
+  ({ overlay: document.body.appendChild(document.createElement("div")), inset: { left: 0, top: 0, right: 400, bottom: 60 }, onPlayed() {}, onView() {}, onPicture() {}, onFloors() {}, onAlone() {} }) as never;
 const apart = (a: readonly number[], b: readonly number[]) => Math.hypot(...a.map((v, i) => v - b[i]));
 
 describe.each(Object.keys(mounts))("%s under a hand, with motion", (name) => {

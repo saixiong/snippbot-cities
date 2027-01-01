@@ -15,7 +15,6 @@ import {
   bestView,
   clearOf,
   clearSide,
-  HELD,
   over as roofs,
   Rig,
   room,
@@ -85,7 +84,6 @@ export interface DeepHandle {
   /** whether it plays: not when there is nothing to say or no such place */
   play(place: string, lines: Said[]): boolean;
   stop(): void;
-  setNames(on: boolean): void;
   setInset(inset: DeepInset): void;
   /** The light of another hour. Null is the city's own time. */
   setHour(hour: number | null): void;
@@ -101,14 +99,11 @@ export interface DeepHandle {
   prepare(data: DeepInside): void;
   /** One floor of the inside, or the whole house cut open. */
   floor(floor: Floor): void;
-  zoomBy(factor: number): void;
-  turnBy(angle: number): void;
-  tiltBy(angle: number): void;
   /** What is on the screen now, in words. */
   seen(): DeepSeen;
   /** And as a picture: a JPEG, at most so many pixels wide. */
   shot(wide: number): string;
-  /** The questions and the hand of the one interface of all cities (src/city), for a city mounted with `desk`. */
+  /** The questions and the hand of the one interface of all cities (src/city). */
   desk: DeepDesk;
   /** For checks: runs ahead by hand. */
   step(seconds: number): void;
@@ -124,8 +119,6 @@ export interface DeepHandle {
   inspect(): {
     places: { id: string; at: P }[];
     people: { id: string; place: string; at: P }[];
-    /** the names shown over buildings now, and where on the screen each is */
-    named: { id: string; at: P }[];
     /** the middle of what the panel leaves free of the picture */
     middle: P;
     /** how many of the crowd are out */
@@ -187,17 +180,12 @@ export type DeepDesk = Pick<
 > &
   Required<Pick<CityScene, "grip" | "over" | "tagged" | "point" | "where">>;
 export interface DeepOptions {
-  /** The interface of all cities has the pointer, the keys and the words over what they rest on: none of it is bound here. */
-  desk?: boolean;
   /** with every picture that was drawn */
   onPicture?(): void;
   /** a picture broke, or the card took it away for good: there will be none any more */
   onFail?(why: string): void;
   overlay: HTMLElement;
   inset: DeepInset;
-  onSelect(target: DeepTarget): void;
-  /** "See Inside" was pressed over a building or a place */
-  onSee?(target: DeepTarget): void;
   onPlayed(): void;
   /** which first-person view it is now, or none */
   onView?(from: FirstPerson | null): void;
@@ -219,11 +207,8 @@ export interface DeepRide {
   done: boolean;
 }
 export type DeepFloor = KnownFloor;
-/** Something with a name on the picture. Only the city's own things can be picked in the panel. */
-type Marked =
-  | DeepTarget
-  | { kind: "floor"; id: string }
-  | { kind: "walker"; id: string };
+/** What a point of the picture shows. Only the city's own things can be picked in the panel. */
+type Marked = DeepTarget | { kind: "walker"; id: string };
 interface Figure {
   id: string;
   name: string;
@@ -272,8 +257,6 @@ const EMBER = "#ff9a5c";
 const BRASS = "#e8b04a";
 const FOV = 30;
 const NEAR = 12;
-const FAR = 620;
-const CLOSE = 62; // from here on, buildings have their names over them
 const HOME = { x: 0, y: 18, z: 0, yaw: 0, pitch: 0.24 };
 /** Before the door of a building, for somebody who went there. */
 const doors = new Map<string, Spot>();
@@ -386,8 +369,9 @@ export function mountDeep(
   let hour = first.hour % 24;
   let lit = false;
   let picked: DeepTarget | null = null;
-  let hover: Marked | null = null;
-  let [names, dead, seen] = [true, false, true];
+  let hover: DeepTarget | null = null; // what the pointer rests on, as the interface says
+  let rests = -1e9; // when it was last asked what the pointer rests on, or a point became the middle
+  let [dead, seen] = [false, true];
   let solo: Alone | null = null; // made when the first building is looked at
   let want: string | null = null; // what is to be shown by itself
   let inner = false; // and whether its inside
@@ -411,7 +395,6 @@ export function mountDeep(
   } | null = null;
   let folk = new Map<string, Figure>();
   let heads: { t: DeepTarget; p: P; d: number }[] = [];
-  let tagged: { t: Marked; box: [number, number, number, number] }[] = [];
   const frames: number[] = [];
 
   const box = doc.createElement("div");
@@ -423,16 +406,7 @@ export function mountDeep(
   const marks = doc.createElement("canvas");
   marks.className = "dp-marks";
   marks.setAttribute("aria-hidden", "true");
-  // Over the building under the pointer: its name, and the way in.
-  const see = doc.createElement("div");
-  see.className = "dp-see";
-  const called = see.appendChild(doc.createElement("b"));
-  const enter = see.appendChild(doc.createElement("button"));
-  enter.type = "button";
-  enter.tabIndex = -1; // with the keys, Enter opens what is in the middle
-  enter.textContent = "See Inside";
   opts.overlay.append(marks, box);
-  if (!opts.desk) opts.overlay.append(see);
   const g = marks.getContext("2d")!;
 
   const figures = () => {
@@ -501,8 +475,8 @@ export function mountDeep(
   /** The middle of that: what Enter presses, and what a check of the page is told. */
   const middle = (): P => [inset.left + use().w / 2, inset.top + use().h / 2];
   const TAN = Math.tan((FOV * Math.PI) / 360);
-  /** (on a phone the whole city needs a little more than it had on its old page) */
-  const FARTHEST = opts.desk ? 760 : FAR;
+  /** (on a phone the whole city needs as much) */
+  const FARTHEST = 760;
   /** How far off the whole city fits into what the panel leaves free. */
   const fit = () => {
     const u = use();
@@ -532,15 +506,15 @@ export function mountDeep(
   });
   const { now: cam, goal } = rig;
   let whole = true;
-  const FLIGHT = 3.7;
+  const FLIGHT = PACE.flight;
   const OVER = 0.55; // how steeply one looks down on a flight, over the roofs
   /** What the camera has to show of what is by itself. */
   const framed = (): Frame | null => {
     if (!want || !solo) return null;
     const one = single();
     const f = (inner && one?.frameIn(one.floor)) || solo.frame(want);
-    // The bar is above the picture and not on it any more, so the plate it stands on fits in as well.
-    if (opts.desk && (!inner || one?.floor === "all"))
+    // The bar is above the picture and not on it, so the plate it stands on fits in as well.
+    if (!inner || one?.floor === "all")
       return { r: f.r, h: f.h * 1.06, at: f.at.setY(f.at.y - f.h * 0.05) };
     return f;
   };
@@ -849,7 +823,10 @@ export function mountDeep(
       else stop();
     }
   };
-  // ------------------------------------------------------------ names
+  // ------------------------------------------------------------ what is meant
+  /** The top of a building, with what was added to it. */
+  const topOfHouse = (b: (typeof BUILDINGS)[number]) =>
+    onBuilding(b, 0, (b.house ? b.house.high : b.tall * 0.8) + models.of(b.id).by, 0);
   const same = (a: Marked | null, kind: string, id: string) =>
     a?.id === id && a.kind === kind;
   const ring = (
@@ -869,84 +846,20 @@ export function mountDeep(
     g.lineWidth = 2;
     g.stroke();
   };
-  /** What was pressed last, for a moment: from now on the wheel goes there. */
-  let press: { at: THREE.Vector3; left: number } | null = null;
-  const touched = () => {
-    if (opts.desk || !press || press.left <= 0) return;
-    const { p, d } = project(press.at.x, press.at.y, press.at.z);
-    if (d === Infinity) return;
-    const f = press.left / 1.2;
-    g.strokeStyle = `rgba(232,176,74,${f})`;
-    g.lineWidth = 2;
-    for (const r of [5, 10 + (calm.matches ? 0 : 1 - f) * 16]) {
-      g.beginPath();
-      g.arc(...p, r, 0, Math.PI * 2);
-      g.stroke();
-    }
-  };
-  /** Over the floors of a house cut open: what each is. On one floor, over everybody: who they are. */
+  /** On one floor of an open house: where everybody's head is in the picture, for who is pressed. */
   const whoIsIn = (one: Alone) => {
-    touched();
     if (!one.inside || !inner || wipe < 0.6) return;
     const { folk, storeys } = one.inside;
-    const all = one.floor === "all" && storeys.length > 1;
+    if (one.floor === "all" && storeys.length > 1) return;
     const at = storeys.length > 1 ? one.floor : 0;
-    const here = all ? folk : folk.filter((x) => x.floor === at);
-    const full = all || here.length > 9;
-    const seen: Tag[] = here.map((x): Tag => {
-      const { x: a, y: b, z: c } = one.stands(x, 1.85);
-      const { p, d } = project(a, b, c);
-      const [tie, col] = TIE[x.tie];
-      return {
-        t: { kind: "person", id: x.id },
-        // In a full house there is only room for names; who is out is pale.
-        s: full ? x.name : `${x.name}, ${tie}${x.here ? "" : ", out now"}`,
-        p,
-        c: x.here ? col : "rgba(150,132,116,.7)",
-        always: !all,
-        rank: 100 + d,
-      };
-    });
-    heads = all
-      ? []
-      : here.map((x, i) => ({
-          t: { kind: "person", id: x.id },
-          p: seen[i].p,
-          d: seen[i].rank - 100,
-        }));
-    // A crowd of names would hide the room: some of those who are there, whoever keeps it first. The pointer on
-    // anybody else tells who that is.
-    const marked = (x: Tag) =>
-      same(hover, x.t.kind, x.t.id) || same(picked, x.t.kind, x.t.id);
-    const about = new Map(here.map((x) => [x.id, x]));
-    const wait = (x: Tag) => {
-      const who = about.get(x.t.id)!;
-      return (who.tie === "keeps" ? 0 : 2) + (who.here ? 0 : 5);
-    };
-    const tags = all
-      ? seen
-      : seen
-          .filter((x) => marked(x) || wait(x) < 5)
-          .sort(
-            (a, b) =>
-              Number(marked(b)) - Number(marked(a)) ||
-              wait(a) - wait(b) ||
-              a.rank - b.rank,
-          )
-          .slice(0, W < 700 ? 3 : 5);
-    if (all)
-      storeys.forEach((s, i) => {
-        const { x, y, z } = one.edge(i, camera);
-        const on = hover?.kind === "floor" && hover.id === String(i);
-        tags.push({
-          t: { kind: "floor", id: String(i) },
-          s: W < 700 ? s.use : `${s.name}: ${s.use}`,
-          p: project(x, y, z).p,
-          ...{ c: on ? "#fff" : BRASS, always: true, rank: i, flat: true },
-        });
+    heads = folk
+      .filter((x) => x.floor === at)
+      .map((x) => {
+        const { x: a, y: b, z: c } = one.stands(x, 1.85);
+        return { t: { kind: "person", id: x.id }, ...project(a, b, c) };
       });
-    written(tags);
   };
+  /** What is drawn flat over the city: a ring round who or what is meant. */
   const label = () => {
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, W, H);
@@ -954,168 +867,34 @@ export function mountDeep(
       t: { kind: f.agent ? "agent" : "person", id: f.id },
       ...project(f.at.x, f.at.y + 2.1, f.at.z),
     }));
-    tagged = [];
-    // The names of the one picture go before those of the other come.
+    // What is drawn over the one picture goes before that of the other comes.
     g.globalAlpha = Math.abs(1 - 2 * mix);
     const one = single();
     if (apart()) {
       heads = [];
-      if (wipe < 1) g.globalAlpha *= clamp((wipe - 0.6) / 0.4);
       return one ? whoIsIn(one) : undefined;
     }
     if (eyes.now === "lava") return; // it has a text of its own, and the lava is what one looks at
-    touched();
-    const tags: Tag[] = [];
-    const eye: P3 = [camera.position.x, camera.position.y, camera.position.z];
+    const meant = (kind: string, id: string) => same(picked, kind, id) || same(hover, kind, id);
     for (const s of SPOTS) {
-      const on = same(picked, "place", s.id) || same(hover, "place", s.id);
-      const place = state.places.find((x) => x.id === s.id);
-      if (!place || !(names || on)) continue;
-      const { p, d } = topOf(s);
-      if (d < 9 || d === Infinity || over?.id === s.id) continue;
-      // With one's own eyes a place behind a wall has no name either.
-      if (eyes.now && !on && !clearOf(eye, [s.x, s.y + s.tall * 0.8, s.z]))
-        continue;
-      tags.push({
-        t: { kind: "place", id: s.id },
-        s: place.name,
-        p,
-        c: s.colour,
-        always: on,
-        rank: d,
-      });
-      if (on && s.room) ring([s.x, s.y, s.z], s.room, s.colour);
+      // (not while the pointer rests on it: then its name is over it)
+      if (!s.room || !same(picked, "place", s.id) || hover?.id === s.id) continue;
+      const { d } = topOf(s);
+      if (d >= 9 && d !== Infinity) ring([s.x, s.y, s.z], s.room, s.colour);
     }
     for (const h of heads) {
       const f = folk.get(h.t.id)!;
-      const on =
-        same(picked, h.t.kind, h.t.id) || same(hover, h.t.kind, h.t.id);
-      if (on) ring(f.at, 0.9, f.agent ? EMBER : BRASS);
-      // The bubble has the name of who speaks.
-      if (playing?.lines[playing.at]?.who === f.id) continue;
-      if (
-        on ||
-        // From over the whole city a visitor's name would hang in the air over a dot.
-        (f.agent &&
-          (h.d < 130 || !state.visitors.some((x) => x.id === f.id))) ||
-        (names && h.d < 75 && clearOf(eye, [f.at.x, f.at.y + 1.5, f.at.z]))
-      )
-        tags.push({
-          t: h.t,
-          s: f.name,
-          p: [h.p[0], h.p[1] - 13],
-          c: f.agent ? EMBER : on ? BRASS : "#a8937e",
-          always: on || f.agent,
-          rank: h.d,
-        });
+      if (meant(h.t.kind, h.t.id)) ring(f.at, 0.9, f.agent ? EMBER : BRASS);
     }
-    if (hover?.kind === "walker") {
-      const who = passers.find((x) => x.id === hover!.id);
-      if (who) {
-        const [x, y, z] = who.at;
-        ring([x, y, z], Math.max(0.5, who.high * 0.4), BRASS);
-        const { p, d } = project(x, y + who.high, z);
-        tags.push({
-          t: { kind: "walker", id: who.id },
-          ...{ s: who.say(), p: [p[0], p[1] - 6], c: BRASS },
-          ...{ always: true, rank: d },
-        });
-      }
-    }
-    for (const b of BUILDINGS) {
-      const on =
-        same(picked, "building", b.id) || same(hover, "building", b.id);
-      const off = Math.hypot(b.x - eye[0], b.y - eye[1], b.z - eye[2]);
-      if (!on && !(names && off < (eyes.now ? CLOSE * 0.4 : CLOSE))) continue;
-      const { by } = models.of(b.id);
-      const high = b.house ? b.house.high : b.tall * 0.8;
-      const top = onBuilding(b, 0, high + by, 0);
-      const { p, d } = project(...top);
-      if (d === Infinity) continue;
-      // What another building hides has no name in the air.
-      if (!on && (offScreen(p) || !seenFrom(b, eye, top))) continue;
-      if (on) ring([b.x, b.y, b.z], Math.hypot(b.w, b.d) / 2 + 0.2, BRASS);
-      if (over?.id === b.id) continue; // its name is by the way in
-      tags.push({
-        t: { kind: "building", id: b.id },
-        s: b.name,
-        // The one that was picked keeps its name in view, also where the picture is small.
-        p: on ? [p[0], Math.max(p[1], inset.top + 22)] : p,
-        c: on ? BRASS : "rgba(214,164,92,.6)",
-        always: on,
-        rank: 1000 + d, // after whoever and whatever can be used
-      });
-    }
-    written(tags);
-  };
-  type Tag = {
-    t: Marked;
-    s: string;
-    p: P;
-    c: string;
-    always: boolean;
-    rank: number;
-    /** it stays where it is, level with what it is about */
-    flat?: boolean;
-  };
-  /** Names on the picture, none over another. Under the one interface it writes them (src/city/names.ts). */
-  const written = (tags: Tag[]) => {
-    if (opts.desk) return;
-    const z = W < 700 ? 11 : 12;
-    g.font = `600 ${z}px "Avenir Next", "Segoe UI", system-ui, sans-serif`;
-    g.textAlign = "center";
-    g.textBaseline = "middle";
-    const taken: [number, number, number][] = [];
-    tags.sort((a, b) => Number(b.always) - Number(a.always) || a.rank - b.rank);
-    const [x0, x1] = [inset.left, W - inset.right];
-    for (const { t: who, s, p: spot, c, always, flat } of tags) {
-      const wide = g.measureText(s).width + 16;
-      if ((!flat && spot[0] < x0 - 20) || spot[0] > x1 + 20) continue;
-      const p: P = [
-        clamp(
-          spot[0] - (flat ? wide / 2 + 6 : 0),
-          x0 + wide / 2 + 4,
-          x1 - wide / 2 - 4,
-        ),
-        spot[1],
-      ];
-      if (p[0] < -wide || p[0] > W + wide || p[1] < -30 || p[1] > H + 30)
-        continue;
-      let y = p[1] - (flat ? 0 : 8);
-      const clash = () =>
-        taken.some(
-          ([x2, y2, w2]) =>
-            Math.abs(x2 - p[0]) < (wide + w2) / 2 + 4 && Math.abs(y2 - y) < 21,
-        );
-      // Two steps up still read as its own, with a line down. Those always shown go on until clear.
-      for (let n = 0; n < (flat ? 0 : always ? 6 : 2) && clash(); n++) y -= 21;
-      if (clash() && (flat || !always)) continue;
-      taken.push([p[0], y, wide]);
-      tagged.push({ t: who, box: [p[0] - wide / 2, y - 10, wide, 20] });
-      if (!flat && y < p[1] - 10) {
-        g.strokeStyle = c;
-        g.lineWidth = 1;
-        g.beginPath();
-        g.moveTo(p[0], y);
-        g.lineTo(...p);
-        g.stroke();
-      }
-      g.beginPath();
-      g.roundRect(p[0] - wide / 2, y - 10, wide, 20, 3);
-      g.fillStyle = "rgba(20,14,12,.86)";
-      g.fill();
-      g.strokeStyle = c;
-      g.lineWidth = same(picked, who.kind, who.id) ? 2 : 1;
-      g.stroke();
-      g.fillStyle = "#f6ead8";
-      g.fillText(s, p[0], y + 0.5);
-    }
+    for (const b of BUILDINGS)
+      if (meant("building", b.id) && project(...topOfHouse(b)).d < Infinity)
+        ring([b.x, b.y, b.z], Math.hypot(b.w, b.d) / 2 + 0.2, BRASS);
   };
 
   // ------------------------------------------------------------ the bubble
-  /** Where a talk was held: at a place, or before the door of a building (which its old page can't play). */
+  /** Where a talk was held: at a place, or before the door of a building. */
   const heldAt = (id: string): Spot | undefined =>
-    SPOT[id] ?? (opts.desk ? door(id) : undefined);
+    SPOT[id] ?? door(id);
   const bubble = () => {
     const line = playing?.lines[playing.at];
     const f = line && folk.get(line.who);
@@ -1152,9 +931,7 @@ export function mountDeep(
     opts.onPlayed();
   };
 
-  // ------------------------------------------------------------ the way in
-  /** What the pointer is on, and where its name with the button is. */
-  let over: { id: string; kind: "place" | "building"; at: P } | null = null;
+  /** Where the top of a building or a place is in the picture. */
   const topAt = (id: string) => {
     const b = BUILDING[id];
     return b
@@ -1169,59 +946,6 @@ export function mountDeep(
         ).p
       : topOf(SPOT[id]).p;
   };
-  const offer = (who: Marked | null) => {
-    const found =
-      who && (who.kind === "place" || who.kind === "building") ? who : null;
-    if (found?.id === over?.id) return;
-    over = found && { ...found, kind: found.kind as "place", at: [0, 0] };
-    called.textContent = !over
-      ? ""
-      : (BUILDING[over.id]?.name ??
-        state.places.find((x) => x.id === over!.id)?.name ??
-        "");
-  };
-  /** On the way from the building up to its button nothing else is meant. */
-  const onWay = (q: P) =>
-    !!over &&
-    Math.abs(q[0] - over.at[0]) < see.offsetWidth / 2 + 14 &&
-    q[1] > over.at[1] - see.offsetHeight - 14 &&
-    q[1] < over.at[1] + 26;
-  const showWay = () => {
-    if (opts.desk) return;
-    if (over && (want || eyes.now || mix || drag?.moved)) offer(null);
-    see.classList.toggle("dp-see-on", !!over);
-    if (!over) return;
-    const [x, y] = topAt(over.id);
-    const [wide, high] = [see.offsetWidth, see.offsetHeight];
-    over.at = [
-      clamp(x, inset.left + wide / 2 + 6, W - inset.right - wide / 2 - 6),
-      clamp(y - 6, inset.top + high + 6, H - inset.bottom - 6),
-    ];
-    see.style.transform = `translate(${Math.round(over.at[0] - wide / 2)}px, ${Math.round(over.at[1] - high)}px)`;
-  };
-  const goIn = () => {
-    if (!over) return;
-    const { id, kind } = over;
-    picked = { kind, id };
-    offer(null);
-    alone(id);
-    (opts.onSee ?? opts.onSelect)({ kind, id });
-    canvas.focus({ preventScroll: true });
-  };
-  enter.addEventListener("click", goIn);
-  // It may come up right under the pointer, and must not stand in the way of a drag or the wheel.
-  see.addEventListener("pointerdown", (e) => {
-    down(e);
-    if (drag) drag.way = !spaced && e.button === 0;
-  });
-  see.addEventListener("wheel", (e) => wheel(e), { passive: false });
-  see.addEventListener("pointerleave", (e) => {
-    // It goes to the next building by itself, and then the pointer is on the picture again.
-    if (e.relatedTarget === canvas) return move(e);
-    offer(null);
-    wake();
-  });
-
   // ------------------------------------------------------------ the pictures
   /** The lowest picture goes to the canvas; each of the others is laid over it. */
   const draw = (what: THREE.Scene, lowest: boolean, near: number) => {
@@ -1271,7 +995,6 @@ export function mountDeep(
           : (hour + way * (1 - Math.exp(-dt * 2.4)) + 24) % 24;
       setLight();
     }
-    if (press) press.left -= dt || 0.05;
     lead(dt, jump);
     ease(dt, jump);
     if (jump) solo?.move(camera, 0, true, wipe, true);
@@ -1285,7 +1008,6 @@ export function mountDeep(
       drawSolo(solo);
       if (a < 1) sheet.lay(composer.readBuffer.texture, a);
     }
-    showWay();
     label();
     bubble();
     opts.onPicture?.();
@@ -1300,15 +1022,14 @@ export function mountDeep(
     if (dead || away.now || !seen || doc.hidden) return;
     const gap = last ? (now - last) / 1000 : 0.033;
     // Without the keyboard it is only something to look at: half as many pictures do.
-    if (gap >= (doc.hasFocus() || moves() || pointers.size ? 0.012 : 0.03)) {
+    if (gap >= (doc.hasFocus() || moves() ? 0.012 : 0.03)) {
       last = now;
       if (calm.matches) {
         // The machines stand still, but a talk still goes on.
         talk(Math.min(0.5, gap));
         paint(0, true);
         // (what the pointer rests on is asked for with a picture, so a few more follow it)
-        const going = opts.desk ? now - rests < 300 : press && press.left > 0;
-        if (!playing && !going) return;
+        if (!playing && now - rests >= 300) return;
       } else {
         // The way of the lava is worked out a little at a time, while nothing flies.
         if (!moves()) prepareWay();
@@ -1363,42 +1084,10 @@ export function mountDeep(
     wake();
   };
 
-  // ------------------------------------------------------------ pointer and keys
-  const pointers = new Map<number, P>();
-  let drag: {
-    x: number;
-    y: number;
-    at: THREE.Vector3;
-    yaw: number;
-    pitch: number;
-    pan: boolean;
-    tilt: boolean;
-    moved: boolean;
-    /** it moves the picture, and has taken the view as it is drawn (`own`) */
-    own: boolean;
-    /** it began on the button over a building */
-    way: boolean;
-    gaze: { yaw: number; pitch: number };
-  } | null = null;
-  /** The space bar is down: a drag moves the picture instead of turning it. */
-  let spaced = false;
-  let within = false; // the pointer is over the drawing
-  let pinch: {
-    d: number;
-    far: number;
-    fov: number;
-    x: number;
-    y: number;
-    at: THREE.Vector3;
-  } | null = null;
-  const local = (e: PointerEvent): P => {
-    const r = canvas.getBoundingClientRect();
-    return [e.clientX - r.left, e.clientY - r.top];
-  };
+  // ------------------------------------------------------------ where the view goes
   const view = (from: FirstPerson | null) => {
     if (eyes.now === from) return;
     if (from) toCity();
-    press = null;
     left.at.copy(camera.position);
     left.to.copy(looks());
     Object.assign(left, { fov: camera.fov, way: 0, long: 2.2 });
@@ -1412,7 +1101,7 @@ export function mountDeep(
     if (eyes.now) eyes.zoom(far / goal.far);
     else {
       whole = false;
-      rig.pace = 9;
+      rig.pace = PACE.wheel;
       const f = framed();
       const r = f && Math.max(f.r, f.h / 2);
       goal.far = r ? clamp(far, r * 0.35, r * 14) : clamp(far, NEAR, FARTHEST);
@@ -1509,19 +1198,8 @@ export function mountDeep(
     if (at >= 900) return null;
     return v3(o).addScaledVector(v3(d), at);
   };
-  /** What stands there: a name, a person, or the nearest place whose round the look goes through. */
+  /** What stands there: a person, or the nearest place whose round the look goes through. */
   const hit = (q: P, slack: number): Marked | null => {
-    for (const {
-      t: who,
-      box: [x, y, wide, high],
-    } of tagged)
-      if (
-        q[0] > x - slack &&
-        q[0] < x + wide + slack &&
-        q[1] > y - slack / 2 &&
-        q[1] < y + high + slack / 2
-      )
-        return who;
     const person = heads
       .map((h) => ({ h, d: Math.hypot(h.p[0] - q[0], h.p[1] + 12 - q[1]) }))
       .filter(
@@ -1549,294 +1227,27 @@ export function mountDeep(
     if (found) return { kind: "building", id: found.id };
     return best && { kind: "place", id: best.id };
   };
-  const down = (e: PointerEvent) => {
-    canvas.setPointerCapture?.(e.pointerId);
-    pointers.set(e.pointerId, [e.clientX, e.clientY]);
-    if (e.button === 1) e.preventDefault(); // or the browser scrolls by itself
-    if (pointers.size === 1)
-      drag = {
-        x: e.clientX,
-        y: e.clientY,
-        at: goal.at.clone(),
-        yaw: goal.yaw,
-        pitch: goal.pitch,
-        pan: spaced || e.button === 1 || e.button === 2,
-        tilt: e.shiftKey,
-        moved: false,
-        own: false,
-        way: false,
-        gaze: { ...eyes.to },
-      };
-    else {
-      const [a, b] = [...pointers.values()];
-      drag = null;
-      own();
-      pinch = {
-        d: Math.max(1, Math.hypot(a[0] - b[0], a[1] - b[1])),
-        far: goal.far,
-        fov: eyes.to.fov,
-        x: (a[0] + b[0]) / 2,
-        y: (a[1] + b[1]) / 2,
-        at: goal.at.clone(),
-      };
-    }
-    wake();
-  };
-  const move = (e: PointerEvent) => {
-    within = true;
-    if (!pointers.has(e.pointerId)) {
-      if (e.pointerType === "touch") return;
-      const q = local(e);
-      hover = eyes.now
-        ? null
-        : over && onWay(q)
-          ? { kind: over.kind, id: over.id }
-          : hit(q, 0);
-      offer(apart() || want || spaced ? null : hover);
-      if (apart() && hover?.kind !== "floor" && hover?.kind !== "person")
-        hover = null;
-      canvas.style.cursor = spaced ? "move" : hover ? "pointer" : "grab";
-      wake();
-      return;
-    }
-    const was = pointers.get(e.pointerId)!;
-    pointers.set(e.pointerId, [e.clientX, e.clientY]);
-    if (pinch && pointers.size > 1) {
-      const [a, b] = [...pointers.values()];
-      const by = pinch.d / Math.max(1, Math.hypot(a[0] - b[0], a[1] - b[1]));
-      if (eyes.now) {
-        eyes.widen(pinch.fov * by);
-        wake();
-        return;
-      }
-      setFar(pinch.far * by);
-      rig.pace = HELD;
-      pan((a[0] + b[0]) / 2 - pinch.x, (a[1] + b[1]) / 2 - pinch.y, pinch.at);
-      return;
-    }
-    if (!drag) return;
-    let [dx, dy] = [e.clientX - drag.x, e.clientY - drag.y];
-    const begun = drag.moved;
-    if (Math.abs(dx) + Math.abs(dy) > (e.pointerType === "touch" ? 9 : 4))
-      drag.moved = true;
-    if (!drag.moved) return;
-    rig.pace = HELD;
-    // A hand that turns the city only trembles up and down: the roofs lift the view on its way, and let it down again.
-    if (
-      !drag.own &&
-      (drag.pan || (!drag.tilt && Math.abs(dy) > Math.abs(dx)))
-    ) {
-      drag.own = true;
-      if (own()) {
-        // The drag goes on from there.
-        if (begun) {
-          [drag.x, drag.y] = was;
-          [dx, dy] = [e.clientX - was[0], e.clientY - was[1]];
-        }
-        drag.at = goal.at.clone();
-        [drag.yaw, drag.pitch] = [goal.yaw, goal.pitch];
-      }
-    }
-    if (eyes.now) {
-      // One turns one's head: the city goes with the hand.
-      const k = eyes.fov / H / 57.3;
-      eyes.look(drag.gaze.yaw + dx * k, drag.gaze.pitch + dy * k);
-    } else if (drag.pan) pan(dx, dy, drag.at);
-    else {
-      turned = true;
-      goal.yaw = drag.yaw - dx * 0.0055;
-      if (drag.tilt) lean(drag.pitch + dy * 0.004);
-      // (a drag straight to the side only turns; back at the height where it began, it is there again)
-      else if (dy || !goal.at.equals(drag.at))
-        pan(0, dy, drag.at, goal.yaw - drag.yaw);
-    }
-    wake();
-  };
   /** From now on the wheel zooms in on this point. */
   const aimAt = (p: THREE.Vector3) => {
-    press = { at: p.clone(), left: 1.2 };
     whole = false;
-    rig.pace = 5;
+    rig.pace = PACE.aim;
+    rests = performance.now();
     goal.at.copy(p);
   };
-  const choose = (at: P, slack: number) => {
-    wake();
-    if (apart()) {
-      const one = single();
-      // While one picture still gives way to the other, a second press of a double click means nothing.
-      if (!one || mix < 1) return;
-      const who = one.inside && hit(at, slack);
-      if (who?.kind === "floor") return floor(Number(who.id));
-      const f = who && one.inside!.folk.find((x) => x.id === who.id);
-      // In the house cut open a press goes to that floor, on a floor to what was pressed.
-      const all = inner && one.inside && one.floor === "all";
-      if (f && all && one.inside!.storeys.length > 1) return floor(f.floor);
-      const p = f ? one.stands(f, 1) : struck(at);
-      if (p && all && one.inside!.storeys.length > 1)
-        return floor(one.floorAt(p));
-      if (p) aimAt(p);
-      return;
-    }
-    if (eyes.now) {
-      const p = struck(at);
-      if (p) {
-        press = { at: p.clone(), left: 1.2 };
-        eyes.aim(p);
-      }
-      return;
-    }
-    const found = hit(at, slack);
-    if (found && (found.kind === "floor" || found.kind === "walker")) {
-      const who = passers.find((x) => x.id === found.id);
-      if (who && !want) aimAt(v3(who.at));
-      return;
-    }
-    // On the flight to a building another can be pressed, but the street or the same one changes nothing.
-    if (want && (!found || found.id === want)) return;
-    picked = found;
-    if (!found) {
-      const p = struck(at);
-      if (p) aimAt(p);
-      return;
-    }
-    if (found.kind === "building" || found.kind === "place") alone(found.id);
-    else focus(found);
-    opts.onSelect(found);
-  };
-  const up = (e: PointerEvent) => {
-    const was = pointers.delete(e.pointerId);
-    if (pointers.size < 2) pinch = null;
-    const pressed = was && drag && !drag.moved && e.type === "pointerup";
-    if (pressed && drag!.way && over) goIn();
-    else if (pressed && e.button !== 2)
-      choose(local(e), e.pointerType === "touch" ? 8 : 0);
-    drag = null;
-    wake();
-  };
-  const leave = (e: PointerEvent) => {
-    // On to the button that belongs to the building: that isn't leaving it.
-    if (see.contains(e.relatedTarget as Node | null)) return;
-    offer(null);
-    hover = null;
-    within = false;
-    wake();
-  };
-  const menu = (e: Event) => e.preventDefault();
-  const wheel = (e: WheelEvent) => {
-    e.preventDefault();
-    const lines = e.deltaMode ? 30 : 1; // some browsers count lines, not pixels
-    setFar(goal.far * Math.exp(e.deltaY * lines * (e.ctrlKey ? 0.01 : 0.0014)));
-  };
-  const MOVES: Record<string, P> = {
-    ArrowUp: [0, 70],
-    ArrowDown: [0, -70],
-    ArrowLeft: [70, 0],
-    ArrowRight: [-70, 0],
-  };
-  /** On the way along the lava. The arrows still turn the head. */
-  const RIDES: Record<string, "next" | "back" | "turn" | undefined> = {
-    ...{ n: "next", b: "back", Enter: "turn", p: "turn" },
-  };
-  const ride = (what: "pause" | "go" | "next" | "back" | "turn") => {
+  /** On the way along the lava. */
+  const ride = (what: "pause" | "go" | "next" | "back") => {
     const r = eyes.now === "lava" ? eyes.lava : null;
     if (!r) return;
     if (what === "next" || what === "back") r.skip(what === "next" ? 1 : -1);
-    else r.paused = what === "turn" ? !r.paused : what === "pause";
+    else r.paused = what === "pause";
     if (calm.matches) r.jump();
     told();
-    wake();
-  };
-  const turn = (a: number) => {
-    if (eyes.now) eyes.look(eyes.to.yaw - a, eyes.to.pitch);
-    else {
-      turned = true;
-      goal.yaw += a;
-      rig.pace = 6;
-    }
     wake();
   };
   const lean = (pitch: number) => {
     // (over a roof it may look down more steeply already)
     const most = single() ? 1.5 : Math.max(1.35, goal.pitch);
     goal.pitch = clamp(pitch, single() ? -0.25 : -0.3, most);
-  };
-  const tiltBy = (by: number) => {
-    if (eyes.now) eyes.look(eyes.to.yaw, eyes.to.pitch + by);
-    else {
-      turned = true;
-      lean(goal.pitch + by);
-      rig.pace = 6;
-    }
-    wake();
-  };
-  /** Space is for moving the picture while the pointer is over it, unless a key press would type or press something. */
-  const mine = (e: KeyboardEvent) => {
-    const on = e.target as Element | null;
-    if (!within) return false;
-    if (on?.closest?.("input,textarea,select,[contenteditable]")) return false;
-    // A button that was pressed with the mouse still has the focus, but isn't what is meant.
-    return !on
-      ?.closest?.("button,a,summary,[role=slider]")
-      ?.matches(":focus-visible");
-  };
-  const bar = (e: KeyboardEvent) => {
-    // A Mac never tells that a key was let go while Command was down, so Command itself has to do.
-    if (e.type === "keyup" && e.key === "Meta") hold(false);
-    if (e.key !== " ") return;
-    // Letting go always counts, whatever else is held by then.
-    const other = e.metaKey || e.ctrlKey || e.altKey;
-    if (e.type === "keydown" ? other || !mine(e) : !spaced) return;
-    e.preventDefault();
-    hold(e.type === "keydown");
-  };
-  const hold = (on: boolean) => {
-    if (on === spaced) return;
-    spaced = on;
-    if (on) offer(null);
-    canvas.style.cursor = on ? "move" : "grab";
-    // Also in the middle of a drag: it goes on from here.
-    const p = drag && [...pointers.values()][0];
-    if (drag && p)
-      Object.assign(drag, {
-        ...{ x: p[0], y: p[1], at: goal.at.clone(), pan: on, own: false },
-        ...{ yaw: goal.yaw, pitch: goal.pitch, gaze: { ...eyes.to } },
-      });
-  };
-  const blur = () => hold(false);
-  const key = (e: KeyboardEvent) => {
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
-    if (MOVES[e.key]) {
-      const [x, y] = MOVES[e.key];
-      if (e.shiftKey) {
-        if (x) turn(x > 0 ? -0.25 : 0.25);
-        else tiltBy(y > 0 ? 0.15 : -0.15);
-      } else if (eyes.now)
-        eyes.look(eyes.to.yaw + x / 400, eyes.to.pitch + y / 400);
-      else {
-        own();
-        pan(x, y, goal.at);
-        rig.pace = 7;
-      }
-    } else if (eyes.now === "lava" && RIDES[e.key]) ride(RIDES[e.key]!);
-    else if ((e.key === "PageUp" || e.key === "PageDown") && single()?.inside)
-      climb(e.key === "PageUp" ? 1 : -1);
-    else if (e.key === "q" || e.key === "e") turn(e.key === "q" ? -0.25 : 0.25);
-    else if (e.key === "+" || e.key === "=") setFar(goal.far / 1.25);
-    else if (e.key === "-") setFar(goal.far * 1.25);
-    else if (e.key === "Escape" && (eyes.now || single())) {
-      if (single()) toCity();
-      else free();
-    } else if (e.key === "Enter" && eyes.now !== "lava") {
-      // Match a click on a centered building before allowing nearby labels or
-      // walkers to catch the key.
-      const center = middle();
-      const target = !eyes.now && !apart() ? hit(center, 0) : null;
-      if (target?.kind === "building" || target?.kind === "place")
-        choose(center, 0);
-      else choose(center, 24);
-    } else return;
-    e.preventDefault();
-    wake();
   };
   const shown = () => {
     last = 0;
@@ -1855,27 +1266,9 @@ export function mountDeep(
     solo?.mirror(pmrem); // the card has forgotten what it drew itself
     shown();
   };
-  const listen: [string, (e: never) => void, AddEventListenerOptions?][] = [
-    ["pointerdown", down],
-    ["pointermove", move],
-    ["pointerup", up],
-    ["pointercancel", up],
-    ["pointerleave", leave],
-    ["contextmenu", menu],
-    ["wheel", wheel, { passive: false }],
-    ["keydown", key],
-    ["webglcontextlost", away.lost],
-    ["webglcontextrestored", back],
-  ];
-  for (const [n, f, o] of listen)
-    if (!opts.desk || n.startsWith("webgl"))
-      canvas.addEventListener(n, f as EventListener, o);
+  canvas.addEventListener("webglcontextlost", away.lost as EventListener);
+  canvas.addEventListener("webglcontextrestored", back);
   doc.addEventListener("visibilitychange", shown);
-  if (!opts.desk) {
-    win.addEventListener("keydown", bar);
-    win.addEventListener("keyup", bar);
-    win.addEventListener("blur", blur);
-  }
   calm.addEventListener("change", calmer);
   const sizes = new ResizeObserver(() => size());
   sizes.observe(canvas);
@@ -1927,7 +1320,7 @@ export function mountDeep(
     want = id;
     since = fronted = 0;
     inner = turned = false;
-    filled = press = null;
+    filled = null;
     if (!mix) lone().show(id);
     if (single()) lone().floor = "all";
     const { at } = lone().frame(id);
@@ -1954,7 +1347,6 @@ export function mountDeep(
     if (data) prepare(data);
     inner = !!data;
     if (!again) {
-      press = null;
       rig.pace = FLIGHT;
       goal.pitch = data ? tilt() : 0.3;
       whole = true;
@@ -1974,26 +1366,17 @@ export function mountDeep(
     if (!one?.inside || to === one.floor) return;
     if (to !== "all" && !one.inside.storeys[to]) return;
     one.floor = to;
-    press = null;
     rig.pace = FLIGHT;
     goal.pitch = tilt();
     whole = true;
     floors();
     wake();
   };
-  /** A floor up or down. Under the lowest and over the highest is the whole house. */
-  const climb = (by: number) => {
-    const one = single();
-    const many = one?.inside?.storeys.length ?? 0;
-    if (!one || many < 2 || !inner) return;
-    const to = one.floor === "all" ? (by > 0 ? 0 : many - 1) : one.floor + by;
-    floor(to < 0 || to >= many ? "all" : to);
-  };
   const toCity = () => {
     if (!want) return;
     near(want, W < 760 ? 1.2 : 1.8); // with the streets round it, so that one sees where one was
     since = 0;
-    want = filled = press = null;
+    want = filled = null;
     inner = false;
     opts.onAlone?.(null);
     floors();
@@ -2069,7 +1452,6 @@ export function mountDeep(
     else hand.own = true;
   };
   /** when it was asked last what the pointer is on */
-  let rests = -1e9;
   /** Each of them as a sentence. */
   const told_ = (words: (string | false)[]) =>
     words
@@ -2106,11 +1488,8 @@ export function mountDeep(
     return d === Infinity ? null : [p[0], p[1] - 4];
   };
   /** Whether no other building stands before the top of this one. */
-  const plain = (b: (typeof BUILDINGS)[number]) => {
-    const high = b.house ? b.house.high : b.tall * 0.8;
-    const top = onBuilding(b, 0, high + models.of(b.id).by, 0);
-    return seenFrom(b, camera.position.toArray() as P3, top);
-  };
+  const plain = (b: (typeof BUILDINGS)[number]) =>
+    seenFrom(b, camera.position.toArray() as P3, topOfHouse(b));
   const close = () =>
     apart() || want || eyes.now
       ? []
@@ -2149,7 +1528,6 @@ export function mountDeep(
       const all =
         inner && one.floor === "all" && (one.inside?.storeys.length ?? 0) > 1;
       const t = one.inside ? hit(q, slack) : null;
-      if (t?.kind === "floor") return { kind: "floor", floor: Number(t.id) };
       const f = t && one.inside!.folk.find((x) => x.id === t.id);
       if (f && all) return { kind: "floor", floor: f.floor };
       if (f) return { kind: "person", ...guest(f) };
@@ -2161,7 +1539,7 @@ export function mountDeep(
     // Enter means the building in the middle, before a name or somebody beside it.
     const mid = slack === NEAR_MIDDLE ? hit(q, 0) : null;
     const t = mid && MET.has(mid.kind) ? mid : hit(q, slack);
-    if (!t || t.kind === "floor") return ground();
+    if (!t) return ground();
     if (t.kind === "building" || t.kind === "place")
       return { kind: "building", id: t.id };
     if (t.kind === "walker") {
@@ -2354,7 +1732,6 @@ export function mountDeep(
     },
     tagged(id) {
       hover = id ? { kind: BUILDING[id] ? "building" : "place", id } : null;
-      over = hover && { id: hover.id, kind: "place", at: [0, 0] };
       pointed = id ?? "";
       wake();
     },
@@ -2396,10 +1773,6 @@ export function mountDeep(
       stop();
       wake();
     },
-    setNames(on) {
-      names = on;
-      wake();
-    },
     setInset(i) {
       inset = i;
       wake();
@@ -2430,9 +1803,6 @@ export function mountDeep(
     inside,
     prepare,
     floor,
-    zoomBy: (f) => setFar(goal.far / f),
-    turnBy: turn,
-    tiltBy,
     seen() {
       const one = single();
       const it = one?.inside;
@@ -2457,15 +1827,10 @@ export function mountDeep(
               })),
           };
         }),
-        near: (opts.desk
-          ? [
-              ...SPOTS.filter((s) => !want && !offScreen(topOf(s).p)),
-              ...close().map((id) => ({ id })),
-            ]
-          : tagged
-              .filter((x) => x.t.kind === "building" || x.t.kind === "place")
-              .map((x) => x.t)
-        )
+        near: [
+          ...SPOTS.filter((s) => !want && !offScreen(topOf(s).p)),
+          ...close().map((id) => ({ id })),
+        ]
           .slice(0, 24)
           .map(({ id }) => BUILDING[id]?.name ?? state.names[id] ?? id),
         light: Math.round(hour * 10) / 10,
@@ -2509,12 +1874,6 @@ export function mountDeep(
           place: folk.get(h.t.id)?.spot.id ?? "",
           at: [h.p[0], h.p[1] + 12] as P,
         })),
-        named: tagged
-          .filter((x) => x.t.kind === "building")
-          .map(({ t: { id }, box: [x, y, wide, high] }) => ({
-            id,
-            at: [x + wide / 2, y + high / 2] as P,
-          })),
         crowd: out_,
         street: {
           ready: streets.ready,
@@ -2601,12 +1960,9 @@ export function mountDeep(
       dead = true;
       away.back();
       win.cancelAnimationFrame(raf);
-      for (const [n, f] of listen)
-        canvas.removeEventListener(n, f as EventListener);
+      canvas.removeEventListener("webglcontextlost", away.lost as EventListener);
+      canvas.removeEventListener("webglcontextrestored", back);
       doc.removeEventListener("visibilitychange", shown);
-      win.removeEventListener("keydown", bar);
-      win.removeEventListener("keyup", bar);
-      win.removeEventListener("blur", blur);
       win.clearTimeout(soon);
       solo?.destroy();
       models.destroy();
@@ -2619,7 +1975,6 @@ export function mountDeep(
       sizes.disconnect();
       views.disconnect();
       box.remove();
-      see.remove();
       marks.remove();
       world.destroy();
       for (const x of Object.values(mats)) x.dispose();

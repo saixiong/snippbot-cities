@@ -87,7 +87,6 @@ const open = async (phone, motion) => {
     const set = s.setState.bind(s);
     window.want = {};
     s.setState = (x) => set({ ...(window.last = x), ...window.want });
-    s.setNames(false);
   });
   // The page gives its state again when an hour passes.
   if (

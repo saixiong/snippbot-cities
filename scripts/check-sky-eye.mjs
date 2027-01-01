@@ -91,7 +91,7 @@ const judge = (name, all) => {
   const from = city[city.length >> 1].t;
   if (look(all.map((x) => (x.t < from ? x : { ...x, eye: [x.eye[0], x.eye[1] + 74, x.eye[2]] })))[0]) missed.push(name);
 };
-await p.evaluate(() => (window.sky.setNames(false), window.sky.setHour(12)));
+await p.evaluate(() => window.sky.setHour(12));
 // Low over the island, where the ground lifts the view: near and further off, from four sides.
 for (const [i, [target, far, turn, down]] of [[[60, -20, 40], 120, 0.8, 0.05], [[-50, -40, 30], 90, 2.6, 0.1], [[0, -45, -12], 60, 4.2, 0.1], [[30, 0, -60], 300, 5.6, 0.03]].entries()) {
   const place = `view ${i + 1}:`;

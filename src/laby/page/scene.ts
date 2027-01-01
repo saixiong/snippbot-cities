@@ -1,7 +1,7 @@
 /**
  * The page's one door to the drawn city: every call from Labyrinth's page to the world (`src/laby/*`, the lead's) is
  * in this file. It builds one `World`, draws it through the `Lens`, moves the eye (orbit, fly, see inside, levels,
- * exterior, rides, lost mode), finds the name under the pointer, and tells the page what is on the screen.
+ * exterior, rides, lost mode), finds what is under a point, and tells the page what is on the screen.
  * The world is loaded by itself when the page asks for it, so the page and its tests can run without it.
  */
 import type * as THREE_NS from "three";
@@ -10,17 +10,16 @@ import { partFor, partOff, viewFor } from "./views";
 import { alive } from "../../alive";
 import { CLOSE, nearest as closest, Sight } from "../../city/names";
 import type { CityScene, Hit, Inset, Point, Somebody } from "../../city/types";
-import { cityControls, PACE, TILT, TURN } from "../../controls";
+import { PACE, TILT, TURN } from "../../controls";
 import type { LifeHandle } from "../life";
 import { greatCapAt } from "../caps";
 import type { Booked, Placed } from "../rooms/people";
 import { evenOut, laughPath, type P, type Ride, wickPath, wickTo } from "./rides";
-import { Pointer } from "./pointer";
 import { meant, Probe } from "./probe";
 import { behindTrunk, blockedPick, solidAlong } from "./solid";
 import { Steer } from "./steer";
 import { seenAs } from "./whose";
-import type { LabyRide, LabySeen } from "./types";
+import type { LabyRide } from "./types";
 
 export interface Named {
   id: string;
@@ -30,20 +29,6 @@ export interface Named {
   kind: string;
 }
 export interface SceneOpts {
-  /** a building or place was pressed: it is open now, or (a sight with no rooms) looked at from outside */
-  onPick?(id: string, inside: boolean): void;
-  /** a building under the pointer (x, y in the drawing: over its top, where its name and "See Inside" go), or somebody */
-  onHover?(hit: { id: string; name: string; x: number; y: number; person?: boolean } | null): void;
-  /** somebody outdoors was pressed: who they are and what they do; null when the camera leaves them */
-  onTell?(words: string | null, x: number, y: number): void;
-  /** a point was pressed that becomes the middle */
-  onMark?(x: number, y: number): void;
-  /** a floor of the open building was chosen in the drawing, or with Page Up and Page Down */
-  onLevel?(level: number | "all"): void;
-  /** back in the city: by Escape, or the page asked for it */
-  onBack?(): void;
-  /** where the name and the button of the building under the pointer are drawn now */
-  tag?(): DOMRect | null;
   onReady?(stats: Record<string, number>): void;
   onRide?(ride: LabyRide | null): void;
   onArrive?(id: string): void;
@@ -53,8 +38,8 @@ export interface SceneOpts {
   calm?: boolean;
   /** the city's hour when the city is made, if the page knows it yet: a dark hour has its lamps' light in the first picture */
   hourNow?: () => number | null;
-  /** For the one interface of all cities (src/city): it has the pointer, the wheel, the keys and the name over a building.
-   * The drawing binds nothing itself then, and answers through `LabyScene.desk`. */
+  /** For the one interface of all cities (src/city): it has the pointer, the wheel, the keys and the name over a building,
+   * and asks the drawing through `LabyScene.desk`. Without it the city is only drawn (tests). */
   desk?: DeskOpts;
 }
 export interface DeskOpts {
@@ -171,7 +156,7 @@ export function mountLaby(canvas: HTMLCanvasElement, opts: SceneOpts = {}): Laby
       api
         ? api.inside(id)
         : (navigate((s) => {
-            if (!s.inside(id)) opts.onPick?.(id, false);
+            s.inside(id);
           }),
           true),
     level: (k) => later((s) => s.level(k)),
@@ -186,7 +171,6 @@ export function mountLaby(canvas: HTMLCanvasElement, opts: SceneOpts = {}): Laby
     back: () => {
       if (api) return api.back();
       ++generation;
-      opts.onBack?.();
       return true;
     },
     camera: () => api?.camera() ?? { eye: [0, 0, 0], to: [0, 0, 1], lens: 1 },
@@ -287,8 +271,7 @@ async function build(canvas: HTMLCanvasElement, opts: SceneOpts, gone: () => boo
     if (wantInside && !gone()) {
       const id = wantInside;
       wantInside = null;
-      if (!api.inside(id)) opts.onPick?.(id, false);
-      else if (wantLevel !== "all") api.level(wantLevel);
+      if (api.inside(id) && wantLevel !== "all") api.level(wantLevel);
     }
   });
   const lens = new Lens(renderer, world.scene, camera);
@@ -357,10 +340,9 @@ async function build(canvas: HTMLCanvasElement, opts: SceneOpts, gone: () => boo
   steer.calm = !!opts.calm;
   const { eye, at } = steer;
   steer.put(V(FIRST_VIEW.eye), V(FIRST_VIEW.to));
-  /** The view goes off by itself: nothing is under a pointer that rests until it has come to an end (pointer.ts asks then). */
+  /** The view goes off by itself: what was pressed before counts no more. */
   const letGo = () => {
     waits = null;
-    if (!desk && canvas.style.cursor === "pointer") canvas.style.cursor = "grab";
   };
   const flyTo = (e: THREE_NS.Vector3, a: THREE_NS.Vector3, long = 0, aimed = true) => {
     letGo();
@@ -578,7 +560,7 @@ async function build(canvas: HTMLCanvasElement, opts: SceneOpts, gone: () => boo
   };
   /** The building that is drawn at a point of the page, or most of all round it: nothing behind a cap, a bough or leaves, and
    * nothing where only ground is seen beside it. A great cap is a place itself, all of it. The card is asked where that is (probe.ts), at once for a press and now and
-   * then for the pointer (pointer.ts); the triangles that lie there say whose they are (whose.ts). */
+   * then for the pointer; the triangles that lie there say whose they are (whose.ts). */
   const seenAround = (x: number, y: number) => {
     const pts = probe.points(...local(x, y), Math.max(1, canvas.clientWidth), Math.max(1, canvas.clientHeight));
     const ids = seenAs(world.drawn(), names, pts, eye).map((id, i) => id ?? (pts[i] && greatCapAt([pts[i]!.x, pts[i]!.y, pts[i]!.z])));
@@ -634,31 +616,6 @@ async function build(canvas: HTMLCanvasElement, opts: SceneOpts, gone: () => boo
     if (!held) return there(top) ? [top.x, top.y] : null;
     return [Math.max(l + 80, Math.min(r - 80, top.x)), Math.max(t + 70, Math.min(b - 10, top.y))];
   };
-  /** whose name shows, and where */
-  let over: { id: string; name: string } | null = null;
-  let overAt: [number, number] = [0, 0];
-  /** when a building was opened: the second press of a double click means nothing */
-  let openedAt = -1e9;
-  const show = (hit: typeof over) => {
-    over = hit;
-    overAt = (hit && topAt(hit.id)) || [0, 0];
-    opts.onHover?.(hit && { ...hit, x: overAt[0], y: overAt[1] });
-  };
-  /** On the way from the building up to its button nothing else is meant. */
-  const onWay = (x: number, y: number) => {
-    const t = over ? opts.tag?.() : null;
-    return !!t && x > t.left - 14 && x < t.right + 14 && y > t.top - 14 && y < t.bottom + 26;
-  };
-  const enter = (id: string) => {
-    openedAt = performance.now();
-    untell();
-    show(null);
-    const inside = api.inside(id);
-    if (!inside) api.fly(id);
-    opts.onPick?.(id, inside);
-  };
-  /** The camera goes: whoever was telling something is somewhere else in the picture now. */
-  const untell = () => opts.onTell?.(null, 0, 0);
   const local = (x: number, y: number): [number, number] => {
     const r = canvas.getBoundingClientRect();
     return [x - r.left, y - r.top];
@@ -670,7 +627,6 @@ async function build(canvas: HTMLCanvasElement, opts: SceneOpts, gone: () => boo
     return true;
   };
   const turnBy = (yaw: number, pitch: number, pace: number) => {
-    untell();
     framed = null;
     if (!steer.riding) return steer.turn(yaw, pitch, pace);
     // a drag turns the head with the hand; a key or a button by its own measure
@@ -678,84 +634,15 @@ async function build(canvas: HTMLCanvasElement, opts: SceneOpts, gone: () => boo
     else steer.look(-yaw, pitch);
   };
   const moveBy = (dx: number, dy: number, pace: number) => {
-    untell();
     framed = null;
     if (steer.riding) steer.look(dx * steer.perPixel, dy * steer.perPixel);
     else steer.move(dx, dy, pace);
   };
   const zoomBy = (by: number, pace: number) => {
-    untell();
     framed = null;
     if (steer.riding) steer.look(0, 0, by);
     else steer.zoom(by, pace);
   };
-  const pointer = new Pointer(
-    () => ({ eye, at, more: [camera.aspect, warming, !!steer.riding, R?.id, R?.level, R?.opened].join() }),
-    (px, py) => {
-      const free = !steer.riding;
-      if (free && onWay(px, py)) return { press: true };
-      const found = free ? under(px, py) : null;
-      // somebody on a road before a building is named first: who they are and what they do
-      const who = free ? passer(px, py, found) : null;
-      if (who) {
-        over = null;
-        const [x, y] = local(px, py);
-        opts.onHover?.({ id: "", name: who.words, x, y, person: true });
-      } else show(steer.room && found?.id === R?.id ? null : found);
-      return { press: !!who || !!found, walks: !!who };
-    },
-  );
-  // The controls are the same in every city (src/controls.ts); this is what they do here.
-  // (with `desk` they are the interface's own, and it asks the drawing: `LabyDesk` below)
-  const off = desk ? () => {} : cityControls(canvas, {
-    turn: turnBy,
-    move: moveBy,
-    riding: () => !!steer.riding,
-    zoom: zoomBy,
-    hover(p) {
-      if (!p) show(null);
-      return pointer.move(p, performance.now());
-    },
-    press(x, y, slack) {
-      if (steer.riding || performance.now() - openedAt < 450) return;
-      if (over && onWay(x, y) && topAt(over.id)) return enter(over.id);
-      if (warming) return void (waits = () => this.press(x, y, slack));
-      // Hit-test again at press time. A flight may have moved the building away.
-      const r = rayAt(x, y);
-      const found = under(x, y, slack);
-      if (steer.room && (!found || found.id === R?.id)) {
-        // in the open building a press goes to that floor, on a floor to what was pressed
-        const hit = R!.struck(r.origin, r.direction);
-        if (!hit) return;
-        if (R!.level === "all" && R!.inside!.rooms.length > 1) return choose(hit.floor);
-        opts.onMark?.(...local(x, y));
-        return steer.aim(hit.p);
-      }
-      const who = passer(x, y, found);
-      if (who) return opts.onTell?.(who.words, ...local(x, y));
-      if (found) return enter(found.id);
-      // (the sky is no place to go to)
-      const far = seenAt(...local(x, y));
-      if (far === null) return;
-      untell();
-      opts.onMark?.(...local(x, y));
-      steer.aim(r.origin.clone().addScaledVector(r.direction, far));
-    },
-    climb(by) {
-      const n = R?.inside?.rooms.length ?? 0;
-      if (!steer.room || n < 2) return false;
-      const f = R!.level;
-      const to = typeof f === "number" ? f + by : by > 0 ? 0 : n - 1;
-      choose(to < 0 || to >= n ? "all" : to);
-      return true;
-    },
-    back: () => api.back(),
-  });
-  const choose = (k: number | "all") => {
-    api.level(k);
-    opts.onLevel?.(k);
-  };
-
   // ── the answers for the one interface of all cities, which has the pointer and the keys (src/city) ──
   const lost = () => opts.onFail?.("The card lost the picture.");
   /** whom of an open building the desk was told of */
@@ -1019,21 +906,11 @@ async function build(canvas: HTMLCanvasElement, opts: SceneOpts, gone: () => boo
       // On a ride the forest parts before the eye all the way, or near leaves fill the picture.
       if (riding) U.part.value = 1;
     } else U.looked.value.x = -1;
-    // the name stays over its building while the camera goes; off the screen it is gone
-    if (over) {
-      camera.updateMatrixWorld();
-      const p = topAt(over.id);
-      if (!p) show(null);
-      else if (Math.abs(p[0] - overAt[0]) + Math.abs(p[1] - overAt[1]) > 0.5) show(over);
-    }
     world.see(eye);
     world.move(dt, eye);
     // (the rooms lane puts the parting back as it found it once a building has closed)
     if (part && (!R || R.opened === 0)) U.part.value = 1;
     lens.draw();
-    // the pointer rests where it wasn't asked for yet, or the view went on under it
-    const press = desk ? null : pointer.picture(performance.now());
-    if (press !== null) canvas.style.cursor = press ? "pointer" : "grab";
     if (desk && R?.inside && counted !== R.people()) {
       desk.onThere(R.inside.id, (counted = R.people()), R.byBooks);
     }
@@ -1071,7 +948,6 @@ async function build(canvas: HTMLCanvasElement, opts: SceneOpts, gone: () => boo
       world.hour = hourNow;
     },
     fly(id) {
-      untell();
       wantInside = null;
       seenIds.add(id);
       endRide();
@@ -1089,14 +965,12 @@ async function build(canvas: HTMLCanvasElement, opts: SceneOpts, gone: () => boo
       flyTo(view.e, view.a);
     },
     overview() {
-      untell();
       wantInside = null;
       endRide();
       goneTo(null);
       R?.open(null);
       U.part.value = 0;
       frameOn(0, (long) => flyTo(...whole(), long, false));
-      opts.onBack?.();
     },
     inside(id) {
       if (!shape.shapeOf(id)?.floors.length) return false;
@@ -1139,7 +1013,6 @@ async function build(canvas: HTMLCanvasElement, opts: SceneOpts, gone: () => boo
       wantInside = null;
       goneTo(null);
       R?.open(null);
-      show(null);
       letGo();
       if (r === "wick") {
         const ids = spots.SPOTS.map((s) => s.id);
@@ -1211,7 +1084,6 @@ async function build(canvas: HTMLCanvasElement, opts: SceneOpts, gone: () => boo
         }
         flyTo(e, near.a, 1.4);
       }
-      opts.onBack?.();
       return true;
     },
     camera: () => ({ eye: eye.toArray(), to: at.toArray(), lens: steer.lens }),
@@ -1271,7 +1143,6 @@ async function build(canvas: HTMLCanvasElement, opts: SceneOpts, gone: () => boo
     dispose() {
       cancelAnimationFrame(raf);
       watch.disconnect();
-      off();
       canvas.removeEventListener("webglcontextlost", lost);
       probe.dispose();
       lens.destroy();
@@ -1283,28 +1154,4 @@ async function build(canvas: HTMLCanvasElement, opts: SceneOpts, gone: () => boo
     api.desk = answers(desk);
   }
   return api;
-}
-
-/** The ids and names the world knows, for the page's search and its checks: loaded with the world. */
-export async function namesOfWorld(): Promise<{ id: string; name: string; kind: string }[]> {
-  const [homes, spots] = await Promise.all([import("../homes"), import("../spots")]);
-  return [
-    ...homes.HOMES.map((h) => ({ id: h.id, name: h.name, kind: h.kindred as string })),
-    ...spots.SPOTS.map((s) => ({ id: s.id, name: s.name, kind: s.sort as string })),
-    ...LOOP_PLACES.map((p) => ({ ...p, kind: "loop" })),
-  ];
-}
-
-/** What the person has on the screen, for the chat. */
-export function seenOf(o: {
-  what: LabySeen["what"];
-  id: string;
-  floor: number | "all";
-  floors: LabySeen["floors"];
-  near: string[];
-  light: number;
-  changes: number;
-  from: LabyRide | null;
-}): LabySeen {
-  return { ...o };
 }

@@ -39,17 +39,6 @@ export interface Free {
 }
 export const WHOLE: Free = { x0: 0, x1: 1, y0: 0, y1: 1 };
 /**
- * Where the city's page (`city/city.css`) leaves the picture free: on a wide window the panel stands on the right
- * (340 px) under the buttons at the top, on a narrow one (700 px and less) it fills the lower part above the buttons
- * at the bottom. Outside a browser, the whole picture.
- */
-export function pageFree(): Free {
-  if (typeof window === "undefined" || !window.innerWidth) return WHOLE;
-  const [W, H] = [window.innerWidth, window.innerHeight];
-  if (W > 700) return { x0: 0.01, x1: Math.max(0.45, (W - 360) / W), y0: Math.min(0.15, 60 / H), y1: 1 - Math.min(0.15, 52 / H) };
-  return { x0: 0.02, x1: 0.98, y0: Math.min(0.2, 92 / H), y1: Math.max(0.4, (H - 100 - 0.42 * H) / H) };
-}
-/**
  * How far off the eye must be for something `wide` across and `high` up on the screen (seen square on, in world units)
  * to fill `fill` of the free part of the picture, whichever of the two is tighter.
  */
@@ -220,8 +209,8 @@ export function clearAim(
   /** what else stands in the way, from the city's own triangles (`Sight.hit`) */
   // (`whole` is the line's full length: a trolley car standing at a platform is beside the floor, never its own walls.)
   blocked?: (ray: THREE.Ray, far: number, whole?: number) => boolean,
-  /** where the page's panel leaves the picture free; in a browser, the city's page */
-  free: Free = pageFree(),
+  /** the part of the picture that no panel covers */
+  free: Free = WHOLE,
 ): Aim {
   // All floors open: the camera looks into the highest floor as it does for that floor alone, from over the roofs, the
   // floors below seen through the walls that make way. A view of the whole stack from the side ended too often in a

@@ -3,8 +3,8 @@
  * copy. Only content and visual theme differ." This reads the folders, so a city that comes later is held to it by itself.
  *
  * What a city hands over (`src/<city>/plug.tsx`, `content.tsx`) hears no pointer, wheel or key and has no control of its own:
- * buttons and fields come from react/ui.tsx, as the module's do. The drawing behind it may still carry the old page's
- * listeners, as long as they are only bound where it isn't mounted with `desk`. `theme.css` sets the variables of city.css under
+ * buttons and fields come from react/ui.tsx, as the module's do. Nor does the drawing
+ * behind it. `theme.css` sets the variables of city.css under
  * the city's one class, and otherwise only what the drawing itself writes on the picture.
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -47,35 +47,6 @@ const all = (s: Source): ts.Node[] => {
 const where = (s: Source, n: ts.Node) =>
   `${s.file}:${s.tree.getLineAndCharacterOfPosition(n.getStart(s.tree)).line + 1}`;
 
-const [YES, NO] = [/(^|[^!\w.])(\w+\??\.)*desk\b/, /!\s*(\w+\??\.)*desk\b/];
-/** Whether it is reached only where the drawing isn't mounted for the one interface (`desk`). */
-function oldOnly(s: Source, n: ts.Node): boolean {
-  for (let at = n; at.parent; at = at.parent) {
-    const p = at.parent;
-    if (ts.isIfStatement(p) || ts.isConditionalExpression(p)) {
-      const [ask, yes, no] = ts.isIfStatement(p)
-        ? [p.expression, p.thenStatement, p.elseStatement]
-        : [p.condition, p.whenTrue, p.whenFalse];
-      const said = s.text(ask);
-      if (at === yes && NO.test(said)) return true;
-      if (at === no && YES.test(said) && !NO.test(said)) return true;
-    }
-    if (ts.isBinaryExpression(p) && at === p.right) {
-      const [said, op] = [s.text(p.left), p.operatorToken.kind];
-      if (op === ts.SyntaxKind.AmpersandAmpersandToken && NO.test(said)) return true;
-      if (op === ts.SyntaxKind.BarBarToken && YES.test(said) && !NO.test(said)) return true;
-    }
-    if (ts.isBlock(p) || ts.isSourceFile(p))
-      for (const before of p.statements) {
-        if (before === at) break;
-        // if (desk) return;
-        if (!ts.isIfStatement(before) || before.elseStatement) continue;
-        const [said, then] = [s.text(before.expression), s.text(before.thenStatement)];
-        if (YES.test(said) && !NO.test(said) && /^(\{\s*)?return\b/.test(then)) return true;
-      }
-  }
-  return false;
-}
 const calls = (list: ts.Node[]) => list.filter(ts.isCallExpression);
 const called = (c: ts.CallExpression) =>
   ts.isPropertyAccessExpression(c.expression)
@@ -83,50 +54,22 @@ const called = (c: ts.CallExpression) =>
     : ts.isIdentifier(c.expression)
       ? c.expression.text
       : "";
-/** An element of the old page that is never put on the page of the new one: nobody can press it. */
-function offPage(s: Source, list: ts.Node[], name: string, deep = 0): boolean {
-  if (deep > 4) return false;
-  const puts = calls(list).filter(
-    (c) =>
-      /^(append|appendChild|prepend|insertBefore|replaceChildren|before|after)$/.test(called(c)) &&
-      (c.arguments.some((a) => s.text(a) === name) ||
-        (ts.isVariableDeclaration(c.parent) && s.text(c.parent.name) === name)),
-  );
-  return (
-    !!puts.length &&
-    puts.every(
-      (c) =>
-        oldOnly(s, c) ||
-        offPage(s, list, s.text((c.expression as ts.PropertyAccessExpression).expression), deep + 1),
-    )
-  );
-}
-/** It is in a function that nobody asks for: `asked` are the names others bring in from this file. */
-function leftOut(list: ts.Node[], n: ts.Node, asked: Asked): boolean {
-  if (!asked) return false;
-  let top = n;
-  while (top.parent && !ts.isSourceFile(top.parent)) top = top.parent;
-  if (!ts.isFunctionDeclaration(top) || !top.name) return false;
-  const { name } = top;
-  return !asked.has(name.text) && !list.some((x) => ts.isIdentifier(x) && x !== name && x.text === name.text);
-}
-/** Where a file hears a hand or a key by itself, though it is mounted for the one interface. */
-function hears(s: Source, asked: Asked = null): string[] {
+/** Where a file hears a hand or a key by itself. */
+function hears(s: Source): string[] {
   const list = all(s);
   const found: string[] = [];
-  const note = (n: ts.Node, what: string) =>
-    leftOut(list, n, asked) || found.push(`${where(s, n)} ${what}`);
+  const note = (n: ts.Node, what: string) => found.push(`${where(s, n)} ${what}`);
   // A library's own (three/addons/controls/OrbitControls) bind as soon as they are made.
   for (const from of brings(s)) if (/controls/i.test(from) && !from.startsWith(".")) found.push(`${s.file} brings ${from}`);
   for (const c of calls(list)) {
     const name = called(c);
-    if (name === "cityControls" && !oldOnly(s, c)) note(c, "binds the controls itself");
+    if (name === "cityControls") note(c, "binds the controls itself");
     if (name !== "addEventListener") continue;
     const [e] = c.arguments;
     const literal = e && ts.isStringLiteralLike(e) ? e.text : null;
     if (literal !== null && !HAND.test(literal)) continue;
     const on = ts.isPropertyAccessExpression(c.expression) ? s.text(c.expression.expression) : "window";
-    if (!oldOnly(s, c) && !offPage(s, list, on)) note(c, `hears ${literal ?? "what can't be read here"} on ${on}`);
+    note(c, `hears ${literal ?? "what can't be read here"} on ${on}`);
   }
   for (const n of list) {
     if (
@@ -134,8 +77,7 @@ function hears(s: Source, asked: Asked = null): string[] {
       n.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
       ts.isPropertyAccessExpression(n.left) &&
       ON.test(n.left.name.text) &&
-      n.left.name.text === n.left.name.text.toLowerCase() &&
-      !oldOnly(s, n)
+      n.left.name.text === n.left.name.text.toLowerCase()
     )
       note(n, `sets ${n.left.name.text}`);
     if (ts.isJsxAttribute(n)) {
@@ -158,26 +100,21 @@ const makes = (s: Source): string[] =>
         : [],
   );
 
-/** The names that are asked of a file; null: all of them. */
-type Asked = Set<string> | null;
-/** What a file brings in, and which names of it, without what is only a type. */
-const names = (s: Source): [from: string, names: Asked][] =>
-  all(s).flatMap((n): [string, Asked][] => {
+/** What a file brings in, without what is only a type. */
+const brings = (s: Source): string[] =>
+  all(s).flatMap((n) => {
     if (ts.isImportDeclaration(n) && ts.isStringLiteral(n.moduleSpecifier)) {
       const c = n.importClause;
       const list = c?.namedBindings && ts.isNamedImports(c.namedBindings) ? c.namedBindings.elements : null;
-      const real = (list ?? []).filter((x) => !x.isTypeOnly).map((x) => (x.propertyName ?? x.name).text);
-      if (c?.isTypeOnly || (list?.length && !c?.name && !real.length)) return [];
-      const whole = !!c?.namedBindings && !list;
-      return [[n.moduleSpecifier.text, whole ? null : new Set(c?.name ? [...real, "default"] : real)]];
+      const types = c?.isTypeOnly || (!!list?.length && !c?.name && list.every((x) => x.isTypeOnly));
+      return types ? [] : [n.moduleSpecifier.text];
     }
     if (ts.isExportDeclaration(n) && !n.isTypeOnly && n.moduleSpecifier && ts.isStringLiteral(n.moduleSpecifier))
-      return [[n.moduleSpecifier.text, null]];
+      return [n.moduleSpecifier.text];
     if (ts.isCallExpression(n) && n.expression.kind === ts.SyntaxKind.ImportKeyword)
-      return n.arguments.filter(ts.isStringLiteralLike).map((x) => [x.text, null]);
+      return n.arguments.filter(ts.isStringLiteralLike).map((x) => x.text);
     return [];
   });
-const brings = (s: Source) => names(s).map(([from]) => from);
 
 // ------------------------------------------------------------ the theme
 interface Rule {
@@ -261,30 +198,27 @@ const at = (from: string, to: string): string | null => {
 };
 const inside = (file: string, folder: string) => !relative(join(SRC, folder), file).startsWith("..");
 const own = (file: string) =>
-  names(read(file)).flatMap(([from, asked]): [string, Asked][] => {
-    const to = from.startsWith(".") && at(file, from);
-    return to ? [[to, asked]] : [];
-  });
+  brings(read(file)).flatMap((from) => (from.startsWith(".") && at(file, from)) || []);
 /** The small parts that the module itself is made of. A city may use the same. */
 const SHARED = new Set(
   readdirSync(join(SRC, "city"))
     .filter((f) => /\.tsx?$/.test(f))
-    .flatMap((f) => own(join(SRC, "city", f)).map(([to]) => to))
+    .flatMap((f) => own(join(SRC, "city", f)))
     .filter((f) => !inside(f, "city")),
 );
-/** Everything a city's plug brings along, but for the module and its parts: by whom, and which names of it. */
+/** Everything a city's plug brings along, but for the module and its parts: by whom. */
 function reached(plug: string) {
-  const files = new Map<string, { by: string; asked: Asked }>([[plug, { by: "", asked: null }]]);
+  const files = new Map<string, string>([[plug, ""]]);
   for (const f of files.keys())
-    for (const [to, asked] of own(f)) {
-      if (inside(to, "city") || SHARED.has(to)) continue;
-      const was = files.get(to);
-      if (!was) files.set(to, { by: f, asked: asked && new Set(asked) });
-      else if (!asked) was.asked = null;
-      else for (const x of asked) was.asked?.add(x);
-    }
+    for (const to of own(f))
+      if (!inside(to, "city") && !SHARED.has(to) && !files.has(to)) files.set(to, f);
   return files;
 }
+/** All the code in a folder, whoever asks for it. */
+const code = (folder: string) =>
+  readdirSync(folder, { recursive: true, encoding: "utf8" })
+    .filter((f) => /\.tsx?$/.test(f) && !f.endsWith(".d.ts"))
+    .map((f) => join(folder, f));
 const cities = readdirSync(SRC, { withFileTypes: true })
   .filter((d) => d.isDirectory() && existsSync(join(SRC, d.name, "plug.tsx")))
   .map((d) => {
@@ -311,15 +245,15 @@ describe("no city keeps its own copy of the interface", () => {
         const found = c.given.flatMap((f) => [...hears(read(f)), ...makes(read(f))]);
         expect(found).toEqual([]);
       });
-      it("nor does the drawing behind them, when it is mounted for the one interface", () => {
-        const found = [...reached(c.plug)]
-          .filter(([f]) => !c.given.includes(f))
-          .flatMap(([f, { asked }]) => hears(read(f), asked));
+      it("nor does the drawing behind them, or anything else in the city's folder, whether it is used or not", () => {
+        const found = [...new Set([...reached(c.plug).keys(), ...code(c.folder)])]
+          .filter((f) => !c.given.includes(f))
+          .flatMap((f) => hears(read(f)));
         expect(found).toEqual([]);
       });
       it("nothing of an old page comes along", () => {
         const files = reached(c.plug);
-        const old = [...files].filter(([f]) => OLD(f)).map(([f, { by }]) => `${short(by)} brings ${short(f)}`);
+        const old = [...files].filter(([f]) => OLD(f)).map(([f, by]) => `${short(by)} brings ${short(f)}`);
         expect(old).toEqual([]);
       });
       it("the theme sets the module's variables under its one class, and what the drawing writes", () => {
@@ -348,12 +282,12 @@ describe("no city keeps its own copy of the interface", () => {
           ...hears(s),
           ...makes(s),
           ...(from.includes("./show") ? [] : [`${f} doesn't show it with show.tsx`]),
-          ...own(join(folder, f)).flatMap(([to]) => (OLD(to) ? [`${f} brings ${short(to)}`] : [])),
+          ...own(join(folder, f)).flatMap((to) => (OLD(to) ? [`${f} brings ${short(to)}`] : [])),
           ...from.filter((x) => /\.css$/.test(x) && !/\/theme\.css$/.test(x)).map((x) => `${f} brings ${x}`),
         ];
       });
     expect(found).toEqual([]);
-    expect(own(join(folder, "show.tsx")).map(([f]) => short(f))).toEqual([join("src", "city", "index.ts")]);
+    expect(own(join(folder, "show.tsx")).map(short)).toEqual([join("src", "city", "index.ts")]);
   });
 });
 
@@ -380,6 +314,15 @@ describe("the reading itself", () => {
       `if (!opts.desk) a(); else canvas.addEventListener("wheel", f)`,
       `if (!opts.desk) a(); canvas.addEventListener("wheel", f)`,
       `const off = desk ? cityControls(canvas, h) : null`,
+      `if (!opts.desk) canvas.addEventListener("wheel", f)`,
+      `if (!opts.desk) { a(); win.addEventListener("keydown", f); }`,
+      `if (desk) a(); else canvas.addEventListener("wheel", f)`,
+      `const off = desk ? () => {} : cityControls(canvas, h)`,
+      `opts.desk || canvas.addEventListener("wheel", f)`,
+      `!opts.desk && canvas.addEventListener("wheel", f)`,
+      `function bind() { if (opts.desk) return; canvas.addEventListener("wheel", f); }`,
+      `if (!o.desk || n.startsWith("webgl")) canvas.addEventListener(n, f)`,
+      `const b = see.appendChild(make()); if (!o.desk) overlay.append(see); b.addEventListener("click", f)`,
       `const b = see.appendChild(make()); overlay.append(see); b.addEventListener("click", f)`,
     ])
       expect(many(text), text).toBe(1);
@@ -392,28 +335,12 @@ describe("the reading itself", () => {
       `const x = <Button onClick={f}>Go</Button>`,
       `const x = <SelectField onChange={f} />`,
       `const o = { onPicture: f, onFloors: g, onClick: "no" }`,
-      `if (!opts.desk) canvas.addEventListener("wheel", f)`,
-      `if (!opts.desk) { a(); win.addEventListener("keydown", f); }`,
-      `if (desk) a(); else canvas.addEventListener("wheel", f)`,
-      `const off = desk ? () => {} : cityControls(canvas, h)`,
-      `opts.desk || canvas.addEventListener("wheel", f)`,
-      `!opts.desk && canvas.addEventListener("wheel", f)`,
-      `function bind() { if (opts.desk) return; canvas.addEventListener("wheel", f); }`,
-      `if (!o.desk || n.startsWith("webgl")) canvas.addEventListener(n, f)`,
-      `const b = see.appendChild(make()); if (!o.desk) overlay.append(see); b.addEventListener("click", f)`,
       `// canvas.addEventListener("wheel", f)`,
     ])
       expect(many(text), text).toBe(0);
   });
-  it("leaves out only a function that nobody asks for", () => {
-    const text = `export function mount() { canvas.addEventListener("wheel", f); }
-      export function help() {}`;
-    const asks = (extra: string, ...x: string[]) => hears(file(text + extra), new Set(x)).length;
-    expect(asks("", "help")).toBe(0);
-    expect(asks("", "help", "mount")).toBe(1);
-    expect(asks("\nexport function other() { mount(); }", "help")).toBe(1);
-    expect(hears(file(text), null)).toHaveLength(1);
-    expect(hears(file(`canvas.addEventListener("wheel", f)`), new Set())).toHaveLength(1);
+  it("finds it also in a function that nobody asks for", () => {
+    expect(many(`export function mount() { canvas.addEventListener("wheel", f); }\nexport function help() {}`)).toBe(1);
   });
   it("finds a control that isn't the module's", () => {
     for (const text of [`<button>Go</button>`, `<input />`, `<a href="#">x</a>`, `<select></select>`])
@@ -424,9 +351,7 @@ describe("the reading itself", () => {
   it("tells a type from what is really brought in", () => {
     const text = `import type { A } from "./a"; import { type B } from "./b"; import { c, type D } from "./c"; import "./e";
       import F from "./f"; export * from "./g"; export type * from "./h"; const m = await import("./m");`;
-    expect(names(file(text)).map(([from, x]) => `${from} ${x ? [...x].join() : "*"}`)).toEqual([
-      ...["./c c", "./e ", "./f default", "./g *", "./m *"],
-    ]);
+    expect(brings(file(text))).toEqual(["./c", "./e", "./f", "./g", "./m"]);
   });
   it("knows what a theme may set", () => {
     const bad = (css: string) => strays(css, "city-x", (n) => n.startsWith("xx-"));

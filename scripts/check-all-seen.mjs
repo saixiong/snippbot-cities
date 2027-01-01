@@ -1,30 +1,40 @@
 /**
- * Every building of Labyrinth or Zionnel, one after another: gone to from the list, is it in the picture, and does the page
- * name it where one sees it? `node scripts/check-all-seen.mjs <labyrinth|zionnel> <url> [folder for pictures of the faults]`.
- * Each is opened as from the list and then shown by "Exterior".
- * On a net of points over the free part of the picture the page is asked what it shows there, by the rule that its pointer and
- * a press ask. Nothing is pressed here: that a real press opens what is named, check-city-controls.mjs tries on some buildings.
- * A building that is named nowhere is hidden from its own view. In Zionnel one may stand open at once: that it opened is all
- * that is known of it then, and those are counted apart. Two lists more are told, and are no faults: buildings at one or two
- * points only, and those that aren't in the middle of the picture, where one looks for them.
- * Ends with 1 when a building is hidden or wasn't gone to, when the list is shorter than the city, or when the page has an
- * error. It takes five to twenty minutes.
+ * Every building of a city, one after another: gone to from the city's own lists, is it in the picture, and does the page name it
+ * where one sees it? `node scripts/check-all-seen.mjs <city> <url> [folder for pictures of the faults] [inside]`.
+ * Each is opened as from the list and then shown by "Exterior". On a net of points over the free part of the picture the page
+ * is asked what it shows there, by the rule that its pointer and a press ask. Nothing is pressed here: that a real press opens
+ * what is named, check-city-controls.mjs tries on some buildings. A building that is named nowhere is hidden from its own view.
+ * Two lists more are told, and are no faults: buildings at one or two points only, and those that aren't in the middle of the
+ * picture, where one looks for them. In Zionnel a stall without walls is looked at from outside and may stand open at once: those
+ * are counted apart.
+ * With `inside` each is opened instead, and waited for until its floors are listed: a fault is one that the drawing says has rooms
+ * and that lists none within ten seconds. How many floors it should have, each city's own tests say.
+ * Ends with 1 when there is a fault, when the lists lead to another number of buildings than the city has (CITIES), or when the page
+ * has an error. It takes from ten minutes to an hour.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 const { chromium } = createRequire(process.cwd() + "/package.json")(
   "playwright",
 );
+/** How many buildings and places each city has: a shorter list says nothing about the rest. */
+const CITIES = {
+  skerry: 770,
+  lavahold: 773,
+  northhold: 758,
+  zionnel: 854,
+  labyrinth: 828,
+};
 // (older notes end with the word `one`, for the one interface: there is no other any more)
-const [city, url, out = ""] = process.argv.slice(2).filter((a) => a !== "one");
-if (!["labyrinth", "zionnel"].includes(city) || !url) {
+const words = process.argv.slice(2).filter((a) => a !== "one");
+const within = words.includes("inside");
+const [city, url, out = ""] = words.filter((a) => a !== "inside");
+if (!CITIES[city] || !url) {
   console.log(
-    "node scripts/check-all-seen.mjs <labyrinth|zionnel> <url> [folder]",
+    `node scripts/check-all-seen.mjs <${Object.keys(CITIES).join("|")}> <url> [folder] [inside]`,
   );
   process.exit(2);
 }
-/** The city has more buildings than this (30 December 2026: Labyrinth 826): a shorter list says nothing about the rest. */
-const LEAST = { labyrinth: 800, zionnel: 750 };
 if (out) mkdirSync(out, { recursive: true });
 const b = await chromium.launch({
   args: [
@@ -47,14 +57,23 @@ const PAGE = () => ({
     !window.city.scene.laby ||
     (!!window.labyRooms && !window.city.scene.waits()),
   canvas: ".cv-canvas",
-  ids: () => {
-    const { laby, canyon } = window.city.scene;
-    return laby
-      ? laby
-          .names()
-          .filter((n) => n.kind !== "loop")
-          .map((n) => n.id)
-      : canyon.homes.map((h) => canyon.buildingId?.(h.id) ?? h.id);
+  // every building and place that the city's own lists lead to
+  ids: async () => {
+    const { client, content } = window.plug;
+    const s = await client.state();
+    const [found, parts] = [new Set(), new Set()];
+    const read = (x) => {
+      if (!x || typeof x !== "object") return;
+      if (Array.isArray(x)) return x.forEach(read);
+      if (x.go?.to === "place") found.add(x.go.id);
+      if (x.go?.to === "part" && !parts.has(x.go.id)) {
+        parts.add(x.go.id);
+        read(content.part(s, x.go.id));
+      }
+      Object.values(x).forEach(read);
+    };
+    read(content.places(s));
+    return [...found];
   },
   // (both at once: it never begins to open, so nothing of it is still closing in the picture)
   go: (id) => {
@@ -123,6 +142,46 @@ const look = (ids) =>
     return all;
   }, ids);
 const ids = await p.evaluate(() => window.asked.ids());
+/** Whether the lists lead to another number than the city has, said aloud. */
+const tell = (n) => {
+  if (n === CITIES[city]) return false;
+  console.log(
+    `${n < CITIES[city] ? "ONLY " : ""}${n} buildings in the lists, not ${CITIES[city]}`,
+  );
+  return true;
+};
+if (within) {
+  const faults = [];
+  let [open, none] = [0, 0];
+  for (const id of new Set(ids)) {
+    const x = await p.evaluate(async (id) => {
+      const { desk, scene } = window.city;
+      desk.open(id);
+      const t0 = performance.now();
+      const there = () =>
+        desk.view.id === id && desk.view.what === "inside" && desk.floors.length;
+      while (!there() && performance.now() - t0 < 10000) {
+        if (scene.rooms?.(id) === false && desk.view.what === "outside") return { id, none: true };
+        await new Promise((r) => setTimeout(r, 30));
+      }
+      return { id, ...desk.view, floors: desk.floors.length, ok: !!there() };
+    }, id); // prettier-ignore
+    if (x.ok) open++;
+    else if (x.none) none++;
+    else {
+      faults.push(x);
+      console.log("DOESN'T OPEN", JSON.stringify(x));
+      if (out) await p.screenshot({ path: `${out}/shut-${id.replace(/\W+/g, "-")}.jpg`, type: "jpeg", quality: 80 }); // prettier-ignore
+    }
+  }
+  const all = new Set(ids).size;
+  const short = tell(all);
+  console.log(
+    `${city}: ${all} buildings asked for; ${open} opened, ${none} have no rooms, ${faults.length} didn't open; page errors: ${errors.length}`,
+  );
+  await b.close();
+  process.exit(short || faults.length || errors.length ? 1 : 0);
+}
 const every = [...new Set(ids)];
 const all = [];
 for (let i = 0; i < every.length; i += 20)
@@ -156,9 +215,7 @@ for (const [says, list] of [
     });
   }
 if (out) writeFileSync(`${out}/all.json`, JSON.stringify(all));
-const short = all.length < LEAST[city];
-if (short)
-  console.log(`ONLY ${all.length} buildings in the list, not ${LEAST[city]}`);
+const short = tell(all.length);
 console.log(
   `${city}: ${all.length} buildings asked for; ${outside.length - hidden.length} seen from outside (${few.length} at one or two points only, ${aside.length} not in the middle), ${opened} opened at once, ${hidden.length} hidden, ${lost.length} not gone to; page errors: ${errors.length}`,
 );
