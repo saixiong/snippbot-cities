@@ -8,6 +8,7 @@ import {
   NEAR_FINGER,
   NEAR_MIDDLE,
   PACE,
+  SLIP,
   type CityHands,
 } from "../controls";
 import type { Caption, CityScene, Floor, FloorInfo, Hit, Point } from "./types";
@@ -378,12 +379,22 @@ export class Desk {
       : this.scene.at(x, y, slack);
   }
 
-  /** The building whose name the pointer shows at just this point of this picture. `over` and `at` may differ by a few pixels at
-   * a building's edge, and a press there opens what the name says. Empty once the view or the pointer has gone on. */
-  private namedAt(px: number, py: number) {
-    const { x, y, eye, press } = this.asked;
-    const same = press && x === px && y === py && eye === this.eye();
-    return (same && this.tag?.id) || "";
+  /** The building whose name the pointer shows here, and where it was found. A hand slips a little while it presses, and nobody is
+   * asked then. */
+  private shown(px: number, py: number) {
+    const { x, y } = this.asked;
+    const near = Math.abs(px - x) + Math.abs(py - y) <= SLIP.mouse;
+    return near && this.tag?.id
+      ? { id: this.tag.id, at: [x, y] as Point }
+      : null;
+  }
+  /** `over` and `at` may differ by a few pixels at a building's edge. There a press opens what the name says, if `over` still says
+   * so: the picture may have gone on under a pointer that rests. Somebody, or a floor of the open building, comes first. */
+  private named(hit: Hit, shown: ReturnType<Desk["shown"]>): Hit {
+    if (!shown || (hit && hit.kind !== "ground" && hit.kind !== "building"))
+      return hit;
+    const now = this.scene.over?.(...this.local(...shown.at));
+    return now?.kind === "building" && now.id === shown.id ? now : hit;
   }
 
   /** The view goes: whoever told something is somewhere else in the picture now. */
@@ -394,7 +405,13 @@ export class Desk {
     this.tell();
   }
   /** `made`: when; null for one that was kept while the drawing couldn't say what is where. */
-  private press(px: number, py: number, slack: number, made?: number | null) {
+  private press(
+    px: number,
+    py: number,
+    slack: number,
+    made?: number | null,
+    shown = slack === NEAR_MIDDLE ? null : this.shown(px, py),
+  ) {
     if (made !== null) {
       // Judged by when the hand made it, not by when a busy page comes to it: the second press of a double click is never kept
       // either, and what was pressed before a picture showed the open building was meant for the city.
@@ -407,7 +424,8 @@ export class Desk {
       if (second || t - this.opened < wait) return;
       this.last = { t, x: px, y: py };
     }
-    if (this.scene.waits?.(() => this.press(px, py, slack, null))) return;
+    if (this.scene.waits?.(() => this.press(px, py, slack, null, shown)))
+      return;
     const middle = slack === NEAR_MIDDLE;
     const mid = this.scene.middle();
     const [x, y] = middle ? mid : this.local(px, py);
@@ -417,10 +435,7 @@ export class Desk {
       return;
     }
     if (!middle && this.onTag(px, py)) return this.open(this.tag!.id);
-    let hit = this.under(x, y, slack, true);
-    const named = middle ? "" : this.namedAt(px, py);
-    if (named && (!hit || hit.kind === "ground" || hit.kind === "building"))
-      hit = { kind: "building", id: named };
+    const hit = this.named(this.under(x, y, slack, true), shown);
     this.going();
     if (!hit) return;
     if (hit.kind === "building") return this.open(hit.id);

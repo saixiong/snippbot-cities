@@ -128,23 +128,57 @@ describe("one set of rules for every city", () => {
     it("somebody who stands there is told of first", () => {
       const city = edge({ kind: "person", words: "Ada, a baker" });
       rest(city, 114, 100);
+      expect(city.desk.tag).toMatchObject({ id: "mill" });
       city.press(114, 100);
       expect(city.desk.told).toMatchObject({ words: "Ada, a baker" });
       expect(city.did).toEqual([]);
     });
-    it("elsewhere, for a finger and once the view has gone on, the drawing decides", () => {
+    it("and a floor of the open building is that floor", () => {
+      const city = edge({ kind: "floor", floor: 1 });
+      city.press(100, 100);
+      city.desk.setFloors([1, 2, 3].map((n) => ({ name: `${n}`, use: "", people: 0 })));
+      rest(city, 314, 100);
+      expect(city.desk.tag).toMatchObject({ id: "well" });
+      city.press(314, 100);
+      expect(city.did).toEqual(["open mill all", "open mill 1"]);
+    });
+    it("a hand that slips a little still presses what the name says, one that is farther off does not", () => {
+      const city = edge({ kind: "ground" });
+      rest(city, 112, 100);
+      city.press(114, 102);
+      expect(city.did).toEqual(["open mill all"]);
+      const other = edge({ kind: "ground" });
+      rest(other, 112, 100);
+      other.press(115, 102);
+      expect(other.did).toEqual(["aim 115 102"]);
+    });
+    it("for a finger the drawing decides", () => {
       const city = edge({ kind: "ground" });
       rest(city, 114, 100);
-      city.press(150, 100); // the pointer went on, and nobody asked there yet
-      expect(city.did).toEqual(["aim 150 100"]);
-      city.press(114, 300);
       city.desk.hands.hover(null);
-      city.press(114, 100); // no pointer: a finger
+      city.press(114, 100);
+      expect(city.did).toEqual(["aim 114 100"]);
+    });
+    it("also once something else is under the pointer, though neither it nor the view moved", () => {
+      const city = edge({ kind: "ground" });
       rest(city, 114, 100);
-      city.go(40);
-      city.wait(600);
-      city.desk.hands.press(214, 150, 0); // the view goes, its next picture is not there yet
-      expect(city.did).toEqual(["aim 150 100", "aim 114 300", "aim 114 100", "aim 114 100"]);
+      expect(city.desk.tag).toMatchObject({ id: "mill" });
+      city.scene.over = () => ({ kind: "building", id: "well" });
+      city.press(114, 100);
+      expect(city.did).toEqual(["aim 114 100"]);
+    });
+    it("a press that had to wait is for the name that was there when it was made", () => {
+      const city = edge({ kind: "ground" });
+      let [kept, busy] = [null as (() => void) | null, false];
+      city.scene.waits = (again) => (busy && again && (kept = again), busy);
+      rest(city, 114, 100);
+      busy = true;
+      city.press(114, 100);
+      city.point(150, 100);
+      expect(city.desk.tag).toBeNull();
+      busy = false;
+      kept!();
+      expect(city.did).toEqual(["open mill all"]);
     });
   });
   it("the second press of a double click means nothing", () => {
