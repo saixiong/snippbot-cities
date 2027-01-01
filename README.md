@@ -16,7 +16,7 @@ trade, weather, days) are plain Python with nothing to install, and the same cit
 
 ## Start a city
 
-You need [Node 22 or newer](https://nodejs.org), [pnpm](https://pnpm.io) and [Python 3.12 or newer](https://python.org).
+You need [Node 22 or newer](https://nodejs.org), [pnpm 9 or newer](https://pnpm.io) and [Python 3.12 or newer](https://python.org).
 
 ```bash
 git clone https://github.com/saixiong/snippbot-cities
