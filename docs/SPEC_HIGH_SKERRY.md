@@ -268,6 +268,7 @@ what is on the screen, in words (building, floor, furniture, who does what, ligh
 | Rules for changes; the page's server and the chat, against a pretend Snippbot | `test_skerry_rooms.py`, `test_skerry_page.py` |
 | The page and its chat | `tests/sky-plug.test.tsx`, `tests/city-view.test.tsx` |
 | Every control of the page in a real browser, on a few of its buildings | `scripts/check-city-controls.mjs` |
+| All of its buildings and places one after the other: seen from outside, and with `inside` opened | `scripts/check-all-seen.mjs` |
 | The eye under a hand: over the ground on a turn, a drag, a flight and while zooming; never nearer, never tilted, no leap in 2,500 drags; the lift comes down past the edge | `tests/sky-steer.test.ts` |
 | The same as the page draws it, on every flight, picture by picture | `scripts/check-sky-eye.mjs` |
 | The glass, asked of its own shaders without a graphics card (`tests/glsl.ts`): the glint on the light's side, whole and in the picture, one and no second, over to the other side in about a second; a phone's shards | `tests/sky-glass.test.ts` |

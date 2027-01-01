@@ -19,7 +19,7 @@ import { meant, Probe } from "./probe";
 import { behindTrunk, blockedPick, solidAlong } from "./solid";
 import { Steer } from "./steer";
 import { seenAs } from "./whose";
-import type { LabyRide, LabySeen } from "./types";
+import type { LabyRide } from "./types";
 
 export interface Named {
   id: string;
@@ -1154,28 +1154,4 @@ async function build(canvas: HTMLCanvasElement, opts: SceneOpts, gone: () => boo
     api.desk = answers(desk);
   }
   return api;
-}
-
-/** The ids and names the world knows, for the page's search and its checks: loaded with the world. */
-export async function namesOfWorld(): Promise<{ id: string; name: string; kind: string }[]> {
-  const [homes, spots] = await Promise.all([import("../homes"), import("../spots")]);
-  return [
-    ...homes.HOMES.map((h) => ({ id: h.id, name: h.name, kind: h.kindred as string })),
-    ...spots.SPOTS.map((s) => ({ id: s.id, name: s.name, kind: s.sort as string })),
-    ...LOOP_PLACES.map((p) => ({ ...p, kind: "loop" })),
-  ];
-}
-
-/** What the person has on the screen, for the chat. */
-export function seenOf(o: {
-  what: LabySeen["what"];
-  id: string;
-  floor: number | "all";
-  floors: LabySeen["floors"];
-  near: string[];
-  light: number;
-  changes: number;
-  from: LabyRide | null;
-}): LabySeen {
-  return { ...o };
 }

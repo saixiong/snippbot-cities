@@ -335,6 +335,7 @@ for obstacles and for what can be pressed do. Its document points here for the i
 | No city keeps its own copy | `tests/city-one-copy.test.ts`. A city that comes later is held to it by itself |
 | Each city's content, server and drawing under the module | `tests/<city>-plug.test.tsx` |
 | All of it in a real browser, with the same steps for every city | `scripts/check-city-controls.mjs <city> <url> <folder>` |
+| Every building and place of a city, one after the other as the panel picks it: whether it is seen from outside or, with `inside`, whether it opens (on a graphics card up to an hour each) | `scripts/check-all-seen.mjs <city> <url> <folder> inside` |
 
 The browser check moves the mouse, presses keys and taps as a visitor does, and asks the drawing where its eye is before and
 after. What it has learned about cities, and why its steps are as they are: [SPEC_CITY_CONTROLS.md](SPEC_CITY_CONTROLS.md).
@@ -358,4 +359,4 @@ each city on the shared module:
 - **High Skerry's force field** (`scripts/check-sky-field.mjs`): 131 of 131, and **what its eye sees** (`scripts/check-sky-eye.mjs`): 26 of 26.
 - **Tests**: 1,289 of the page and the drawings and 1,173 of the rules and the servers passed with it.
 
-Not covered: Safari, Firefox, a real phone, and the bar on a screen of 1840 pixels and more. Labyrinth's 826 buildings one by one are a check of that city, not of the interface.
+Not covered: Safari, Firefox, a real phone, and the bar on a screen of 1840 pixels and more.
