@@ -38,7 +38,7 @@ export interface Top {
   into: string | null;
 }
 
-/** Planted faults for the checks: an open top, or a limb that starts in the air. Never set outside a test. */
+/** Planted faults for the checks: an open top, a limb that starts in the air, a top of four times the triangles, a great limb that ends as if sawn off. Never set outside a test. */
 export const FAULT = { open: false, loose: false, heavy: false, sawn: false };
 
 const tops = new Map<number, Top>();

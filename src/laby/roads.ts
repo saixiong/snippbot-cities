@@ -616,8 +616,8 @@ export const hourWays = (g: Grow, lamps: Lamps | null, all: readonly Way[] = WAY
           n,
           (u, v) => {
             const i = Math.round(v * n);
-            // from just beside the tread, over the top, and down the outside
-            const turn = 1.95 - u * 1.9;
+            // from the tread's edge over the top and down the outside
+            const turn = 1.42 - u * 1.37;
             const r = widthAt(w, i / n) * 0.24 * 1.06;
             return add(vine(s, i), add(mul(f[i].side, s * Math.cos(turn) * r), [0, Math.sin(turn) * r, 0]));
           },

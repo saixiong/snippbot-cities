@@ -496,11 +496,19 @@ export const elder = (g: Grow, leaves: Leaves, e: Elder) => {
       const line = curve([from, elbow, to], 4);
       const big = C * (0.28 + roll(k + 74) * 0.12);
       // it thins away inside its leaves, and forks there: seen from below, a limb that stopped at their edge looks sawn off
-      const spray = (q: number, up: number): V3 => [to[0] + Math.sin(a + q) * big * 0.42, to[1] + big * up, to[2] + Math.cos(a + q) * big * 0.42];
-      const grown = FAULT.sawn ? line : [...line, ...curve([to, lerp(to, spray(0.25, 0.3), 0.5), spray(0.25, 0.3)], 2).slice(1)];
-      const leafy = (line.length - 1) / (grown.length - 1);
-      g.tube(grown, (t) => (t <= leafy ? mix(e.r * 0.42, e.r * 0.1, (t / leafy) ** 0.8) : mix(e.r * 0.1, 0.12, (t - leafy) / (1 - leafy))) * (1 + 0.1 * Math.sin(t * 13 + k)), 9, { kind: "bark", col: tone(bark, 0.92) });
-      for (const [j, q] of [-0.9, 1.3].entries()) twig(g, to, spray(q, 0.05 + j * 0.17), e.r * 0.08, 0.1, big * 0.08, e.n * 31 + k * 5 + j, 5, bark);
+      const spray = (q: number, up: number): V3 => [to[0] + Math.sin(a + q) * big * 0.14, to[1] + big * up, to[2] + Math.cos(a + q) * big * 0.14];
+      const clear = (at: V3) => [0.25, 0.5, 0.75, 1].every((q) => !inTheWay(lerp(to, at, q), 1.2));
+      const tip = [spray(0.25, 0.19), spray(-0.5, 0.22), spray(1, 0.25)].find(clear);
+      const grown = tip && !FAULT.sawn ? [...line, ...curve([to, lerp(to, tip, 0.5), tip], 2).slice(1)] : line;
+      const leafy = tip ? (line.length - 1) / (grown.length - 1) : 0.8;
+      const end = e.r * 0.1;
+      g.tube(
+        grown,
+        (t) => (FAULT.sawn ? mix(e.r * 0.42, end, t ** 0.8) : t <= leafy ? mix(e.r * 0.42, end, (t / leafy) ** 0.8) : mix(end, 0.12, (t - leafy) / (1 - leafy))) * (1 + 0.1 * Math.sin(t * 13 + k)),
+        9,
+        { kind: "bark", col: tone(bark, 0.92) },
+      );
+      for (const [j, at] of [spray(-1.2, 0.1), spray(1.6, 0.15)].entries()) if (clear(at)) twig(g, to, at, e.r * 0.08, 0.1, big * 0.05, e.n * 31 + k * 5 + j, 5, bark);
       leaves.puff(to, big, Math.round(150 * Math.max(1, big / 22) ** 2), k % 2 ? c0 : c1, form, e.n * 900 + k * 70, { size: 3.8, squash: 0.55, low: 0.45, second: bloom });
       // and on the way out, smaller clouds that hang
       for (let q = 0; q < 2; q++) {

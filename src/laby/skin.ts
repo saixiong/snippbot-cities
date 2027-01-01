@@ -400,7 +400,8 @@ const LOOK = /* glsl */ `
       vec4 a = tri(vW * .085, N0);
       vec4 b = tri(vW * vec3(.33, .07, .33), N0);
       // the fine grain only where one can see it
-      vec4 f = eyeD < 90. ? triN(vW * .2, N0) : vec4(.5);
+      vec4 f = vec4(.5);
+      if (eyeD < 90.) f = mix(triN(vW * .2, N0), f, smoothstep(60., 90., eyeD));
       float t = f.b * .4 + f.a * .6;
       // the edge frays into the moss on the bark below: clumps reach in, specks lie between, and past them the
       // tread is gone and the root's own mossed bark is seen

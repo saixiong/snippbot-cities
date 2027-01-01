@@ -198,29 +198,55 @@ describe("every limb grows out of wood", () => {
     expect(loose.map(({ t }) => t.pts[0].map((v) => v.toFixed(0)).join(","))).toEqual([]);
     expect(tops.size).toBeGreaterThan(ELDERS.length * 3);
   });
-  /** Branches of the Elders that end thick in the open: away from their own trunk, from the ground and from the tops (checked above). */
+  /** An Elder's branches that end thick in the open, away from its trunk, the ground and the tops (checked above), and its clouds of leaves. */
+  const grownOf = (e: (typeof ELDERS)[number]) => {
+    const puffs: { p: V3; r: number }[] = [];
+    const g = new Grow();
+    g.capture = [];
+    elder(g, new Proxy({ tufts: [], mirror: [], puff: (p: V3, r: number) => void puffs.push({ p, r }) }, { get: (t: Record<string, unknown>, k: string) => (k in t ? t[k] : () => {}) }) as unknown as Leaves, e);
+    return { tubes: g.capture, puffs };
+  };
   const sawn = () => {
     const bad: string[] = [];
     const tops = new Set(allTops().flatMap(({ top }) => top.wood.map((w) => w.pts)));
-    for (const e of ELDERS) {
-      const g = new Grow();
-      g.capture = [];
-      elder(g, stub, e);
-      for (const t of g.capture) {
+    for (const e of ELDERS)
+      for (const t of grownOf(e).tubes) {
         const p = t.pts[t.pts.length - 1];
         if (t.r(1) < 0.4 || p[1] < 0.5 || tops.has(t.pts as V3[])) continue;
         const m = elderMid(e, p[1]);
         if (Math.hypot(p[0] - m[0], p[2] - m[2]) > elderMost(e, Math.max(0, p[1])) + 2.5) bad.push(`${e.id} ${p.map((v) => v.toFixed(0)).join(",")} r${t.r(1).toFixed(2)}`);
       }
-    }
     return bad;
   };
-  test("a great limb thins away inside its leaves: none ends thick in the open", T, () => {
+  test("no branch ends thick in the open", T, () => {
     expect(sawn()).toEqual([]);
   });
-  test("planted fault: limbs that stop at the edge of their leaves, as if sawn off, are found", T, () => {
+  test("planted fault: great limbs that stop at the edge of their leaves, as if sawn off, are found", T, () => {
     FAULT.sawn = true;
     expect(sawn().length).toBeGreaterThan(20);
+  });
+  test("a great limb's end and its twigs are in its leaves, and hang in nobody's way", T, () => {
+    const [bare, hanging]: string[][] = [[], []];
+    let n = 0;
+    for (const e of ELDERS.filter((x) => x.h > 165)) {
+      const { tubes, puffs } = grownOf(e);
+      // (each begins as thick as this, by its number)
+      const limbs = Array.from({ length: 3 + (e.n % 3) }, (_, k) => tubes.find((t) => Math.abs(t.r(0) - e.r * 0.42 * (1 + 0.1 * Math.sin(k))) < 1e-9)!);
+      expect(limbs, e.id).not.toContain(undefined);
+      for (const l of limbs) {
+        n++;
+        const end = l.pts[l.pts.length - 1];
+        const cloud = puffs.reduce((a, b) => (far(b.p, end) / b.r < far(a.p, end) / a.r ? b : a));
+        if (far(cloud.p, end) > cloud.r * 0.75) bare.push(`${e.id} ${end.map((v) => v.toFixed(0))}`);
+        // what grows on from where its cloud is: its own last stretch, and twigs that begin there
+        const from = l.pts.reduce((a, b) => (far(b, cloud.p) < far(a, cloud.p) ? b : a));
+        const wood = [l.pts.slice(l.pts.indexOf(from) + 1), ...tubes.filter((t) => t !== l && far(t.pts[0], from) < 0.01).map((t) => t.pts.slice(1))];
+        if (wood.some((pts) => pts.some((p) => inTheWay(p as V3, 0.3)))) hanging.push(`${e.id} ${end.map((v) => v.toFixed(0))}`);
+      }
+    }
+    expect(n).toBeGreaterThan(50);
+    expect(bare).toEqual([]);
+    expect(hanging).toEqual([]);
   });
   /** Limbs of tops that hang where people walk (outside their own trunk). */
   const inStreets = (all: ReturnType<typeof allTops>) => {
