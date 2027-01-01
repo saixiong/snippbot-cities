@@ -8,6 +8,7 @@ import {
   NEAR_FINGER,
   NEAR_MIDDLE,
   PACE,
+  SLIP,
   type CityHands,
 } from "../controls";
 import type { Caption, CityScene, Floor, FloorInfo, Hit, Point } from "./types";
@@ -378,6 +379,26 @@ export class Desk {
       : this.scene.at(x, y, slack);
   }
 
+  /** Where a mouse rests that presses here, and what the name is of that it rests on. (A hand slips a little while it presses, and
+   * nobody is asked on the way. A finger and a key rest nowhere.) */
+  private rest(px: number, py: number, slack: number) {
+    const at = this.rests;
+    if (!at || slack) return null;
+    if (Math.abs(px - at[0]) + Math.abs(py - at[1]) > SLIP.mouse) return null;
+    const name: Hit = this.onTag(...at)
+      ? { kind: "building", id: this.tag!.id }
+      : (this.o.named?.(...this.local(...at), 0) ?? null);
+    return { at, name };
+  }
+  /** What the pointer finds is what a press is for: at a building's edge the answer for a pointer and the exact one may differ by a
+   * few pixels. Somebody, or a floor of the open building, comes first. */
+  private meant(hit: Hit, rest: ReturnType<Desk["rest"]>): Hit {
+    if (!rest || (hit && hit.kind !== "ground" && hit.kind !== "building"))
+      return hit;
+    const found = this.under(...this.local(...rest.at), 0);
+    return found?.kind === "building" || found?.kind === "person" ? found : hit;
+  }
+
   /** The view goes: whoever told something is somewhere else in the picture now. */
   private going() {
     if (this.tag && !this.tag.id) this.show(null);
@@ -386,7 +407,13 @@ export class Desk {
     this.tell();
   }
   /** `made`: when; null for one that was kept while the drawing couldn't say what is where. */
-  private press(px: number, py: number, slack: number, made?: number | null) {
+  private press(
+    px: number,
+    py: number,
+    slack: number,
+    made?: number | null,
+    rest = this.rest(px, py, slack),
+  ) {
     if (made !== null) {
       // Judged by when the hand made it, not by when a busy page comes to it: the second press of a double click is never kept
       // either, and what was pressed before a picture showed the open building was meant for the city.
@@ -399,7 +426,7 @@ export class Desk {
       if (second || t - this.opened < wait) return;
       this.last = { t, x: px, y: py };
     }
-    if (this.scene.waits?.(() => this.press(px, py, slack, null))) return;
+    if (this.scene.waits?.(() => this.press(px, py, slack, null, rest))) return;
     const middle = slack === NEAR_MIDDLE;
     const mid = this.scene.middle();
     const [x, y] = middle ? mid : this.local(px, py);
@@ -408,8 +435,8 @@ export class Desk {
       if (!middle) this.hands.move(mid[0] - x, mid[1] - y, PACE.aim);
       return;
     }
-    if (!middle && this.onTag(px, py)) return this.open(this.tag!.id);
-    const hit = this.under(x, y, slack, true);
+    if (!rest && !middle && this.onTag(px, py)) return this.open(this.tag!.id);
+    const hit = rest?.name ?? this.meant(this.under(x, y, slack, true), rest);
     this.going();
     if (!hit) return;
     if (hit.kind === "building") return this.open(hit.id);

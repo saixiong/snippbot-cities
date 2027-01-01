@@ -1287,6 +1287,22 @@ describe("the hand on the picture", () => {
     expect(all(".cv-tag")).toEqual([]);
     expect(v.toy.tag).toBeNull();
   });
+  it("at a building's edge a mouse opens what the name says, also when it slips while it presses", async () => {
+    const v = await enter();
+    const edge = 200;
+    // (the quick answer takes the mill to be a little wider than the exact one)
+    Object.assign(v.toy, { over: (x: number, y: number) => v.toy.at(x - 6, y, 0) });
+    expect(v.toy.at(edge - 1, MILL[1], 0)).toEqual({ kind: "building", id: "mill" });
+    expect(v.toy.at(edge + 2, MILL[1], 0)).toEqual({ kind: "ground" });
+    await rest(edge + 2, MILL[1]);
+    expect(textOf(one(".cv-tag"))).toBe("The MillSee Inside");
+    await tick(600);
+    pointer("pointerdown", edge + 2, MILL[1]);
+    pointer("pointermove", edge + 4, MILL[1] + 1);
+    pointer("pointerup", edge + 4, MILL[1] + 1);
+    await tick();
+    expect(v.toy.only("open")).toEqual(["open mill all"]);
+  });
   it("on the street, on somebody and in the sky", async () => {
     const v = await enter();
     await click(500, 500);

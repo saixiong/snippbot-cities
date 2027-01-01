@@ -1,6 +1,6 @@
 /** What a press, a key and a button do is the same in every city (src/city/desk.ts): tried on a city of two houses. */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { NEAR_MIDDLE, PACE } from "../src/controls";
+import { NEAR_FINGER, NEAR_MIDDLE, PACE } from "../src/controls";
 import { Desk, TOLD } from "../src/city/desk";
 import type { CityScene, Floor, Hit, Point } from "../src/city/types";
 
@@ -100,6 +100,125 @@ describe("one set of rules for every city", () => {
     scene.top = () => null;
     desk.picture();
     expect(desk.tag).toBeNull();
+  });
+  describe("at a building's edge, where the quick answer for a pointer and the exact one for a press differ", () => {
+    // the pointer finds the mill a little farther out than a press does
+    const edge = (beside: Hit, named?: Parameters<typeof make>[0]) => {
+      const city = make(named);
+      const { at } = city.scene;
+      city.scene.over = (x, y) => at(x, y, 6);
+      city.scene.at = (x, y, slack) => at(x, y, slack) ?? beside;
+      return city;
+    };
+    const rest = (city: ReturnType<typeof make>, x: number, y: number) => {
+      city.point(x, y);
+      city.desk.picture();
+    };
+    it.each<[string, Hit]>([
+      ["nothing", null],
+      ["the street", { kind: "ground" }],
+      ["the next house", { kind: "building", id: "well" }],
+    ])("a press opens the building whose name is there, also when the drawing says %s", (_, beside) => {
+      const city = edge(beside);
+      rest(city, 114, 100);
+      expect(city.desk.tag).toMatchObject({ id: "mill" });
+      city.press(114, 100);
+      expect(city.did).toEqual(["open mill all"]);
+    });
+    it("somebody who stands there is told of first", () => {
+      const city = edge({ kind: "person", words: "Ada, a baker" });
+      rest(city, 114, 100);
+      expect(city.desk.tag).toMatchObject({ id: "mill" });
+      city.press(114, 100);
+      expect(city.desk.told).toMatchObject({ words: "Ada, a baker" });
+      expect(city.did).toEqual([]);
+    });
+    it("and a floor of the open building is that floor", () => {
+      const city = edge({ kind: "floor", floor: 1 });
+      city.press(100, 100);
+      city.desk.setFloors([1, 2, 3].map((n) => ({ name: `${n}`, use: "", people: 0 })));
+      rest(city, 314, 100);
+      expect(city.desk.tag).toMatchObject({ id: "well" });
+      city.press(314, 100);
+      expect(city.did).toEqual(["open mill all", "open mill 1"]);
+    });
+    it("a hand that slips a little still presses what the name says, one that is farther off does not", () => {
+      const city = edge({ kind: "ground" });
+      rest(city, 112, 100);
+      city.press(114, 102);
+      expect(city.did).toEqual(["open mill all"]);
+      const other = edge({ kind: "ground" });
+      rest(other, 112, 100);
+      other.press(115, 102);
+      expect(other.did).toEqual(["aim 115 102"]);
+    });
+    it("for a finger the drawing decides, also where a mouse rests", () => {
+      const city = edge({ kind: "ground" });
+      city.scene.at = () => ({ kind: "ground" });
+      rest(city, 114, 100);
+      expect(city.desk.tag).toMatchObject({ id: "mill" });
+      city.press(114, 100, NEAR_FINGER);
+      expect(city.did).toEqual(["aim 114 100"]);
+    });
+    it("for Enter, too: it is for the middle, though a mouse rests beside it", () => {
+      const city = edge({ kind: "ground" });
+      city.scene.middle = () => [114, 100];
+      city.scene.at = () => ({ kind: "ground" });
+      rest(city, 114, 100);
+      expect(city.desk.tag).toMatchObject({ id: "mill" });
+      city.press(114, 100, NEAR_MIDDLE);
+      expect(city.did).toEqual(["aim 114 100"]);
+    });
+    it("somebody the mouse rests on is told of, also when the hand slips off them", () => {
+      const city = make();
+      rest(city, 510, 100);
+      city.press(513, 100);
+      expect(city.desk.told).toMatchObject({ words: "Ada, a baker" });
+      expect(city.did).toEqual([]);
+    });
+    it("also once nothing is under the pointer any more, though neither it nor the view moved", () => {
+      const city = edge({ kind: "ground" });
+      rest(city, 114, 100);
+      expect(city.desk.tag).toMatchObject({ id: "mill" });
+      city.scene.over = () => ({ kind: "ground" });
+      city.press(114, 100);
+      expect(city.did).toEqual(["aim 114 100"]);
+    });
+    it("a hand that slips off a building, off a name the page wrote or off the name over it still presses that", () => {
+      // (this city has one answer for both)
+      const city = make();
+      rest(city, 110, 100);
+      city.press(113, 100);
+      expect(city.did).toEqual(["open mill all"]);
+      const written = make((x) => (x < 60 ? { kind: "building", id: "well" } : null));
+      rest(written, 59, 300);
+      written.press(62, 300);
+      expect(written.did).toEqual(["open well all"]);
+      const over = make();
+      rest(over, 100, 100);
+      rest(over, 153, 40); // 13 beside the name
+      expect(over.desk.tag).toMatchObject({ id: "mill" });
+      over.press(156, 40);
+      expect(over.did).toEqual(["open mill all"]);
+    });
+    it("a press that had to wait is for what was there when it was made", () => {
+      for (const [x, y] of [[114, 100], [150, 40], [60, 300]]) { // the mill's edge, the name over it, its name elsewhere on the picture
+        let written = true;
+        const city = edge({ kind: "ground" }, (a, b) => (written && a === 60 && b === 300 ? { kind: "building", id: "mill" } : null));
+        let [kept, busy] = [null as (() => void) | null, false];
+        city.scene.waits = (again) => (busy && again && (kept = again), busy);
+        rest(city, 110, 100);
+        rest(city, x, y);
+        expect(city.desk.tag).toMatchObject({ id: "mill" });
+        busy = true;
+        city.press(x, y);
+        city.point(400, 300);
+        expect(city.desk.tag).toBeNull();
+        [busy, written] = [false, false];
+        kept!();
+        expect(city.did).toEqual(["open mill all"]);
+      }
+    });
   });
   it("the second press of a double click means nothing", () => {
     const { desk, did, press } = make();

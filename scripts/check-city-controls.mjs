@@ -951,6 +951,7 @@ await part("a building opens", async () => {
           (a, b) =>
             Math.hypot(a[0] - mx, a[1] - my) - Math.hypot(b[0] - mx, b[1] - my),
         );
+        window.standsNow = () => all.find(([x, y]) => scene.over(x, y)?.id === id) ?? null;
         window.closes = new Promise((done) => {
           const look = () => {
             if (desk.view.what === "outside") {
@@ -984,14 +985,20 @@ await part("a building opens", async () => {
       closes.over > 0 && closes.over <= 3 && closes.at === s.id,
       `pointed at in the ${closes.over || "none"}. picture, pressed there it is ${closes.at || "nothing"}, answered in ${f(closes.ms)} ms`,
     );
-    if (closes.spot)
-      await p.mouse.click(box.x + closes.spot[0], box.y + closes.spot[1]);
-    const by = await p.evaluate(() => window.closing.pictures);
-    const went = await until((x) => x.what === "inside", 3000);
+    // (The view flies out meanwhile. A thin tower may have gone on before the hand is there: then it goes after it, twice at most.)
+    let [by, clicks, went] = [0, 0, { what: "outside", id: "" }];
+    while (clicks < 3 && went.what !== "inside") {
+      const spot = await p.evaluate(() => window.standsNow());
+      if (!spot) break;
+      await p.mouse.click(box.x + spot[0], box.y + spot[1]);
+      by ||= await p.evaluate(() => window.closing.pictures);
+      clicks++;
+      went = await until((x) => x.what === "inside", 1000);
+    }
     check(
       "and a click on it then goes in",
       went.what === "inside" && went.id === s.id,
-      `clicked by the ${by}. picture: ${went.what} ${went.id}`,
+      `clicked by the ${by}. picture, ${clicks} times: ${went.what} ${went.id}`,
     );
     if (went.what !== "inside")
       await p
