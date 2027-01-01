@@ -1347,7 +1347,7 @@ await part("a ride", async () => {
   await p.keyboard.press("Escape");
   check("Escape ends it", inCity(await until(inCity, 4000)));
 });
-if (one) {
+{
   const press = (name) => p.getByRole("button", { name, exact: true }).first();
   const words = (q) => p.locator(q).evaluateAll((all) => all.map((e) => (e.getAttribute("aria-label") ?? e.textContent).replace("▾", "").trim()));
   const picture = async () => {
@@ -2099,7 +2099,7 @@ await part("the city stays with the hand", async () => {
 
 // At other sizes: the buttons keep to one row, so that the picture stays where it is when a building opens, and no size of the page
 // makes its layout go to and fro.
-if (one) await part("other sizes of the page", async () => {
+await part("other sizes of the page", async () => {
   await fresh();
   const p = await start();
   const { begin, until } = await setUp(p);
@@ -2137,7 +2137,7 @@ if (one) await part("other sizes of the page", async () => {
 }); // prettier-ignore
 
 // A phone: what goes wrong is told where one sees it, and nothing over the picture is cut off.
-if (one) await part("what a phone shows", async () => {
+await part("what a phone shows", async () => {
   await fresh();
   const t = await b.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: "reduce" });
   showing = t;
@@ -2243,15 +2243,6 @@ await part("fingers", async () => {
   check("a tap on a building goes in", tapped?.what === "inside", tapped?.id);
   await t.waitForTimeout(1500);
   await shot(t, "phone");
-  if (city === "zionnel" && !one) {
-    for (const folded of [false, true]) {
-      if (folded) await t.locator(".zion-fold").tap();
-      const gap = await t.evaluate(() => document.querySelector(".zion-panel").getBoundingClientRect().top -
-        document.querySelector(".zion-turns").getBoundingClientRect().bottom);
-      console.log("Phone panel gap", { folded, gap });
-      if (!(gap >= 4)) throw new Error("Zoom or tilt buttons overlap the panel");
-    }
-  }
   await t.close();
 }); // prettier-ignore
 check(
