@@ -103,8 +103,8 @@ describe("one set of rules for every city", () => {
   });
   describe("at a building's edge, where the quick answer for a pointer and the exact one for a press differ", () => {
     // the pointer finds the mill a little farther out than a press does
-    const edge = (beside: Hit) => {
-      const city = make();
+    const edge = (beside: Hit, named?: Parameters<typeof make>[0]) => {
+      const city = make(named);
       const { at } = city.scene;
       city.scene.over = (x, y) => at(x, y, 6);
       city.scene.at = (x, y, slack) => at(x, y, slack) ?? beside;
@@ -160,6 +160,22 @@ describe("one set of rules for every city", () => {
       city.press(114, 100, NEAR_FINGER);
       expect(city.did).toEqual(["aim 114 100"]);
     });
+    it("for Enter, too: it is for the middle, though a mouse rests beside it", () => {
+      const city = edge({ kind: "ground" });
+      city.scene.middle = () => [114, 100];
+      city.scene.at = () => ({ kind: "ground" });
+      rest(city, 114, 100);
+      expect(city.desk.tag).toMatchObject({ id: "mill" });
+      city.press(114, 100, NEAR_MIDDLE);
+      expect(city.did).toEqual(["aim 114 100"]);
+    });
+    it("somebody the mouse rests on is told of, also when the hand slips off them", () => {
+      const city = make();
+      rest(city, 510, 100);
+      city.press(513, 100);
+      expect(city.desk.told).toMatchObject({ words: "Ada, a baker" });
+      expect(city.did).toEqual([]);
+    });
     it("also once nothing is under the pointer any more, though neither it nor the view moved", () => {
       const city = edge({ kind: "ground" });
       rest(city, 114, 100);
@@ -186,8 +202,9 @@ describe("one set of rules for every city", () => {
       expect(over.did).toEqual(["open mill all"]);
     });
     it("a press that had to wait is for what was there when it was made", () => {
-      for (const [x, y] of [[114, 100], [150, 40]]) { // the mill's edge, the name over it
-        const city = edge({ kind: "ground" });
+      for (const [x, y] of [[114, 100], [150, 40], [60, 300]]) { // the mill's edge, the name over it, its name elsewhere on the picture
+        let written = true;
+        const city = edge({ kind: "ground" }, (a, b) => (written && a === 60 && b === 300 ? { kind: "building", id: "mill" } : null));
         let [kept, busy] = [null as (() => void) | null, false];
         city.scene.waits = (again) => (busy && again && (kept = again), busy);
         rest(city, 110, 100);
@@ -197,7 +214,7 @@ describe("one set of rules for every city", () => {
         city.press(x, y);
         city.point(400, 300);
         expect(city.desk.tag).toBeNull();
-        busy = false;
+        [busy, written] = [false, false];
         kept!();
         expect(city.did).toEqual(["open mill all"]);
       }

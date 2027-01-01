@@ -379,21 +379,24 @@ export class Desk {
       : this.scene.at(x, y, slack);
   }
 
-  /** Where a mouse rests that presses here, and whose name it rests on. (A hand slips a little while it presses, and nobody is asked
-   * on the way. A finger and a key rest nowhere.) */
+  /** Where a mouse rests that presses here, and what the name is of that it rests on. (A hand slips a little while it presses, and
+   * nobody is asked on the way. A finger and a key rest nowhere.) */
   private rest(px: number, py: number, slack: number) {
     const at = this.rests;
     if (!at || slack) return null;
     if (Math.abs(px - at[0]) + Math.abs(py - at[1]) > SLIP.mouse) return null;
-    return { at, id: this.onTag(...at) ? this.tag!.id : "" };
+    const name: Hit = this.onTag(...at)
+      ? { kind: "building", id: this.tag!.id }
+      : (this.o.named?.(...this.local(...at), 0) ?? null);
+    return { at, name };
   }
-  /** What the pointer names is what a press opens: at a building's edge the answer for a pointer and the exact one may differ by a
+  /** What the pointer finds is what a press is for: at a building's edge the answer for a pointer and the exact one may differ by a
    * few pixels. Somebody, or a floor of the open building, comes first. */
-  private named(hit: Hit, rest: ReturnType<Desk["rest"]>): Hit {
+  private meant(hit: Hit, rest: ReturnType<Desk["rest"]>): Hit {
     if (!rest || (hit && hit.kind !== "ground" && hit.kind !== "building"))
       return hit;
     const found = this.under(...this.local(...rest.at), 0);
-    return found?.kind === "building" ? found : hit;
+    return found?.kind === "building" || found?.kind === "person" ? found : hit;
   }
 
   /** The view goes: whoever told something is somewhere else in the picture now. */
@@ -432,9 +435,8 @@ export class Desk {
       if (!middle) this.hands.move(mid[0] - x, mid[1] - y, PACE.aim);
       return;
     }
-    const on = rest ? rest.id : !middle && this.onTag(px, py) && this.tag!.id;
-    if (on) return this.open(on);
-    const hit = this.named(this.under(x, y, slack, true), rest);
+    if (!rest && !middle && this.onTag(px, py)) return this.open(this.tag!.id);
+    const hit = rest?.name ?? this.meant(this.under(x, y, slack, true), rest);
     this.going();
     if (!hit) return;
     if (hit.kind === "building") return this.open(hit.id);
