@@ -6,12 +6,14 @@ import * as THREE from "three";
 import { RUNS } from "../src/laby/glim";
 import { HOMES } from "../src/laby/homes";
 import { NODES, WAYS } from "../src/laby/net";
+import { troughHalf } from "../src/laby/burls";
+import type { V3 } from "../src/laby/base";
 import { BOUGHS } from "../src/laby/plan";
 import { LIANAS } from "../src/laby/vines";
 import { NAMED, PEOPLE, type Person } from "../src/laby/life/folk";
 import { cutOf } from "../src/laby/life/figure";
 import { planOf, whereAt } from "../src/laby/life/day";
-import { beltFaults, boatFaults, carriedLightFaults, drivenFaults, machineFaults, errandFaults, flightFaults, footingFault, marketLightFaults, rideFaults, runnerFaults, sentenceFaults, type Mover, type Seen } from "../src/laby/life/checks";
+import { beltFaults, beltInChannel, boatFaults, carriedLightFaults, drivenFaults, machineFaults, errandFaults, flightFaults, footingFault, marketLightFaults, rideFaults, runnerFaults, sentenceFaults, type Mover, type Seen } from "../src/laby/life/checks";
 import { rides } from "../src/laby/life/rides";
 import { bakeGroundFromDrawing } from "../src/laby/life/drawn";
 import { allLifts, bakeLifts, groundUnder } from "../src/laby/life/ground";
@@ -496,6 +498,14 @@ describe("a creeper's belt is one vine, from its foot to its head", () => {
     expect(beltFaults(all)).toEqual([]);
     const from = (p: readonly number[]) => Math.hypot(p[0], p[2]);
     expect(all.filter((c) => c.id !== "creeper-coil" && from(c.pts[0]) < from(c.pts[c.pts.length - 1])).map((c) => c.id)).toEqual([]);
+  });
+  const channels = RUNS.filter((r) => r.kind === "channel").map((r) => ({ ...r, half: troughHalf(r.w) * 1.22 }));
+  test("nobody on a bough's belt rides in the channel along its edge", T, () => {
+    const belts = made().machines.creepers.filter((c) => c.id !== "creeper-coil");
+    expect(beltInChannel(belts, channels)).toEqual([]);
+    // as it was: as far out as the channel
+    const old = belts.map((c) => ({ ...c, out: c.out.map((o): V3 => [o[0] * 1.35, 0, o[2] * 1.35]) }));
+    for (const c of old) expect(beltInChannel([c], channels).length, c.id).toBeGreaterThan(c.pts.length / 2);
   });
   test("fails on ways put end to end from the wrong end, as they were", T, () => {
     for (const c of made().machines.creepers) {

@@ -13,9 +13,10 @@
 import * as THREE from "three";
 import { dice, far, flat, mix, TAU, type V3 } from "../base";
 import { HOMES } from "../homes";
-import { JOINTS, reach, RUNS, strengthAt, type Run } from "../glim";
+import { EDGE, JOINTS, reach, RUNS, strengthAt, type Run } from "../glim";
+import { troughHalf } from "../burls";
 import { capTop, NODES, WAYS, waysNear, type Way } from "../net";
-import { CAPS, districtAt, DISTRICTS, ELDERS, elderMost, girth, GREAT_CAPS, VALLEY, type Kindred } from "../plan";
+import { BOUGHS, CAPS, COIL, districtAt, DISTRICTS, ELDERS, elderMost, girth, GREAT_CAPS, VALLEY, type Kindred } from "../plan";
 import { solidAir, seen } from "./airgrid";
 import { airFree } from "../reach";
 import { inCrown, lianaGap, runnerFaults, woodGap } from "./checks";
@@ -63,6 +64,8 @@ export interface Lift {
   landing: V3;
   driver: Driver;
 }
+/** Half as wide as a creeper's leaf. */
+export const BROAD = 0.9;
 export interface Creeper {
   id: string;
   /** the tendon along its outer edge, as points every 3 units, worked out once */
@@ -203,23 +206,26 @@ export class Machines {
     yield;
     // ── creepers: the coil of Anwe from root to crown, and each bough ──
     const coil = WAYS.filter((w) => w.on === "anwe" && w.form === "coil" && w.w[0] >= 7).sort((a, b) => Math.min(a.pts[0][1], a.pts[a.pts.length - 1][1]) - Math.min(b.pts[0][1], b.pts[b.pts.length - 1][1]));
-    const chain = (list: Way[], outward: (p: V3) => V3) => {
+    /** The ways end to end from the first one's foot, and how far to the side the leaves run at each point. */
+    const chain = (list: Way[], outward: (p: V3) => V3, beside: (p: V3) => number) => {
       const pts: V3[] = [];
       const out: V3[] = [];
       for (const w of list) {
-        const up = w.pts[0][1] <= w.pts[w.pts.length - 1][1] ? w.pts : [...w.pts].reverse();
-        const half = Math.min(w.w[0], w.w[1]) / 2;
+        // (a point that is there twice has no direction, and so no side)
+        const up = (w.pts[0][1] <= w.pts[w.pts.length - 1][1] ? w.pts : [...w.pts].reverse()).filter((p, i, a) => !i || far(p, a[i - 1]) > 0.01);
         for (let i = pts.length ? 1 : 0; i < up.length; i++) {
           const q = up[i];
+          const o = beside(q);
+          if (o < 1.8) continue; // (too narrow there for the belt beside those who walk)
           const n = up[Math.min(up.length - 1, i + 1)];
           const m = up[Math.max(0, i - 1)];
           const d = [n[0] - m[0], n[2] - m[2]];
           const dl = Math.hypot(d[0], d[1]) || 1;
           let side: V3 = [d[1] / dl, 0, -d[0] / dl];
-          const o = outward(q);
-          if (side[0] * o[0] + side[2] * o[2] < 0) side = [-side[0], 0, -side[2]];
+          const away = outward(q);
+          if (side[0] * away[0] + side[2] * away[2] < 0) side = [-side[0], 0, -side[2]];
           pts.push(q);
-          out.push([side[0] * (half - 0.55), 0, side[2] * (half - 0.55)]);
+          out.push([side[0] * o, 0, side[2] * o]);
         }
       }
       const cum = new Float32Array(pts.length);
@@ -227,15 +233,20 @@ export class Machines {
       return { pts, out, cum };
     };
     if (coil.length) {
-      const c = chain(coil, (p) => [p[0], 0, p[2]]);
+      const c = chain(coil, (p) => [p[0], 0, p[2]], () => COIL.w / 2 - 0.55);
       const top = c.pts[c.pts.length - 1];
       const feed = nearestFed(top, (r) => r.on === "anwe" && !r.water);
       this.creepers.push({ id: "creeper-coil", ...c, speed: 300, driver: { engine: "tendon", feed, shows: "a looped tendon-vine along the outer edge of the coil, pulsing as glim feeds it from the arm above" } });
     }
     for (const b of new Set(WAYS.filter((w) => w.form === "along" && w.on && !w.on.startsWith("limb")).map((w) => w.on!))) {
       const list = WAYS.filter((w) => w.on === b && w.form === "along").sort((x, y) => Math.hypot(y.pts[0][0], y.pts[0][2]) - Math.hypot(x.pts[0][0], x.pts[0][2]));
-      // from the tip in toward the trunk, so it climbs as the bough droops
-      const c = chain(list, (p) => [-p[2], 0, p[0]]);
+      const bough = BOUGHS.find((x) => x.id === b)!;
+      // from near the tip in toward the trunk, so it climbs as the bough droops; on the moss between those who walk and the
+      // channel along the edge (glim.ts EDGE): one steps onto a leaf from the road, and nobody rides in the water
+      const c = chain(list, (p) => [-p[2], 0, p[0]], (p) => {
+        const near = bough.pts.reduce((k, q, i) => (far(q, p) < far(bough.pts[k], p) ? i : k), 0);
+        return bough.half(near / (bough.pts.length - 1)) * EDGE - troughHalf(0.8) * 1.22 - BROAD - 0.3;
+      });
       yield;
       this.creepers.push({ id: `creeper-${b}`, ...c, speed: 220, driver: { engine: "tendon", feed: `${b}-head`, shows: "a tendon-vine down the side of the bough, fed where the bough takes its glim" } });
     }
@@ -515,7 +526,9 @@ export class Machines {
           const a = pointOn(c.pts, c.cum, Math.min(d, L * 0.9999));
           const i = Math.min(c.out.length - 1, Math.round(d / (L / c.out.length)));
           const o = c.out[i];
-          c.tendon.push([a.p[0] + o[0] * 1.2, a.p[1] + 0.05, a.p[2] + o[2] * 1.2]);
+          // along the outer rim of the leaves
+          const k = 1 + (BROAD - 0.1) / Math.hypot(o[0], o[2]);
+          c.tendon.push([a.p[0] + o[0] * k, a.p[1] + 0.12, a.p[2] + o[2] * k]);
         }
         const xs = c.tendon;
         c.mid = [xs.reduce((s, p) => s + p[0], 0) / xs.length, xs.reduce((s, p) => s + p[1], 0) / xs.length, xs.reduce((s, p) => s + p[2], 0) / xs.length];
@@ -532,7 +545,7 @@ export class Machines {
         const i = Math.min(c.out.length - 1, Math.round(leaf.d / (L / c.out.length)));
         const o = c.out[i];
         const p: V = [up.p[0] + o[0], up.p[1] + 0.12, up.p[2] + o[2]];
-        sink.ball(p, [0.9, 0, 0], [0, 0.07, 0], [0, 0, 0.9], 0x4f8a2e);
+        sink.ball(p, [BROAD, 0, 0], [0, 0.07, 0], [0, 0, BROAD], 0x4f8a2e);
         if (leaf.rider >= 0 && far(p, E) < 55) {
           const who = this.riders.get(c.id)![leaf.rider];
           figure(sink, who, { p, face: Math.atan2(up.dir[0], up.dir[2]), act: "watch", load: "none", walked: 0, moving: false }, t, night);

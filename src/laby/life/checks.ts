@@ -374,6 +374,32 @@ export const beltFaults = (creepers: readonly { id: string; pts: readonly (reado
 };
 
 /**
+ * Whoever rides a creeper along a bough stands beside the channel at its edge, not in it: how far the middle of each leaf
+ * is from the middle of every channel that runs at its height. `half`: of a channel with its walls.
+ */
+export const beltInChannel = (
+  creepers: readonly { id: string; pts: readonly V3[]; out: readonly V3[] }[],
+  channels: readonly { id: string; pts: readonly V3[]; half: number }[],
+  leaf = 0.9,
+) => {
+  const out: string[] = [];
+  for (const c of creepers)
+    c.pts.forEach((q, i) => {
+      const [x, y, z] = [q[0] + c.out[i][0], q[1], q[2] + c.out[i][2]];
+      for (const r of channels)
+        for (let k = 1; k < r.pts.length; k++) {
+          const [a, b] = [r.pts[k - 1], r.pts[k]];
+          const [dx, dz] = [b[0] - a[0], b[2] - a[2]];
+          const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[2]) * dz) / (dx * dx + dz * dz || 1)));
+          const up = a[1] + (b[1] - a[1]) * t - y;
+          const gap = Math.hypot(a[0] + dx * t - x, a[2] + dz * t - z) - r.half;
+          if (up > -1 && up < 2.5 && gap < leaf * 0.75) return void out.push(`${c.id} at point ${i} is ${gap.toFixed(2)} from ${r.id}`);
+        }
+    });
+  return out;
+};
+
+/**
  * Follows every machine and everybody on one through a whole day as a page shows it (`fps` pictures a second, an hour
  * lasting `secondsPerHour`), through midnight: nobody may move further in one picture than their machine's pace, and
  * riders get on and off only at a stop. `events` close or open glim at given hours (flow.ts closeRuns), as the rules do.
