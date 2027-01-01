@@ -443,8 +443,18 @@ describe("one set of controls", () => {
     expect(PACE).toMatchObject({ wheel: 9, hand: 16, aim: 5, turn: 6, keys: 7, flight: 3.7 });
   });
   it("one looks down as steeply over each city, and into an open building", () => {
-    expect(read("sky/mount.ts").replace(/\s+/g, " ")).toContain("single() ? 1.5 : 1.35");
-    expect(read("hold/page/steer.ts")).toContain('=== "inside" ? 1.5 : 1.35');
+    const has = (file: string, text: string) => expect(read(file).replace(/\s+/g, " "), file).toContain(text);
+    has("sky/mount.ts", "single() ? 1.5 : 1.35");
+    has("deep/mount.ts", "single() ? 1.5 : Math.max(1.35, goal.pitch)"); // (a roof may have made it look down more steeply already)
+    has("hold/page/steer.ts", '=== "inside" ? 1.5 : 1.35');
+    for (const city of ["zion", "laby"]) has(`${city}/page/steer.ts`, "const [UNDER, OVER, INTO] = [-0.35, 1.35, 1.5];");
+  });
+  it("High Skerry and Lavahold have no speeds of their own for what the controls have one for", () => {
+    for (const city of ["sky", "deep"]) {
+      const code = read(`${city}/mount.ts`);
+      expect(code).toContain("const FLIGHT = PACE.flight;");
+      expect(code.match(/\.pace = [\d.]+/g), city).toBeNull();
+    }
   });
 });
 

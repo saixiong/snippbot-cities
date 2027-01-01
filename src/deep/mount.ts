@@ -186,7 +186,6 @@ export interface DeepOptions {
   onFail?(why: string): void;
   overlay: HTMLElement;
   inset: DeepInset;
-  onSelect(target: DeepTarget): void;
   onPlayed(): void;
   /** which first-person view it is now, or none */
   onView?(from: FirstPerson | null): void;
@@ -371,6 +370,7 @@ export function mountDeep(
   let lit = false;
   let picked: DeepTarget | null = null;
   let hover: DeepTarget | null = null; // what the pointer rests on, as the interface says
+  let rests = -1e9; // when it was last asked what the pointer rests on, or a point became the middle
   let [dead, seen] = [false, true];
   let solo: Alone | null = null; // made when the first building is looked at
   let want: string | null = null; // what is to be shown by itself
@@ -506,7 +506,7 @@ export function mountDeep(
   });
   const { now: cam, goal } = rig;
   let whole = true;
-  const FLIGHT = 3.7;
+  const FLIGHT = PACE.flight;
   const OVER = 0.55; // how steeply one looks down on a flight, over the roofs
   /** What the camera has to show of what is by itself. */
   const framed = (): Frame | null => {
@@ -1084,7 +1084,7 @@ export function mountDeep(
     wake();
   };
 
-  // ------------------------------------------------------------ pointer and keys
+  // ------------------------------------------------------------ where the view goes
   const view = (from: FirstPerson | null) => {
     if (eyes.now === from) return;
     if (from) toCity();
@@ -1101,7 +1101,7 @@ export function mountDeep(
     if (eyes.now) eyes.zoom(far / goal.far);
     else {
       whole = false;
-      rig.pace = 9;
+      rig.pace = PACE.wheel;
       const f = framed();
       const r = f && Math.max(f.r, f.h / 2);
       goal.far = r ? clamp(far, r * 0.35, r * 14) : clamp(far, NEAR, FARTHEST);
@@ -1230,7 +1230,8 @@ export function mountDeep(
   /** From now on the wheel zooms in on this point. */
   const aimAt = (p: THREE.Vector3) => {
     whole = false;
-    rig.pace = 5;
+    rig.pace = PACE.aim;
+    rests = performance.now();
     goal.at.copy(p);
   };
   /** On the way along the lava. */
@@ -1451,7 +1452,6 @@ export function mountDeep(
     else hand.own = true;
   };
   /** when it was asked last what the pointer is on */
-  let rests = -1e9;
   /** Each of them as a sentence. */
   const told_ = (words: (string | false)[]) =>
     words

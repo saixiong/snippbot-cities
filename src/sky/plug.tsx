@@ -144,7 +144,6 @@ export function skerry(c: SkyClient): CityPlug<SkyState, SkyInside> {
           inset: o.inset,
           onPicture: o.onPicture,
           onFail: o.onFail,
-          onSelect: () => {},
           onPlayed: () => over.done?.(),
           onFloors: (list) =>
             o.onFloors(

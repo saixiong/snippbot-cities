@@ -54,21 +54,11 @@ const called = (c: ts.CallExpression) =>
     : ts.isIdentifier(c.expression)
       ? c.expression.text
       : "";
-/** It is in a function that nobody asks for: `asked` are the names others bring in from this file. */
-function leftOut(list: ts.Node[], n: ts.Node, asked: Asked): boolean {
-  if (!asked) return false;
-  let top = n;
-  while (top.parent && !ts.isSourceFile(top.parent)) top = top.parent;
-  if (!ts.isFunctionDeclaration(top) || !top.name) return false;
-  const { name } = top;
-  return !asked.has(name.text) && !list.some((x) => ts.isIdentifier(x) && x !== name && x.text === name.text);
-}
 /** Where a file hears a hand or a key by itself. */
-function hears(s: Source, asked: Asked = null): string[] {
+function hears(s: Source): string[] {
   const list = all(s);
   const found: string[] = [];
-  const note = (n: ts.Node, what: string) =>
-    leftOut(list, n, asked) || found.push(`${where(s, n)} ${what}`);
+  const note = (n: ts.Node, what: string) => found.push(`${where(s, n)} ${what}`);
   // A library's own (three/addons/controls/OrbitControls) bind as soon as they are made.
   for (const from of brings(s)) if (/controls/i.test(from) && !from.startsWith(".")) found.push(`${s.file} brings ${from}`);
   for (const c of calls(list)) {
@@ -110,26 +100,21 @@ const makes = (s: Source): string[] =>
         : [],
   );
 
-/** The names that are asked of a file; null: all of them. */
-type Asked = Set<string> | null;
-/** What a file brings in, and which names of it, without what is only a type. */
-const names = (s: Source): [from: string, names: Asked][] =>
-  all(s).flatMap((n): [string, Asked][] => {
+/** What a file brings in, without what is only a type. */
+const brings = (s: Source): string[] =>
+  all(s).flatMap((n) => {
     if (ts.isImportDeclaration(n) && ts.isStringLiteral(n.moduleSpecifier)) {
       const c = n.importClause;
       const list = c?.namedBindings && ts.isNamedImports(c.namedBindings) ? c.namedBindings.elements : null;
-      const real = (list ?? []).filter((x) => !x.isTypeOnly).map((x) => (x.propertyName ?? x.name).text);
-      if (c?.isTypeOnly || (list?.length && !c?.name && !real.length)) return [];
-      const whole = !!c?.namedBindings && !list;
-      return [[n.moduleSpecifier.text, whole ? null : new Set(c?.name ? [...real, "default"] : real)]];
+      const types = c?.isTypeOnly || (!!list?.length && !c?.name && list.every((x) => x.isTypeOnly));
+      return types ? [] : [n.moduleSpecifier.text];
     }
     if (ts.isExportDeclaration(n) && !n.isTypeOnly && n.moduleSpecifier && ts.isStringLiteral(n.moduleSpecifier))
-      return [[n.moduleSpecifier.text, null]];
+      return [n.moduleSpecifier.text];
     if (ts.isCallExpression(n) && n.expression.kind === ts.SyntaxKind.ImportKeyword)
-      return n.arguments.filter(ts.isStringLiteralLike).map((x) => [x.text, null]);
+      return n.arguments.filter(ts.isStringLiteralLike).map((x) => x.text);
     return [];
   });
-const brings = (s: Source) => names(s).map(([from]) => from);
 
 // ------------------------------------------------------------ the theme
 interface Rule {
@@ -213,30 +198,27 @@ const at = (from: string, to: string): string | null => {
 };
 const inside = (file: string, folder: string) => !relative(join(SRC, folder), file).startsWith("..");
 const own = (file: string) =>
-  names(read(file)).flatMap(([from, asked]): [string, Asked][] => {
-    const to = from.startsWith(".") && at(file, from);
-    return to ? [[to, asked]] : [];
-  });
+  brings(read(file)).flatMap((from) => (from.startsWith(".") && at(file, from)) || []);
 /** The small parts that the module itself is made of. A city may use the same. */
 const SHARED = new Set(
   readdirSync(join(SRC, "city"))
     .filter((f) => /\.tsx?$/.test(f))
-    .flatMap((f) => own(join(SRC, "city", f)).map(([to]) => to))
+    .flatMap((f) => own(join(SRC, "city", f)))
     .filter((f) => !inside(f, "city")),
 );
-/** Everything a city's plug brings along, but for the module and its parts: by whom, and which names of it. */
+/** Everything a city's plug brings along, but for the module and its parts: by whom. */
 function reached(plug: string) {
-  const files = new Map<string, { by: string; asked: Asked }>([[plug, { by: "", asked: null }]]);
+  const files = new Map<string, string>([[plug, ""]]);
   for (const f of files.keys())
-    for (const [to, asked] of own(f)) {
-      if (inside(to, "city") || SHARED.has(to)) continue;
-      const was = files.get(to);
-      if (!was) files.set(to, { by: f, asked: asked && new Set(asked) });
-      else if (!asked) was.asked = null;
-      else for (const x of asked) was.asked?.add(x);
-    }
+    for (const to of own(f))
+      if (!inside(to, "city") && !SHARED.has(to) && !files.has(to)) files.set(to, f);
   return files;
 }
+/** All the code in a folder, whoever asks for it. */
+const code = (folder: string) =>
+  readdirSync(folder, { recursive: true, encoding: "utf8" })
+    .filter((f) => /\.tsx?$/.test(f) && !f.endsWith(".d.ts"))
+    .map((f) => join(folder, f));
 const cities = readdirSync(SRC, { withFileTypes: true })
   .filter((d) => d.isDirectory() && existsSync(join(SRC, d.name, "plug.tsx")))
   .map((d) => {
@@ -263,15 +245,15 @@ describe("no city keeps its own copy of the interface", () => {
         const found = c.given.flatMap((f) => [...hears(read(f)), ...makes(read(f))]);
         expect(found).toEqual([]);
       });
-      it("nor does the drawing behind them", () => {
-        const found = [...reached(c.plug)]
-          .filter(([f]) => !c.given.includes(f))
-          .flatMap(([f, { asked }]) => hears(read(f), asked));
+      it("nor does the drawing behind them, or anything else in the city's folder, whether it is used or not", () => {
+        const found = [...new Set([...reached(c.plug).keys(), ...code(c.folder)])]
+          .filter((f) => !c.given.includes(f))
+          .flatMap((f) => hears(read(f)));
         expect(found).toEqual([]);
       });
       it("nothing of an old page comes along", () => {
         const files = reached(c.plug);
-        const old = [...files].filter(([f]) => OLD(f)).map(([f, { by }]) => `${short(by)} brings ${short(f)}`);
+        const old = [...files].filter(([f]) => OLD(f)).map(([f, by]) => `${short(by)} brings ${short(f)}`);
         expect(old).toEqual([]);
       });
       it("the theme sets the module's variables under its one class, and what the drawing writes", () => {
@@ -300,12 +282,12 @@ describe("no city keeps its own copy of the interface", () => {
           ...hears(s),
           ...makes(s),
           ...(from.includes("./show") ? [] : [`${f} doesn't show it with show.tsx`]),
-          ...own(join(folder, f)).flatMap(([to]) => (OLD(to) ? [`${f} brings ${short(to)}`] : [])),
+          ...own(join(folder, f)).flatMap((to) => (OLD(to) ? [`${f} brings ${short(to)}`] : [])),
           ...from.filter((x) => /\.css$/.test(x) && !/\/theme\.css$/.test(x)).map((x) => `${f} brings ${x}`),
         ];
       });
     expect(found).toEqual([]);
-    expect(own(join(folder, "show.tsx")).map(([f]) => short(f))).toEqual([join("src", "city", "index.ts")]);
+    expect(own(join(folder, "show.tsx")).map(short)).toEqual([join("src", "city", "index.ts")]);
   });
 });
 
@@ -357,15 +339,8 @@ describe("the reading itself", () => {
     ])
       expect(many(text), text).toBe(0);
   });
-  it("leaves out only a function that nobody asks for", () => {
-    const text = `export function mount() { canvas.addEventListener("wheel", f); }
-      export function help() {}`;
-    const asks = (extra: string, ...x: string[]) => hears(file(text + extra), new Set(x)).length;
-    expect(asks("", "help")).toBe(0);
-    expect(asks("", "help", "mount")).toBe(1);
-    expect(asks("\nexport function other() { mount(); }", "help")).toBe(1);
-    expect(hears(file(text), null)).toHaveLength(1);
-    expect(hears(file(`canvas.addEventListener("wheel", f)`), new Set())).toHaveLength(1);
+  it("finds it also in a function that nobody asks for", () => {
+    expect(many(`export function mount() { canvas.addEventListener("wheel", f); }\nexport function help() {}`)).toBe(1);
   });
   it("finds a control that isn't the module's", () => {
     for (const text of [`<button>Go</button>`, `<input />`, `<a href="#">x</a>`, `<select></select>`])
@@ -376,9 +351,7 @@ describe("the reading itself", () => {
   it("tells a type from what is really brought in", () => {
     const text = `import type { A } from "./a"; import { type B } from "./b"; import { c, type D } from "./c"; import "./e";
       import F from "./f"; export * from "./g"; export type * from "./h"; const m = await import("./m");`;
-    expect(names(file(text)).map(([from, x]) => `${from} ${x ? [...x].join() : "*"}`)).toEqual([
-      ...["./c c", "./e ", "./f default", "./g *", "./m *"],
-    ]);
+    expect(brings(file(text))).toEqual(["./c", "./e", "./f", "./g", "./m"]);
   });
   it("knows what a theme may set", () => {
     const bad = (css: string) => strays(css, "city-x", (n) => n.startsWith("xx-"));

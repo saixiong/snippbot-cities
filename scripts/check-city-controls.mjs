@@ -1647,6 +1647,15 @@ await part("a ride", async () => {
 
   await part("somebody in the picture", async () => {
     let tried = 0;
+    // The city's own clock first goes on to the middle of the day, as a visitor lets it: at night hardly anybody is out.
+    const clock = p.locator(".cv-clock");
+    for (let i = 0; i < 24; i++) {
+      const was = await clock.innerText();
+      const hour = Number(/(\d+):/.exec(was)?.[1]);
+      if (hour >= 10 && hour < 16) break;
+      await p.getByRole("button", { name: "Let an hour pass", exact: true }).first().click();
+      await p.waitForFunction((x) => document.querySelector(".cv-clock").textContent !== x, was, { timeout: 15000 });
+    }
     // In the middle of some cities nobody walks (a fall of lava): then in the streets, where one is after leaving a place.
     const leaving = (n) => async () => {
       await begin();

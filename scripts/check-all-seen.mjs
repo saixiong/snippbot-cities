@@ -7,31 +7,31 @@
  * Two lists more are told, and are no faults: buildings at one or two points only, and those that aren't in the middle of the
  * picture, where one looks for them. In Zionnel a stall without walls is looked at from outside and may stand open at once: those
  * are counted apart.
- * With `inside` each is opened and its inside waited for instead, with all its floors: a fault is one that has rooms and doesn't
- * show them within ten seconds.
- * Ends with 1 when there is a fault, when the lists are shorter than the city, or when the page has an error. It takes from ten
- * minutes to an hour.
+ * With `inside` each is opened instead, and waited for until its floors are listed: a fault is one that the drawing says has rooms
+ * and that lists none within ten seconds. How many floors it should have, each city's own tests say.
+ * Ends with 1 when there is a fault, when the lists lead to another number of buildings than the city has (CITIES), or when the page
+ * has an error. It takes from ten minutes to an hour.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 const { chromium } = createRequire(process.cwd() + "/package.json")(
   "playwright",
 );
-/** What each city has more buildings than: a shorter list says nothing about the rest. */
-const LEAST = {
-  skerry: 765,
-  lavahold: 745,
-  northhold: 750,
-  zionnel: 750,
-  labyrinth: 800,
+/** How many buildings and places each city has: a shorter list says nothing about the rest. */
+const CITIES = {
+  skerry: 770,
+  lavahold: 773,
+  northhold: 758,
+  zionnel: 854,
+  labyrinth: 826,
 };
 // (older notes end with the word `one`, for the one interface: there is no other any more)
 const words = process.argv.slice(2).filter((a) => a !== "one");
 const within = words.includes("inside");
 const [city, url, out = ""] = words.filter((a) => a !== "inside");
-if (!LEAST[city] || !url) {
+if (!CITIES[city] || !url) {
   console.log(
-    `node scripts/check-all-seen.mjs <${Object.keys(LEAST).join("|")}> <url> [folder] [inside]`,
+    `node scripts/check-all-seen.mjs <${Object.keys(CITIES).join("|")}> <url> [folder] [inside]`,
   );
   process.exit(2);
 }
@@ -142,6 +142,14 @@ const look = (ids) =>
     return all;
   }, ids);
 const ids = await p.evaluate(() => window.asked.ids());
+/** Whether the lists lead to another number than the city has, said aloud. */
+const tell = (n) => {
+  if (n === CITIES[city]) return false;
+  console.log(
+    `${n < CITIES[city] ? "ONLY " : ""}${n} buildings in the lists, not ${CITIES[city]}`,
+  );
+  return true;
+};
 if (within) {
   const faults = [];
   let [open, none] = [0, 0];
@@ -167,11 +175,12 @@ if (within) {
     }
   }
   const all = new Set(ids).size;
+  const short = tell(all);
   console.log(
-    `${city}: ${all} buildings asked for; ${open} opened with their floors, ${none} have no rooms, ${faults.length} didn't open; page errors: ${errors.length}`,
+    `${city}: ${all} buildings asked for; ${open} opened, ${none} have no rooms, ${faults.length} didn't open; page errors: ${errors.length}`,
   );
   await b.close();
-  process.exit(all < LEAST[city] || faults.length || errors.length ? 1 : 0);
+  process.exit(short || faults.length || errors.length ? 1 : 0);
 }
 const every = [...new Set(ids)];
 const all = [];
@@ -206,9 +215,7 @@ for (const [says, list] of [
     });
   }
 if (out) writeFileSync(`${out}/all.json`, JSON.stringify(all));
-const short = all.length < LEAST[city];
-if (short)
-  console.log(`ONLY ${all.length} buildings in the list, not ${LEAST[city]}`);
+const short = tell(all.length);
 console.log(
   `${city}: ${all.length} buildings asked for; ${outside.length - hidden.length} seen from outside (${few.length} at one or two points only, ${aside.length} not in the middle), ${opened} opened at once, ${hidden.length} hidden, ${lost.length} not gone to; page errors: ${errors.length}`,
 );

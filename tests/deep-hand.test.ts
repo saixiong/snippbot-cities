@@ -60,11 +60,11 @@ beforeAll(async () => {
   Object.defineProperties(canvas, { clientWidth: { value: SIZE.width }, clientHeight: { value: SIZE.height } });
   const overlay = document.body.appendChild(document.createElement("div"));
   const { mountDeep } = await import("../src/deep/mount");
-  city = mountDeep(canvas, await fakeDeep().state(), { overlay, inset: { left: 0, top: 0, right: 400, bottom: 60 }, onSelect() {}, onPlayed() {} })!;
+  city = mountDeep(canvas, await fakeDeep().state(), { overlay, inset: { left: 0, top: 0, right: 400, bottom: 60 }, onPlayed() {} })!;
   loose = cityControls(canvas, {
     ...city.desk,
     riding: () => false,
-    // (as the page's desk asks it, src/city/desk.ts)
+    // (the page's desk asks it in this way too: src/city/desk.ts, tried in city-desk.test.ts)
     press: (x, y, slack) => {
       const hit = city.desk.at(...(slack === NEAR_MIDDLE ? city.desk.middle() : ([x, y] as const)), slack);
       chosen = hit?.kind === "building" ? hit.id : "";

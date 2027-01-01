@@ -568,7 +568,7 @@ describe("the plug", () => {
     tells.onFail("a wall is missing");
     expect(heard.failed).toBe("a wall is missing");
   });
-  it("binds nothing of its own: it asks the drawing for its desk", async () => {
+  it("hands the page the drawing's own answers (its desk)", async () => {
     const { scene } = await start();
     expect(scene.middle()).toEqual([1, 2]);
     expect(BUILDING.engine).toBeUndefined(); // a place, not a building

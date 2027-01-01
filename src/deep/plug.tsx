@@ -203,7 +203,6 @@ export function lavahold(c: DeepClient): CityPlug<DeepState, DeepInside> {
             o.onPicture();
           },
           onFail: o.onFail,
-          onSelect: () => {},
           onPlayed: () => told.done?.(),
           onRide(r) {
             [told.ride, told.fresh] = [r, true];

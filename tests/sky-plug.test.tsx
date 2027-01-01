@@ -657,7 +657,7 @@ async function mount(plug = skerry(client())) {
 }
 
 describe("what is asked of the drawing", () => {
-  it("is mounted for the one interface: no pointer, key or word of its own", async () => {
+  it("is mounted with the page's overlay and room, and tells of its pictures", async () => {
     const m = await mount();
     expect(m.o).toMatchObject({ overlay: m.overlay, inset: m.inset });
     m.o.onPicture!();

@@ -206,7 +206,6 @@ export interface SkyOptions {
   /** The books of the streets for an hour: who is out, on what errand. Without it the page asks its own server. */
   day?(hour: number): Promise<unknown>;
   inset: SkyInset;
-  onSelect(target: SkyTarget): void;
   onPlayed(): void;
   /** which first-person view it is now, or none */
   onView?(from: FirstPerson | null): void;
@@ -496,6 +495,7 @@ export function mountSky(
   let lit = -99;
   let picked: SkyTarget | null = null;
   let hover: SkyTarget | null = null; // what the pointer rests on, as the interface says
+  let rests = -1e9; // when it was last asked what the pointer rests on, or a point became the middle
   let [dead, seen] = [false, true];
   let solo: Alone | null = null; // made when the first building is looked at
   let want: string | null = null; // what is to be shown by itself
@@ -649,7 +649,7 @@ export function mountSky(
   });
   const { now: cam, goal } = rig;
   let whole = true;
-  const FLIGHT = 3.7;
+  const FLIGHT = PACE.flight;
   const OVER = 0.55; // how steeply one looks down on a flight, over the roofs
   /** What the camera has to show of what is by itself. */
   const framed = (): Frame | null => {
@@ -1247,7 +1247,8 @@ export function mountSky(
         // The machines stand still, but a talk still goes on.
         talk(Math.min(0.5, gap));
         paint(0, true);
-        if (!playing) return;
+        // (what the pointer rests on is asked for with a picture, so a few more follow it)
+        if (!playing && now - rests >= 300) return;
       } else {
         tick(Math.min(0.1, gap));
         // After a picture that took long, a flight goes on where it was and doesn't leap to where it would be.
@@ -1319,7 +1320,7 @@ export function mountSky(
     if (eyes.now) eyes.zoom(far / goal.far);
     else {
       whole = false;
-      rig.pace = 9;
+      rig.pace = PACE.wheel;
       const f = framed();
       const r = f && Math.max(f.r, f.h / 2);
       goal.far = r ? clamp(far, r * 0.35, r * 14) : clamp(far, NEAR, FAR);
@@ -1439,7 +1440,8 @@ export function mountSky(
   /** From now on the wheel zooms in on this point. */
   const aimAt = (p: THREE.Vector3) => {
     whole = false;
-    rig.pace = 5;
+    rig.pace = PACE.aim;
+    rests = performance.now();
     goal.at.copy(p);
     goal.held = 0;
   };
@@ -1797,7 +1799,11 @@ export function mountSky(
       rig.pace = soon;
     },
     at: (x, y, slack) => found(x, y, slack, true),
-    over: (x, y) => points(found(x, y, 0, false)),
+    over(x, y) {
+      rests = performance.now();
+      wake();
+      return points(found(x, y, 0, false));
+    },
     aim(x, y) {
       const p = struck([x, y]);
       if (!p) return false;

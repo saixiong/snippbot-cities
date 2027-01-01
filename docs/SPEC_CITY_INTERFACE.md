@@ -357,6 +357,6 @@ each city on the shared module:
 
 - **The check finds faults**: with a fault put back into Northhold on purpose, "pressed from outside, goes in as well" fails.
 - **High Skerry's force field** (`scripts/check-sky-field.mjs`): 131 of 131, and **what its eye sees** (`scripts/check-sky-eye.mjs`): 26 of 26.
-- **Tests**: 1,289 of the page and the drawings and 1,173 of the rules and the servers passed with it.
+- **Tests**: all of them, of the page, the drawings, the rules and the servers, run on every change (`.github/workflows`).
 
 Not covered: Safari, Firefox, a real phone, and the bar on a screen of 1840 pixels and more.
