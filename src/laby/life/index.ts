@@ -10,7 +10,7 @@ import type { Lane, LaneHandle, World } from "../world";
 import { U } from "../skin";
 import { PEOPLE, type Person, nameOfPerson } from "./folk";
 import { planned, planOf, quietUntil, whereAt, type Now } from "./day";
-import { bakeLifts, groundBuilder, stepLifts } from "./ground";
+import { bakeLifts, groundBuilder, groundOf, stepLifts } from "./ground";
 import { lineAt, setRough, wayLength } from "./paths";
 import { figure } from "./figure";
 import { Glows, lifeSkin, Parts, Pegs, WARM } from "./draw";
@@ -153,10 +153,7 @@ export class Life {
       this.part = "ground";
       const W = world as unknown as { solid: THREE.Mesh[]; fine: THREE.Group };
       const meshes = [...(W.solid ?? []), ...((W.fine?.children ?? []) as THREE.Mesh[]), ...this.marketMeshes];
-      const sources = meshes.map((m) => {
-        const geo = (m.userData.near as THREE.BufferGeometry) ?? m.geometry;
-        return { pos: geo.getAttribute("position").array, idx: geo.index?.array, count: geo.index?.count, tint: geo.getAttribute("tint")?.array };
-      });
+      const sources = groundOf(meshes);
       yield;
       const ground = groundBuilder(sources);
       yield;

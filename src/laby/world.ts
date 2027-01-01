@@ -358,6 +358,7 @@ export class World {
       m.customDepthMaterial = this.fineSkin!.dark;
       m.receiveShadow = true;
       m.userData.near = m.geometry;
+      m.userData.undergrowth = true; // no ground to stand on (life/ground.ts groundOf)
       m.visible = false;
       this.fine.add(m);
     }
