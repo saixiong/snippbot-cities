@@ -254,10 +254,12 @@ describe("a hand in the middle of a flight", () => {
 describe("fingers on the canvas (A17)", () => {
   it("the page itself never scrolls or zooms under the fingers: the canvas takes them, the viewport doesn't scale", async () => {
     const { readFileSync } = await import("node:fs");
-    const css = readFileSync(new URL("../src/northhold.css", import.meta.url), "utf8");
-    const html = readFileSync(new URL("../dev/northhold.html", import.meta.url), "utf8");
-    expect(/\.hold-canvas\s*\{[^}]*touch-action:\s*none/.test(css)).toBe(true);
-    expect(/\.hold\s*\{[^}]*overscroll-behavior:\s*none/.test(css)).toBe(true);
+    const css = readFileSync(new URL("../src/city/city.css", import.meta.url), "utf8");
+    const html = readFileSync(new URL("../dev/city/northhold.html", import.meta.url), "utf8");
+    const rule = (name: string) => css.match(new RegExp(`^\\.${name} \\{([^}]*)\\}`, "m"))?.[1] ?? "";
+    expect(rule("cv-canvas")).toMatch(/touch-action:\s*none/);
+    // (the panel's own text scrolls, and hands nothing on to the page at its ends)
+    expect(rule("cv-body")).toMatch(/overscroll-behavior:\s*contain/);
     // and the texts stay enlargeable: the viewport doesn't forbid zooming the page.
     expect(/maximum-scale|user-scalable/.test(html)).toBe(false);
   });

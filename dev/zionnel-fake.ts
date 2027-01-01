@@ -1,6 +1,5 @@
-/** A made-up Zionnel for the page without its server (?fake) and for the tests: answers like the server, from memory. */
+/** A made-up Zionnel for the tests, without its server: answers like the server, from memory. */
 import type { ZionAnswer, ZionClient, ZionInside, ZionPiece, ZionState } from "../src/zion/page/types";
-import { GREAT_AT, STOP_AT } from "../src/zion/page/standin";
 
 const STOP_NAMES: Record<string, string> = {
   ledges: "The Wild Ledges", listening: "The Listening House", candling: "The Candling Tower",
@@ -21,7 +20,7 @@ const GREAT_NAMES: Record<string, string> = {
 export function fakeState(hour = 36, opts: { chat?: boolean } = {}): ZionState {
   void opts;
   const skins = [
-    ...GREAT_AT.map(([id]) => ({ id, name: GREAT_NAMES[id], use: "trade" })),
+    ...Object.keys(GREAT_NAMES).map((id) => ({ id, name: GREAT_NAMES[id], use: "trade" })),
     ...Array.from({ length: 29 }, (_, i) => ({ id: `skin-${i}`, name: `Skin ${i + 8}`, use: "rest" })),
   ];
   return {
@@ -29,14 +28,14 @@ export function fakeState(hour = 36, opts: { chat?: boolean } = {}): ZionState {
     running: true, mood: "still", sky: "A still day: the skins hang quiet and the fog rolls slowly.", tide: 20, moulting: false,
     coming: [3, 6, 9, 12].map((n) => ({ in: n, is: "still" as const, tide: 20 })), burning: Math.floor(hour / 24) * 24 + 43, light: hour % 24,
     chain: {
-      stops: Object.fromEntries(Object.keys(STOP_AT).map((id) => [id, { on: true, has: { eggs: 4 }, words: `${STOP_NAMES[id]} is at work.` }])),
+      stops: Object.fromEntries(Object.keys(STOP_NAMES).map((id) => [id, { on: true, has: { eggs: 4 }, words: `${STOP_NAMES[id]} is at work.` }])),
       legs: Object.fromEntries(LEGS.map(([a, b]) => [`${a}-${b}`, { from: a, to: b, wear: 20, cut: false, carries: 1 }])),
       services: { riggers: { name: "The riggers", cut: false }, tuners: { name: "The Tuners", cut: false } },
     },
     feels: [], measures: { birds: 480, hungry: 0 }, birds: { phoenix: 200 }, lining: 70, laying: 270,
     skins: skins.map((s) => ({ ...s, tension: 78, cut: 0, note: "rings its proper note" })),
     places: [
-      ...Object.keys(STOP_AT).map((id) => ({ id, name: STOP_NAMES[id], what: `What ${STOP_NAMES[id]} is.`, now: "At work.", past: [], actions: id === "table" ? [{ id: "sit", name: "Sit at the Long Table", what: "A stranger always has a seat.", words: false }] : [] })),
+      ...Object.keys(STOP_NAMES).map((id) => ({ id, name: STOP_NAMES[id], what: `What ${STOP_NAMES[id]} is.`, now: "At work.", past: [], actions: id === "table" ? [{ id: "sit", name: "Sit at the Long Table", what: "A stranger always has a seat.", words: false }] : [] })),
       { id: "skull", name: "The Skull", what: "The arena.", now: "The arena.", past: [], actions: [] },
       { id: "vermeil", name: "Old Vermeil", what: "The central market.", now: "The market.", past: [], actions: [{ id: "drum_talk", name: "Drum the news", what: "", words: true }] },
     ],

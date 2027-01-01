@@ -304,7 +304,7 @@ Take [High Skerry](../src/sky/plug.tsx) as the example. All paths begin at the t
 
    ```bash
    pnpm city <city> <port>
-   node scripts/check-city-controls.mjs <city> http://127.0.0.1:<port>/ pictures one
+   node scripts/check-city-controls.mjs <city> http://127.0.0.1:<port>/ pictures
    ```
 
    `pnpm city` finds `server/<city>_page.py` and `dev/city/<city>.html` by their name, builds the page and starts it.
@@ -334,7 +334,7 @@ for obstacles and for what can be pressed do. Its document points here for the i
 | A picture that breaks, or that the graphics card takes away, is told | `tests/alive.test.ts` |
 | No city keeps its own copy | `tests/city-one-copy.test.ts`. A city that comes later is held to it by itself |
 | Each city's content, server and drawing under the module | `tests/<city>-plug.test.tsx` |
-| All of it in a real browser, with the same steps for every city | `scripts/check-city-controls.mjs <city> <url> <folder> one` |
+| All of it in a real browser, with the same steps for every city | `scripts/check-city-controls.mjs <city> <url> <folder>` |
 
 The browser check moves the mouse, presses keys and taps as a visitor does, and asks the drawing where its eye is before and
 after. What it has learned about cities, and why its steps are as they are: [SPEC_CITY_CONTROLS.md](SPEC_CITY_CONTROLS.md).

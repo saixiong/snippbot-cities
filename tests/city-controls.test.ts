@@ -7,8 +7,8 @@ import { readFileSync } from "node:fs";
 import * as THREE from "three";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
-  cityControls,
   BUTTON,
+  cityControls,
   LINE,
   NEAR_FINGER,
   NEAR_MIDDLE,
@@ -433,11 +433,12 @@ describe("one set of controls", () => {
     for (const k of ["PageUp", "Escape", "a", "Tab"])
       expect(press(k).defaultPrevented, k).toBe(false);
   });
+  it("the steps of the page's buttons are the ones that visitors know", () => {
+    expect(BUTTON).toEqual({ nearer: 1.35, turn: 0.22, lean: 0.15 });
+  });
   it("the numbers are High Skerry's own, as its code has them", () => {
     const sky = read("sky/mount.ts");
-    const view = read("react/SkyView.tsx");
-    const has = (s: string, from = sky) =>
-      expect(from.includes(s), s).toBe(true);
+    const has = (s: string) => expect(sky.includes(s), s).toBe(true);
     has(`drag.yaw - dx * ${TURN}`);
     has(`drag.pitch + dy * ${TILT}`);
     has(`e.pointerType === "touch" ? ${SLIP.touch} : ${SLIP.mouse}`);
@@ -449,7 +450,6 @@ describe("one set of controls", () => {
     has(`pan: spaced || e.button === 1 || e.button === 2,`);
     has(`tilt: e.shiftKey`);
     has(`tiltBy(y > 0 ? ${LEAN} : -${LEAN})`);
-    has(`tiltBy(${BUTTON.lean})`, view);
     has(`const FLIGHT = ${PACE.flight}`);
     has(`choose(local(e), e.pointerType === "touch" ? ${NEAR_FINGER} : 0)`);
     has(`inset.top + use().h / 2], ${NEAR_MIDDLE})`);
@@ -472,8 +472,6 @@ describe("one set of controls", () => {
     expect(readFileSync("src/hold/page/steer.ts", "utf8")).toContain(
       '=== "inside" ? 1.5 : 1.35',
     );
-    has(`zoomBy(${BUTTON.nearer})`, view);
-    has(`turnBy(${BUTTON.turn})`, view);
   });
 });
 

@@ -39,7 +39,7 @@ export interface Free {
 }
 export const WHOLE: Free = { x0: 0, x1: 1, y0: 0, y1: 1 };
 /**
- * Where the city's page (`northhold.css`) leaves the picture free: on a wide window the panel stands on the right
+ * Where the city's page (`city/city.css`) leaves the picture free: on a wide window the panel stands on the right
  * (340 px) under the buttons at the top, on a narrow one (700 px and less) it fills the lower part above the buttons
  * at the bottom. Outside a browser, the whole picture.
  */

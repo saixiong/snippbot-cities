@@ -6,10 +6,8 @@ controls. Where the two files seem to differ, that one counts.
 
 ## What the browser check has learned
 
-- `node scripts/check-city-controls.mjs <city> <url> <folder> one` does the same steps in a real browser for each city, on
-  the page of the one interface. Without `one` it checks a city's own older page, as long as there is one (55 steps, two
-  fewer in High Skerry and Lavahold, which show a building alone, and one more in Labyrinth). What it learned, and why each
-  of these is in it:
+- `node scripts/check-city-controls.mjs <city> <url> <folder>` does the same steps in a real browser for each city, on
+  the page of the one interface. What it learned, and why each of these is in it:
   - The first 50 steps passed in Labyrinth while one couldn't open buildings one could see, and while the view jumped by up
     to 47.6 degrees where a turn passed a trunk. Every drag in them went dead straight. So now a hand that trembles by a
     pixel turns the city all the way round at five places, and moves it to the side and back: it ends where it began,
@@ -29,10 +27,9 @@ controls. Where the two files seem to differ, that one counts.
   - At 1280 x 800 with the server answering all was well, and an audit still found 16 faults: on a phone, in a narrow or low
     window, and when the server or the graphics card failed. So the script also goes through other sizes of the page, and
     looks at a phone whose server doesn't answer.
-  - A press on the ground makes that point the middle. Where a city can say what is drawn at a point (Zionnel, Labyrinth),
-    that very point must be there, and still after Enter; elsewhere Enter must change next to nothing.
-  - Whether what the picture says is there really is: in Labyrinth a step compares it with the triangles; Zionnel has
-    `dev/zion-depth.mjs` for it.
+  - A press on the ground makes that point the middle. Every city says what is drawn at a point: that very point must be
+    in the middle then, and still after Enter.
+  - Whether what the picture says is there really is: in Labyrinth a step compares it with the triangles.
 - The jump is measured with normal motion, by the page itself at every picture. Up or down by at most 3.6 degrees for each
   sixtieth of a second that the picture took, up to three of them, so 10.8 in a picture of a slow computer; in Labyrinth 3.6
   in any picture. The eye goes at most 6 % of the way across the round for each sixtieth. High Skerry lifts the whole

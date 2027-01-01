@@ -125,7 +125,6 @@ nothing is cut: the camera flies over the roofs to the building, the city fades 
 its front to the eye, and the outside goes from the roof down to the foot, with the floors behind it. A move can be
 changed at any moment and goes on from where it is. Going into a first-person view and back is a flight too, round
 the city with the eyes on it. Whoever asked for less motion gets each picture at once.
-`scripts/check-sky-alone.mjs` measures this picture by picture.
 
 **What people do.** Everybody has a face, arms and legs, of their own people (section 12). In a house they work at what stands there, sit down, carry something over and
 talk with one another, and walk round the furniture. In the streets they walk, stop, wave and talk; those far off are
@@ -262,20 +261,18 @@ what is on the screen, in words (building, floor, furniture, who does what, ligh
 | Rules of weather, field, names, rename | `server/tests/test_skerry_sky.py` |
 | The rest of the city's rules | `test_skerry.py`, `test_skerry_days.py` |
 | The people: peoples, names, old saves, kin, two on every floor at 8, 20 and 3, the day, the street, what agents are told | `server/tests/test_skerry_folk.py` |
-| The people on the page: panel, labels, the sentence for somebody in the street, the day route | `tests/sky-folk-page.test.tsx`, `test_skerry_page.py` |
+| The people on the page: panel, labels, the sentence for somebody in the street, the day route | `tests/sky-plug.test.tsx`, `tests/sky-folk-rules.test.ts`, `test_skerry_page.py` |
 | Every building has its own model; everybody in a room stands on its floor and in nobody else | `tests/alone.test.ts` |
 | Every floor ends at the walls seen from outside, and has walls to stand in | `tests/shape.test.ts` |
 | Added rooms on every building; what was changed is drawn | `tests/grow.test.ts`, `tests/alone.test.ts` |
 | Rules for changes; the page's server and the chat, against a pretend Snippbot | `test_skerry_rooms.py`, `test_skerry_page.py` |
-| The page and its chat | `tests/sky.test.tsx` |
-| The bar at six sizes; hover, See Inside, click, Exterior and back on all 770; faces and movement | `scripts/check-sky-ways.mjs` |
+| The page and its chat | `tests/sky-plug.test.tsx`, `tests/city-view.test.tsx` |
+| Every control of the page in a real browser, on a few of its buildings | `scripts/check-city-controls.mjs` |
 | The eye under a hand: over the ground on a turn, a drag, a flight and while zooming; never nearer, never tilted, no leap in 2,500 drags; the lift comes down past the edge | `tests/sky-steer.test.ts` |
 | The same as the page draws it, on every flight, picture by picture | `scripts/check-sky-eye.mjs` |
 | The glass, asked of its own shaders without a graphics card (`tests/glsl.ts`): the glint on the light's side, whole and in the picture, one and no second, over to the other side in about a second; a phone's shards | `tests/sky-glass.test.ts` |
 | The force field in a browser, each view by itself: from 32 views on a desktop (24 from the side, 8 from above) and 16 on a phone, by day, at night and in rain: no line, no step, no edge, no second stripe, the city read through it. From the side also: one side only, one piece from top to bottom, all in the picture, 2.5 degrees at a time all the way round, and the change of sides in motion | `scripts/check-sky-field.mjs` |
 | That each of these measures finds the fault it is for | `tests/sky-field-check.test.ts` |
-| All 770 opened alone and inside in a real browser, people compared with the rules; controls, views, weather, field, phone | `scripts/check-sky-alone.mjs` |
-| The city as a whole in a real browser | `scripts/check-sky.mjs` |
 
 ## 12. The people: how they are made and what they do
 
@@ -402,7 +399,7 @@ the watch, bakers, stokers and dew catchers. Noon is about 300 KB. Tested: 450 o
 at 22, 600 at noon with 150 fairies, 60 to half of noon at 3.
 
 **The street when the page opens, and when an hour passes** (A24). The street's worker (`folk/crowd-worker.ts`) is
-begun by the page as soon as it opens (`warmCrowd` in `SkyView.tsx`, from `folk/crowd-engine.ts`) and starts by
+begun by the page as soon as it opens (`warmCrowd` in `src/sky/plug.tsx`, from `folk/crowd-engine.ts`) and starts by
 itself: it asks the city's server for the hour and that hour's street, reads life's map of the outdoors worked out
 ahead (`folk/errands-baked.ts`) and plans everybody with life's `Crowd`. The page's crowd is `EarlyCrowd`
 (`folk/crowd-early.ts`, the same calls as `Crowd`), which shows that plan. Whatever needs the page's own thread waits

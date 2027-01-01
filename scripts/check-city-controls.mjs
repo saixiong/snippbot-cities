@@ -2,12 +2,11 @@
  * The one interface of all cities (docs/SPEC_CITY_INTERFACE.md), tried in a real browser with a real mouse, keys
  * and fingers. The same steps for every city.
  *
- *   node scripts/check-city-controls.mjs <city> <url> [folder for pictures] [one] [only these parts]
+ *   node scripts/check-city-controls.mjs <city> <url> [folder for pictures] [only these parts]
  *
  * The last is for work on the check: a piece of a part's name. What such a run says is no proof of a city.
  *
- * With `one` the page is the shared interface (src/city), which is asked the same way in every city. Without it, it is the
- * city's page from before, and how that is asked is in CITIES below. Ends with 1 when any check fails or can't be made.
+ * Ends with 1 when any check fails or can't be made.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -23,27 +22,15 @@ for (const from of [
     /* the next one */
   }
 }
-const [city, url, out = "", one = "", only = ""] = process.argv.slice(2);
+// (older notes end with the word `one`, for the one interface: there is no other any more)
+const [city, url, out = "", only = ""] = process.argv.slice(2).filter((a) => a !== "one");
 /**
- * What the page of each city answers. `cam()`: { eye, way } (where the eye is, and the way it looks). `seen()`: `what`
- * is "city", "outside" or "inside", with the building's `id` and its `floor`. `way`: the words of the hover button.
- * A city that can say it also gives `middle` (where the middle of its picture is on the canvas, when a panel moves it),
- * `point` (what is drawn at a point of the canvas, in the city) and `where` (where on the canvas such a point is now), and
- * `solid`: the same as `point`, but asked of the triangles one by one and not of the picture, so that one can check the other.
- * `most`: what a city's view may do in one picture (LIMITS), where it keeps to less than the others.
+ * What is a city's own in these steps: the views in which something stands in a hand's way (`views`, `close`, `lifts`, `rocks`),
+ * whether an open building is shown by itself (`alone`), and `most`: what its view may do in one picture (LIMITS), where it
+ * keeps to less than the others. How a page is asked is the same for all of them: ONE, below.
  */
 const CITIES = {
   skerry: {
-    ready: () => !!window.sky && window.skyBuildings?.length > 0,
-    canvas: "canvas",
-    begin: () => (
-      window.sky.setHour?.(12),
-      window.sky.setNames?.(false),
-      window.sky.focus("city")
-    ),
-    cam: () => (({ eye, to }) => ({ eye, way: to }))(window.sky.inspect()),
-    seen: () => window.sky.seen(),
-    way: ".tv-see-on",
     alone: true, // an open or chosen building is shown by itself: there is no other to press
     // It lifts the whole view over the ground, without tilting it, and only where one looks along it from outside the island.
     most: { leap: 3, up: 2 },
@@ -58,35 +45,12 @@ const CITIES = {
         ],
       ],
     ],
-    ride: () => window.sky.view("train"),
   },
   lavahold: {
-    ready: () => !!window.deep && window.deepBuildings?.length > 0,
-    canvas: "canvas",
-    begin: () => (
-      window.deep.setHour?.(12),
-      window.deep.setNames?.(false),
-      window.deep.focus("city")
-    ),
-    cam: () => (({ eye, to }) => ({ eye, way: to }))(window.deep.inspect()),
-    seen: () => window.deep.seen(),
-    way: ".dp-see-on",
     alone: true,
-    middle: () => window.deep.inspect().middle,
-    ride: () => window.deep.view("cart"),
   },
   northhold: {
-    ready: () => !!window.hold?.real,
-    canvas: ".hold-canvas",
     walls: true, // its pointer finds nobody through a wall
-    begin: () => window.hold.level(null),
-    cam: () =>
-      (({ eye, to }) => ({ eye, way: to.map((v, i) => v - eye[i]) }))(
-        window.hold.camera(),
-      ),
-    seen: () => window.hold.seen(),
-    way: ".hold-way",
-    ride: () => window.hold.ride("trolley"),
     // right down between its houses, a quarter turn and more to one side: there they lift the view (from higher up nothing does)
     lifts: ["q", "e"].flatMap((k) =>
       [14, 12].map((closer) => [
@@ -96,30 +60,7 @@ const CITIES = {
     ),
   },
   zionnel: {
-    ready: () => !!window.zion?.scene.ready && !!window.zion.scene.camera,
-    canvas: ".zion-canvas",
     walls: true, // its pointer finds nobody through a wall
-    begin: () => window.zion.pick(null),
-    cam: () => {
-      const c = window.zion.scene.camera;
-      return {
-        eye: c.position.toArray(),
-        way: c.getWorldDirection(c.position.clone()).toArray(),
-      };
-    },
-    seen: () => window.zion.seen(),
-    way: ".zion-way",
-    middle: () => window.zion.scene.middle(),
-    point: ([x, y]) => window.zion.scene.pointAt(x, y),
-    where: (p) => {
-      const c = window.zion.scene.camera;
-      const v = c.position
-        .clone()
-        .set(...p)
-        .project(c);
-      const r = document.querySelector(".zion-canvas").getBoundingClientRect();
-      return [((v.x + 1) / 2) * r.width, ((1 - v.y) / 2) * r.height];
-    },
     rocks: true, // in the way of some of these five views: where nothing was, nothing was tried
     // from low between the spires: over what stands to one side of each, and back (more of them, also those in which a roof of rock
     // stops the hand: tests/zion-steer.test.ts)
@@ -141,15 +82,8 @@ const CITIES = {
         ],
       ],
     ],
-    ride: () => window.zion.scene.ride("phoenix", () => {}),
   },
   labyrinth: {
-    // (with its rooms in and their programs compiled: until then it names nothing, and a press waits)
-    ready: () =>
-      window.laby?.camera().eye[2] > 0 &&
-      !!window.labyRooms &&
-      !!window.laby.point(window.innerWidth / 2, window.innerHeight / 2),
-    canvas: ".laby-canvas",
     walls: true, // its pointer finds nobody through a wall
     // in its places everybody is a stranger, without a name: who has one is at home, and no home is in the list of places
     homes: ["home-7", "home-3", "home-12", "home-33"],
@@ -158,16 +92,6 @@ const CITIES = {
       window.labyRooms.inside.rooms.map(
         (_, i) => window.labyRooms.people().filter((x) => x.room === i).length,
       ),
-    begin: () => (window.laby.ride(null), window.laby.overview()),
-    cam: () =>
-      (({ eye, to }) => ({ eye, way: to.map((v, i) => v - eye[i]) }))(
-        window.laby.camera(),
-      ),
-    seen: () => window.laby.seen(),
-    way: ".laby-way",
-    point: ([x, y]) => window.laby.point(x, y),
-    where: (p) => window.laby.where(p),
-    solid: ([x, y]) => window.laby.solid(x, y),
     most: { long: 3.6 }, // its view climbs by no more in a picture that took long
     rocks: true,
     // its first view looks at the Tree's crown, over all other trunks: down between them first, then nearer
@@ -193,7 +117,6 @@ const CITIES = {
         ],
       ],
     ],
-    ride: () => window.laby.ride("velamoth"),
     // close beside a trunk, to its left and to its right: there it lifts the view
     lifts: ["ArrowLeft", "ArrowRight"].map((k) => [
       0,
@@ -219,7 +142,13 @@ const LIMITS = { tilt: 3.6, long: 10.8, leap: 6, up: 6 };
 const LEAP = 30;
 /** A leap a tenth longer has to be found, and any of so many pixels: planted, they show that they would be. */
 const [PLANTED, SURELY] = [1.1 * LEAP, 150];
-/** The shared interface: `window.city` is what `CityView` hands out. */
+/**
+ * How a page is asked: `window.city` is what `CityView` hands out. `cam()`: { eye, way } (where the eye is, and the way it
+ * looks). `seen()`: `what` is "city", "outside" or "inside", with the building's `id` and its `floor`. `way`: the words of the
+ * hover button. `middle`: where the middle of the picture is on the canvas, when a panel moves it. `point`: what is drawn at a
+ * point of the canvas, in the city; `where`: where on the canvas such a point is now. Labyrinth also has `solid`: the same as
+ * `point`, but asked of the triangles one by one and not of the picture, so that one can check the other.
+ */
 const ONE = {
   // (a city that is still making parts of itself says nothing of what is where, and keeps a press for later)
   ready: () => !!window.city && !window.city.scene.waits?.(),
@@ -245,21 +174,18 @@ const ONE = {
     );
   },
 };
-const c = CITIES[city] && (one ? { ...CITIES[city], ...ONE } : CITIES[city]);
-if (one && c) {
-  delete c.solid;
-  if (city === "labyrinth") {
-    c.solid = ([x, y]) => window.city.scene.solid(x, y);
-    // (its rooms come after its first picture)
-    c.ready = () =>
-      !!window.city && !!window.labyRooms && !window.city.scene.waits();
-  }
+const c = CITIES[city] && { ...CITIES[city], ...ONE };
+if (c && city === "labyrinth") {
+  c.solid = ([x, y]) => window.city.scene.solid(x, y);
+  // (its rooms come after its first picture)
+  c.ready = () =>
+    !!window.city && !!window.labyRooms && !window.city.scene.waits();
 }
 if (!c || !url) {
   console.log(
     "node scripts/check-city-controls.mjs <" +
       Object.keys(CITIES).join("|") +
-      "> <url> [folder] [one]",
+      "> <url> [folder]",
   );
   process.exit(2);
 }
@@ -311,19 +237,11 @@ const start = async (o = {}) => {
   p.on("pageerror", (e) => errors.push(e.message));
   // Use the real Guide input even on a trial with no model connected.
   // Only the chat availability response is stubbed. No message is sent.
-  if (one) {
-    await p.route("**/api/*/chat", (route) =>
-      route.fulfill({
-        json: { on: true, lines: [], busy: false, sees: false },
-      }),
-    );
-  } else if (city === "zionnel") {
-    await p.route("**/api/zionnel/chat", (route) =>
-      route.fulfill({
-        json: { on: true, lines: [], busy: false, sees: false },
-      }),
-    );
-  }
+  await p.route("**/api/*/chat", (route) =>
+    route.fulfill({
+      json: { on: true, lines: [], busy: false, sees: false },
+    }),
+  );
   await p.goto(url);
   p.on("requestfailed", (r) =>
     console.warn(
@@ -843,13 +761,12 @@ await part("a building opens", async () => {
       const at = [r.left + r.width / 2 - s.left, r.bottom - s.top];
       return { id: desk.tag.id, off: Math.hypot(at[0] - top[0], at[1] - top[1]), x: at[0] };
     }); // prettier-ignore
-  const old = one && (await beside());
+  const old = await beside();
   // Once the view stands, the pointer may be over something else, and then the name has done its work. So what counts is every
   // picture until then, looked at when it is made: a busy computer makes few of them.
   // (With less motion asked for it is there at once, and nothing goes along.)
-  if (one) await p.emulateMedia({ reducedMotion: "no-preference" });
-  if (one)
-    await p.evaluate(() => {
+  await p.emulateMedia({ reducedMotion: "no-preference" });
+  await p.evaluate(() => {
       const { desk, scene } = window.city;
       const [make, seen] = [desk.picture, (window.pictures = [])];
       desk.picture = (...a) => {
@@ -865,31 +782,19 @@ await part("a building opens", async () => {
     }); // prettier-ignore
   await p.keyboard.press("ArrowLeft");
   // (while a house is made ready the page may stand still for a moment before it moves)
-  if (one)
-    await p
-      .waitForFunction((n) => window.pictures.length > n, 2, { timeout: 4000 })
-      .catch(() => {});
+  await p
+    .waitForFunction((n) => window.pictures.length > n, 2, { timeout: 4000 })
+    .catch(() => {});
   await settle(p);
-  const now =
-    (await way.count()) && (await way.first().isVisible())
-      ? await way.first().boundingBox()
-      : null;
   // The arrow to the left moves the picture 70 pixels to the right, near things more and far ones less.
-  const went =
-    one &&
-    (await p.evaluate(() => window.unpicture())).filter((x) => x.id === old.id);
-  if (one) await p.emulateMedia({ reducedMotion: "reduce" });
-  if (one)
+  const went = (await p.evaluate(() => window.unpicture())).filter(
+    (x) => x.id === old.id,
+  );
+  await p.emulateMedia({ reducedMotion: "reduce" });
     check(
       "the name goes with its building when the view moves",
       went.some((x) => x.x - old.x > 15) && went.every((x) => x.off < 3),
       `${old.id}: by ${f(Math.max(...went.map((x) => x.x - old.x)))} pixels, at most ${f(Math.max(...went.map((x) => x.off)))} off its place, in ${went.length} pictures`,
-    );
-  else
-    check(
-      "the name goes with its building when the view moves",
-      !!now && now.x - was.x > 15,
-      now ? `by ${f(now.x - was.x)}, ${f(now.y - was.y)}` : "it is gone",
     );
   await begin(4);
   first = await find(true);
@@ -971,7 +876,7 @@ await part("a building opens", async () => {
     ext.what === "outside" && ext.id === s.id && again.what === "inside",
     `${ext.what}, ${again.what}`,
   );
-  if (one) {
+  {
     // Seen from outside it is a building like any other: pressed, one goes in.
     await p
       .getByRole("button", { name: "Exterior", exact: true })
@@ -1441,7 +1346,7 @@ await part("a ride", async () => {
   await p.keyboard.press("Escape");
   check("Escape ends it", inCity(await until(inCity, 4000)));
 });
-if (one) {
+{
   const press = (name) => p.getByRole("button", { name, exact: true }).first();
   const words = (q) => p.locator(q).evaluateAll((all) => all.map((e) => (e.getAttribute("aria-label") ?? e.textContent).replace("▾", "").trim()));
   const picture = async () => {
@@ -2193,7 +2098,7 @@ await part("the city stays with the hand", async () => {
 
 // At other sizes: the buttons keep to one row, so that the picture stays where it is when a building opens, and no size of the page
 // makes its layout go to and fro.
-if (one) await part("other sizes of the page", async () => {
+await part("other sizes of the page", async () => {
   await fresh();
   const p = await start();
   const { begin, until } = await setUp(p);
@@ -2231,7 +2136,7 @@ if (one) await part("other sizes of the page", async () => {
 }); // prettier-ignore
 
 // A phone: what goes wrong is told where one sees it, and nothing over the picture is cut off.
-if (one) await part("what a phone shows", async () => {
+await part("what a phone shows", async () => {
   await fresh();
   const t = await b.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: "reduce" });
   showing = t;
@@ -2337,15 +2242,6 @@ await part("fingers", async () => {
   check("a tap on a building goes in", tapped?.what === "inside", tapped?.id);
   await t.waitForTimeout(1500);
   await shot(t, "phone");
-  if (city === "zionnel" && !one) {
-    for (const folded of [false, true]) {
-      if (folded) await t.locator(".zion-fold").tap();
-      const gap = await t.evaluate(() => document.querySelector(".zion-panel").getBoundingClientRect().top -
-        document.querySelector(".zion-turns").getBoundingClientRect().bottom);
-      console.log("Phone panel gap", { folded, gap });
-      if (!(gap >= 4)) throw new Error("Zoom or tilt buttons overlap the panel");
-    }
-  }
   await t.close();
 }); // prettier-ignore
 check(
