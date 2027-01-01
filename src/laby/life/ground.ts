@@ -67,6 +67,27 @@ const isFurniture = (x: number, y: number, z: number) => {
 const corner = (src: Tris, t: number, k: number) => (src.idx ? src.idx[t * 3 + k] : t * 3 + k);
 const triangles = (src: Tris) => (src.count ?? (src.idx ? src.idx.length : src.pos.length / 3)) / 3;
 
+/** What of a mesh of the world the ground asks for. */
+export interface Drawn {
+  geometry: unknown;
+  userData: Record<string, unknown>;
+}
+interface Sheets {
+  getAttribute(name: string): { array: ArrayLike<number> } | undefined;
+  index: { array: ArrayLike<number>; count: number } | null;
+}
+/**
+ * The ground's triangles from the world's meshes, as they are from close by. The undergrowth is left out: it grows
+ * where the eye comes, so with it the ground would be another one each time, by what had grown when it was asked.
+ */
+export const groundOf = (meshes: readonly Drawn[]): Tris[] =>
+  meshes
+    .filter((m) => !m.userData.undergrowth)
+    .map((m) => {
+      const geo = (m.userData.near ?? m.geometry) as Sheets;
+      return { pos: geo.getAttribute("position")!.array, idx: geo.index?.array, count: geo.index?.count, tint: geo.getAttribute("tint")?.array };
+    });
+
 /**
  * Keeps the upward surfaces near every road, from these triangles, in steps: `step(ms)` works for about that long and
  * says whether it is done, so that a page can build it between its pictures. Each triangle is kept once, where it
@@ -84,9 +105,6 @@ export const groundBuilder = (sources: readonly Tris[]) => {
   for (const c of GREAT_CAPS)
     for (let i = Math.floor((c.x - c.r - 2 + O) / S); i <= Math.floor((c.x + c.r + 2 + O) / S); i++)
       for (let j = Math.floor((c.z - c.r - 2 + O) / S); j <= Math.floor((c.z + c.r + 2 + O) / S); j++) if (i >= 0 && j >= 0 && i < N && j < N) near[i * N + j] = 1;
-  const offs = new Int32Array(sources.length + 1);
-  sources.forEach((src, k) => (offs[k + 1] = offs[k] + triangles(src)));
-  if (sources.length >= 1024 || sources.some((src) => triangles(src) >= 1 << 21)) throw new Error("too many sources or triangles for the ground's numbers");
   const count = new Int32Array(N * N + 1);
   let fill: Int32Array | null = null;
   let out = new Int32Array(0);
