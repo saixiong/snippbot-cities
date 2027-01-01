@@ -165,10 +165,16 @@ const material = (side: THREE.Side, add: boolean) =>
         } else {
           float day = 1. - night;
           vec3 dy = vDye.rgb;
+          // In a channel it is a stream: streaks of it run past, and it is deepest in the middle. Of one brightness all over,
+          // a channel seen from the side was a tube of light.
+          if (kind < .5) {
+            float streak = texture2D(detail, vec2(x * 1.1 + .17, (s - time * speed * 1.15) * .27)).g;
+            run *= (.25 + 1.5 * streak) * (.5 + .5 * (1. - (2. * x - 1.) * (2. * x - 1.)));
+          }
           // By day it is honey in the sun. A third is held back and runs on until the evening.
           vec3 honey = mix(vec3(1., .4, .03), dy, .1) * (.3 + run * .62);
           vec3 low = dy * (.05 + run * .1);
-          vec3 on = dy * (.5 + run * 1.55);
+          vec3 on = dy * ((kind < .5 ? .22 : .5) + run * 1.55);
           c = mix(low, on, lit * glowing);
           c = max(c, honey * day * .95);
           // the eye gets used to a broad face of it: the Bowl right before one shows its currents, not plain white

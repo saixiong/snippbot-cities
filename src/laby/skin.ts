@@ -427,6 +427,8 @@ const LOOK = /* glsl */ `
       tcol *= .75 + b.g * .3 + (b.a - .5) * .4 * close;
       h = b.g * .4 * close;
       gloss = .4;
+      // the moss at the rim of a landing shines in clumps too, and is no painted ring
+      dusk = smoothstep(.47, .68, b.b * .4 + b.a * .6);
     }
   } else if (kind == 9) {
     thin = .8;
