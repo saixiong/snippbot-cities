@@ -11,7 +11,7 @@ import { LIANAS } from "../src/laby/vines";
 import { NAMED, PEOPLE, type Person } from "../src/laby/life/folk";
 import { cutOf } from "../src/laby/life/figure";
 import { planOf, whereAt } from "../src/laby/life/day";
-import { boatFaults, carriedLightFaults, drivenFaults, machineFaults, errandFaults, flightFaults, footingFault, marketLightFaults, rideFaults, runnerFaults, sentenceFaults, type Mover, type Seen } from "../src/laby/life/checks";
+import { beltFaults, boatFaults, carriedLightFaults, drivenFaults, machineFaults, errandFaults, flightFaults, footingFault, marketLightFaults, rideFaults, runnerFaults, sentenceFaults, type Mover, type Seen } from "../src/laby/life/checks";
 import { rides } from "../src/laby/life/rides";
 import { bakeGroundFromDrawing } from "../src/laby/life/drawn";
 import { allLifts, bakeLifts, groundUnder } from "../src/laby/life/ground";
@@ -486,6 +486,25 @@ describe("what the rules close stands still (audit #37)", () => {
     }
     expect(l.machines.folk(12).filter((e) => e.who.includes("ferrier")).length).toBe(0);
     expect(l.machines.folk(21).filter((e) => e.who.includes("ferrier")).length).toBe(l.machines.gondolas.length);
+  });
+});
+
+describe("a creeper's belt is one vine, from its foot to its head", () => {
+  test("no belt leaps or turns back where two ways meet, and every belt on a bough runs from the tip to the trunk", T, () => {
+    const all = made().machines.creepers;
+    expect(all.map((c) => c.id).sort()).toEqual(["creeper-coil", ...new Set(WAYS.filter((w) => w.form === "along" && w.on && !w.on.startsWith("limb")).map((w) => `creeper-${w.on}`))].sort());
+    expect(beltFaults(all)).toEqual([]);
+    const from = (p: readonly number[]) => Math.hypot(p[0], p[2]);
+    expect(all.filter((c) => c.id !== "creeper-coil" && from(c.pts[0]) < from(c.pts[c.pts.length - 1])).map((c) => c.id)).toEqual([]);
+  });
+  test("fails on ways put end to end from the wrong end, as they were", T, () => {
+    for (const c of made().machines.creepers) {
+      const pieces = [];
+      for (let i = 0; i < c.pts.length; i += 5) pieces.unshift(c.pts.slice(i, i + 5));
+      const faults = beltFaults([{ id: c.id, pts: pieces.flat() }]);
+      expect(faults.some((f) => f.includes("leaps")), c.id).toBe(true);
+      expect(faults.some((f) => f.includes("turns back")), c.id).toBe(true);
+    }
   });
 });
 

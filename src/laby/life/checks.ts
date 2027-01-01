@@ -356,6 +356,24 @@ export const carriedLightFaults = (
 };
 
 /**
+ * A creeper's belt is one vine: no step of its line longer than the ways' own (the widest is 6.4, round the coil), and
+ * no joint where it turns back on itself. Ways put end to end in the wrong order leap and fold at every joint, which
+ * hangs leaves and riders in the air beside the bough, though each leaf keeps its pace along the line.
+ */
+export const beltFaults = (creepers: readonly { id: string; pts: readonly (readonly number[])[] }[], longest = 7) => {
+  const out: string[] = [];
+  for (const { id, pts } of creepers) {
+    for (let i = 1; i < pts.length; i++) {
+      const [a, b, c] = [pts[i - 1], pts[i], pts[i + 1]];
+      const step = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+      if (step > longest) out.push(`${id} leaps ${step.toFixed(1)} at point ${i}`);
+      if (c && (b[0] - a[0]) * (c[0] - b[0]) + (b[1] - a[1]) * (c[1] - b[1]) + (b[2] - a[2]) * (c[2] - b[2]) < 0) out.push(`${id} turns back at point ${i}`);
+    }
+  }
+  return out;
+};
+
+/**
  * Follows every machine and everybody on one through a whole day as a page shows it (`fps` pictures a second, an hour
  * lasting `secondsPerHour`), through midnight: nobody may move further in one picture than their machine's pace, and
  * riders get on and off only at a stop. `events` close or open glim at given hours (flow.ts closeRuns), as the rules do.

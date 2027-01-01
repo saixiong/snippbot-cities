@@ -233,7 +233,7 @@ export class Machines {
       this.creepers.push({ id: "creeper-coil", ...c, speed: 300, driver: { engine: "tendon", feed, shows: "a looped tendon-vine along the outer edge of the coil, pulsing as glim feeds it from the arm above" } });
     }
     for (const b of new Set(WAYS.filter((w) => w.form === "along" && w.on && !w.on.startsWith("limb")).map((w) => w.on!))) {
-      const list = WAYS.filter((w) => w.on === b && w.form === "along").sort((x, y) => Math.hypot(x.pts[0][0], x.pts[0][2]) - Math.hypot(y.pts[0][0], y.pts[0][2]));
+      const list = WAYS.filter((w) => w.on === b && w.form === "along").sort((x, y) => Math.hypot(y.pts[0][0], y.pts[0][2]) - Math.hypot(x.pts[0][0], x.pts[0][2]));
       // from the tip in toward the trunk, so it climbs as the bough droops
       const c = chain(list, (p) => [-p[2], 0, p[0]]);
       yield;
