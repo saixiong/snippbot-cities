@@ -280,6 +280,15 @@ describe("one set of rules for every city", () => {
     desk.hands.turn(0.1, 0, PACE.hand);
     expect(desk.told).toBeNull();
   });
+  it("the page's buttons go nearer, turn and lean by one step each, a third nearer and about 13 and 9 degrees", () => {
+    const { desk, did } = make();
+    desk.zoom(1);
+    desk.zoom(-1);
+    expect(did.splice(0)).toEqual(["zoom 0.74", "zoom 1.35"]);
+    desk.turn(1, 0);
+    desk.turn(0, -1);
+    expect(did).toEqual([`turn 0.22 0 ${PACE.turn}`, expect.stringMatching(/^turn -?0 -0\.15 /)]);
+  });
   it("Enter presses the middle of what the panel leaves free", () => {
     const { did, press } = make();
     press(1, 1, NEAR_MIDDLE);

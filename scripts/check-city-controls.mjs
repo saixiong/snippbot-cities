@@ -22,9 +22,8 @@ for (const from of [
     /* the next one */
   }
 }
-const [city, url, out = "", ...more] = process.argv.slice(2);
 // (older notes end with the word `one`, for the one interface: there is no other any more)
-const only = more.find((a) => a !== "one") ?? "";
+const [city, url, out = "", only = ""] = process.argv.slice(2).filter((a) => a !== "one");
 /**
  * What is a city's own in these steps: the views in which something stands in a hand's way (`views`, `close`, `lifts`, `rocks`),
  * whether an open building is shown by itself (`alone`), and `most`: what its view may do in one picture (LIMITS), where it

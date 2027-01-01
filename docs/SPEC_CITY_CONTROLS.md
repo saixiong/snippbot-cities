@@ -27,8 +27,8 @@ controls. Where the two files seem to differ, that one counts.
   - At 1280 x 800 with the server answering all was well, and an audit still found 16 faults: on a phone, in a narrow or low
     window, and when the server or the graphics card failed. So the script also goes through other sizes of the page, and
     looks at a phone whose server doesn't answer.
-  - A press on the ground makes that point the middle. Where a city can say what is drawn at a point (Zionnel, Labyrinth),
-    that very point must be there, and still after Enter; elsewhere Enter must change next to nothing.
+  - A press on the ground makes that point the middle. Every city says what is drawn at a point: that very point must be
+    in the middle then, and still after Enter.
   - Whether what the picture says is there really is: in Labyrinth a step compares it with the triangles.
 - The jump is measured with normal motion, by the page itself at every picture. Up or down by at most 3.6 degrees for each
   sixtieth of a second that the picture took, up to three of them, so 10.8 in a picture of a slow computer; in Labyrinth 3.6

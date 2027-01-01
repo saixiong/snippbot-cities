@@ -164,7 +164,7 @@ FAULTS: tuple[Fault, ...] = (
     Fault("Kindling jumps to noon", f"{SCENE}/src/laby/plug.tsx",
           'play?.(s.kindling.from - BEFORE,', 'play?.(12,',
           ("vitest:tests/labyrinth-plug.test.tsx",), "a jump to just before the Kindling"),
-    Fault("the chat's show is ignored", f"{SCENE}/src/laby/plug.tsx",
+    Fault("the chat's 'kindling' leads nowhere", f"{SCENE}/src/laby/plug.tsx",
           'on(p.t === "show" && p.where === "kindling" ? { t: "show", where: "show" } : p)', 'on(p)',
           ("vitest:tests/labyrinth-plug.test.tsx",), "the guide can take the view somewhere"),
     Fault("the chosen hour never reaches the drawing", f"{SCENE}/src/city/CityView.tsx",

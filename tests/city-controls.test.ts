@@ -433,7 +433,7 @@ describe("one set of controls", () => {
     for (const k of ["PageUp", "Escape", "a", "Tab"])
       expect(press(k).defaultPrevented, k).toBe(false);
   });
-  it("a button of the page goes as far as it always did", () => {
+  it("the steps of the page's buttons are the ones that visitors know", () => {
     expect(BUTTON).toEqual({ nearer: 1.35, turn: 0.22, lean: 0.15 });
   });
   it("the numbers are High Skerry's own, as its code has them", () => {

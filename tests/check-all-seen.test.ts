@@ -14,7 +14,7 @@ mkdirSync(join(dir, "node_modules/playwright"), { recursive: true });
 writeFileSync(join(dir, "package.json"), "{}");
 writeFileSync(
   join(dir, "node_modules/playwright/index.js"),
-  `const { n, fault } = JSON.parse(process.env.CITY);
+  `const { n, fault, zion } = JSON.parse(process.env.CITY);
   let at = { what: "city", id: "" };
   globalThis.requestAnimationFrame = (f) => setImmediate(f);
   globalThis.document = { querySelector: () => ({ clientWidth: 1280, clientHeight: 800 }) };
@@ -34,7 +34,8 @@ writeFileSync(
   let opened = "";
   const city = {
     desk: { open: (id) => (opened = id), exterior: () => fly(opened), get view() { return at; } },
-    scene: { waits: () => false, laby: { names }, eye: () => [0, 0, 1, 0, 0, 0], middle: () => [431, 409],
+    // (Zionnel's list is of homes, some of them in one building with others)
+    scene: { waits: () => false, ...(zion ? { canyon: { homes: [...names(), { id: "flat-1" }], buildingId: (id) => (id === "flat-1" ? "home-1" : undefined) } } : { laby: { names } }), eye: () => [0, 0, 1, 0, 0, 0], middle: () => [431, 409],
       at: (x, y) => (named(x, y) ? { kind: "building", id: named(x, y) } : { kind: "ground" }) },
   };
   globalThis.window = { labyRooms: {}, city };
@@ -42,8 +43,8 @@ writeFileSync(
     waitForFunction: async (f, x) => { if (!f(x)) throw new Error("never"); } };
   module.exports = { chromium: { launch: async () => ({ newPage: async () => page, close: async () => {} }) } };`,
 );
-const run = (city: { n: number; fault?: string }) => {
-  const r = spawnSync(process.execPath, [join(__dirname, "../scripts/check-all-seen.mjs"), "labyrinth", "http://none"], {
+const run = (city: { n: number; fault?: string; zion?: boolean }) => {
+  const r = spawnSync(process.execPath, [join(__dirname, "../scripts/check-all-seen.mjs"), city.zion ? "zionnel" : "labyrinth", "http://none"], {
     cwd: dir,
     env: { ...process.env, CITY: JSON.stringify(city) },
     encoding: "utf8",
@@ -67,6 +68,16 @@ describe("on the interface of all cities", () => {
     const got = run(city);
     expect(got.says).toContain(says);
     expect(got.ends).toBe(1);
+  });
+  it("asks Zionnel for its buildings, each once, and lets one stand open at once there", () => {
+    const all = run({ n: 760, zion: true });
+    expect(all.says).toContain("zionnel: 760 buildings asked for; 760 seen from outside");
+    expect(all.ends).toBe(0);
+    const open = run({ n: 760, zion: true, fault: "open" });
+    expect(open.says).toContain("759 seen from outside (0 at one or two points only, 0 not in the middle), 1 opened at once");
+    expect(open.ends).toBe(0);
+    expect(run({ n: 760, zion: true, fault: "elsewhere" }).ends).toBe(1);
+    expect(run({ n: 700, zion: true }).says).toContain("ONLY 700");
   });
   it("passes a small building in the middle, between the points of the net", () => {
     const { ends, says } = run({ n: 826, fault: "small" });

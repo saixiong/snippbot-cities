@@ -1,4 +1,4 @@
-/** Lavahold's drawing in numbers: its rides and flights are smooth and never go through a wall, and fewer are out at night. */
+/** Lavahold's drawing in numbers: its rides and flights are smooth and go round the walls, and fewer are out at night. */
 import * as THREE from "three";
 import { expect, test } from "vitest";
 import { dice } from "../src/deep/base";
@@ -57,7 +57,7 @@ test("the ride never jerks, not even when one skips", () => {
   expect(r.stop).toBe(0);
   expect([turn < 6, way < 0.15]).toEqual([true, true]);
 });
-test("a flight between any two houses goes over and round, not through", () => {
+test("two hundred flights between houses arrive, and go over and round, not through", () => {
   const all = [
     ...BUILDINGS.map((b) => {
       const { aim, side, down, far } = viewOf(b, 1, 0);
@@ -79,7 +79,7 @@ test("a flight between any two houses goes over and round, not through", () => {
   const pick = (n: number) => all[Math.floor(dice(n) * all.length)];
   const rig = new Rig(pick(1));
   rig.step(0, true);
-  let [through, deepest, way, turn] = [0, 0, 0, 0];
+  let [through, deepest, way, turn, short, from] = [0, 0, 0, 0, 0, 0];
   const FLIGHTS = 200;
   for (let n = 2; n < FLIGHTS + 2; n++) {
     const to = pick(n * 1.7);
@@ -89,6 +89,7 @@ test("a flight between any two houses goes over and round, not through", () => {
     Object.assign(rig.goal, { far: to.far, pitch: to.pitch });
     rig.goal.yaw += Math.atan2(Math.sin(by), Math.cos(by));
     rig.hop();
+    from = Math.max(from, rig.now.at.distanceTo(to.at));
     let least = 9;
     const eye = rig.eye.clone();
     const sight = () => rig.now.at.clone().sub(rig.eye).normalize();
@@ -104,9 +105,13 @@ test("a flight between any two houses goes over and round, not through", () => {
       eye.copy(rig.eye);
       was = now;
     }
+    short = Math.max(short, rig.now.at.distanceTo(to.at), Math.abs(rig.now.far - to.far));
     if (least < 0) through++;
     deepest = Math.min(deepest, least);
   }
+  // Each is there after five seconds, the longest from far across the city.
+  expect(from).toBeGreaterThan(100);
+  expect(short).toBeLessThan(0.5);
   // What is measured is a little bigger than what is drawn: a graze of it is not seen.
   expect(through).toBeLessThanOrEqual(FLIGHTS / 100);
   expect(deepest).toBeGreaterThan(-0.7);
