@@ -124,13 +124,10 @@ export const rides = (beasts: Beasts, machines: Machines): Ride[] => {
       span: L / coil.speed,
       at(f) {
         const d = f * L;
-        const p = pointOn(coil.pts, coil.cum, d);
-        const i = Math.min(coil.out.length - 1, Math.round(d / (whole / coil.out.length)));
-        const o = coil.out[i];
-        const eye = add(p.p, [o[0] * 0.95, 1.7, o[2] * 0.95]);
+        const o = coil.out[Math.min(coil.out.length - 1, Math.round(d / (whole / coil.out.length)))];
         // looking ahead and a little outward, over the city
         const q = pointOn(coil.pts, coil.cum, Math.min(L, d + 18));
-        return { eye, look: add(q.p, [o[0] * 6, 1.2, o[2] * 6]) };
+        return { eye: eyeAt(d), look: add(q.p, [o[0] * 6, 1.2, o[2] * 6]) };
       },
     });
   }
