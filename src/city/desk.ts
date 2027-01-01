@@ -378,6 +378,14 @@ export class Desk {
       : this.scene.at(x, y, slack);
   }
 
+  /** The building whose name the pointer shows at just this point of this picture. `over` and `at` may differ by a few pixels at
+   * a building's edge, and a press there opens what the name says. Empty once the view or the pointer has gone on. */
+  private namedAt(px: number, py: number) {
+    const { x, y, eye, press } = this.asked;
+    const same = press && x === px && y === py && eye === this.eye();
+    return (same && this.tag?.id) || "";
+  }
+
   /** The view goes: whoever told something is somewhere else in the picture now. */
   private going() {
     if (this.tag && !this.tag.id) this.show(null);
@@ -409,7 +417,10 @@ export class Desk {
       return;
     }
     if (!middle && this.onTag(px, py)) return this.open(this.tag!.id);
-    const hit = this.under(x, y, slack, true);
+    let hit = this.under(x, y, slack, true);
+    const named = middle ? "" : this.namedAt(px, py);
+    if (named && (!hit || hit.kind === "ground" || hit.kind === "building"))
+      hit = { kind: "building", id: named };
     this.going();
     if (!hit) return;
     if (hit.kind === "building") return this.open(hit.id);

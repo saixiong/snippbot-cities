@@ -101,6 +101,52 @@ describe("one set of rules for every city", () => {
     desk.picture();
     expect(desk.tag).toBeNull();
   });
+  describe("at a building's edge, where the quick answer for a pointer and the exact one for a press differ", () => {
+    // the pointer finds the mill a little farther out than a press does
+    const edge = (beside: Hit) => {
+      const city = make();
+      const { at } = city.scene;
+      city.scene.over = (x, y) => at(x, y, 6);
+      city.scene.at = (x, y, slack) => at(x, y, slack) ?? beside;
+      return city;
+    };
+    const rest = (city: ReturnType<typeof make>, x: number, y: number) => {
+      city.point(x, y);
+      city.desk.picture();
+    };
+    it.each<[string, Hit]>([
+      ["nothing", null],
+      ["the street", { kind: "ground" }],
+      ["the next house", { kind: "building", id: "well" }],
+    ])("a press opens the building whose name is there, also when the drawing says %s", (_, beside) => {
+      const city = edge(beside);
+      rest(city, 114, 100);
+      expect(city.desk.tag).toMatchObject({ id: "mill" });
+      city.press(114, 100);
+      expect(city.did).toEqual(["open mill all"]);
+    });
+    it("somebody who stands there is told of first", () => {
+      const city = edge({ kind: "person", words: "Ada, a baker" });
+      rest(city, 114, 100);
+      city.press(114, 100);
+      expect(city.desk.told).toMatchObject({ words: "Ada, a baker" });
+      expect(city.did).toEqual([]);
+    });
+    it("elsewhere, for a finger and once the view has gone on, the drawing decides", () => {
+      const city = edge({ kind: "ground" });
+      rest(city, 114, 100);
+      city.press(150, 100); // the pointer went on, and nobody asked there yet
+      expect(city.did).toEqual(["aim 150 100"]);
+      city.press(114, 300);
+      city.desk.hands.hover(null);
+      city.press(114, 100); // no pointer: a finger
+      rest(city, 114, 100);
+      city.go(40);
+      city.wait(600);
+      city.desk.hands.press(214, 150, 0); // the view goes, its next picture is not there yet
+      expect(city.did).toEqual(["aim 150 100", "aim 114 300", "aim 114 100", "aim 114 100"]);
+    });
+  });
   it("the second press of a double click means nothing", () => {
     const { desk, did, press } = make();
     press(100, 100);
