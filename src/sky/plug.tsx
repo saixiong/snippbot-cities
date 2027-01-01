@@ -140,7 +140,6 @@ export function skerry(c: SkyClient): CityPlug<SkyState, SkyInside> {
       const over: { done?: () => void } = {};
       try {
         const h = mountSky(canvas, s, {
-          desk: true,
           overlay: o.overlay,
           inset: o.inset,
           onPicture: o.onPicture,

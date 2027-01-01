@@ -193,7 +193,6 @@ export function lavahold(c: DeepClient): CityPlug<DeepState, DeepInside> {
         const told: Told = { s, floor: "all", ride: null, fresh: false };
         let open = "";
         const h = mountDeep(canvas, s, {
-          desk: true,
           overlay: o.overlay,
           inset: o.inset,
           onPicture() {

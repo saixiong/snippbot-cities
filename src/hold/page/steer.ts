@@ -1,6 +1,6 @@
 /**
  * Where the page's camera goes and what it is looking at, without a canvas: the flights to a building, opening and
- * closing, the levels, the rides, turning and zooming by mouse, finger and key. `mountScreen` (`./world.ts`) draws what
+ * closing, the levels, the rides, turning and zooming by mouse, finger and key. `mountDesk` (`./desk.ts`) draws what
  * this decides; tests drive it directly.
  */
 import * as THREE from "three";

@@ -70,26 +70,19 @@ vi.mock("../src/laby/city", async () => {
 
 let scene: LabyScene;
 let canvas: HTMLCanvasElement;
-const said: string[] = [];
 const pictures = (ms = 60) => new Promise((r) => setTimeout(r, ms));
-const pointer = (type: string, [x, y]: readonly number[]) =>
-  canvas.dispatchEvent(Object.assign(new MouseEvent(type, { clientX: x, clientY: y, bubbles: true }), { pointerId: 1, pointerType: "mouse" }));
-const press = (at: readonly number[]) => (pointer("pointerdown", at), pointer("pointerup", at));
 beforeEach(async () => {
   vi.stubGlobal("ResizeObserver", class {
     observe() {}
     disconnect() {}
   });
   [now.warmed, now.warm, now.shows] = [0, [], GROUND];
-  said.length = 0;
   canvas = document.body.appendChild(document.createElement("canvas"));
   Object.defineProperties(canvas, { clientWidth: { value: 1280 }, clientHeight: { value: 800 } });
   canvas.getBoundingClientRect = () => new DOMRect(0, 0, 1280, 800);
   scene = mountLaby(canvas, {
     calm: true,
-    onPick: (id) => said.push(`opened ${id}`),
-    onMark: () => said.push("ground"),
-    onHover: (hit) => hit && said.push(`name ${hit.id}`),
+    desk: { inset: { left: 0, right: 0, top: 0, bottom: 0 }, onPicture() {}, onFloors() {}, onThere() {}, onRideOver() {}, who: () => "", called: () => undefined, out: () => "" },
   });
   await scene.ready;
   // its own view: the house in the middle
@@ -104,40 +97,24 @@ afterEach(() => {
 
 // (first of all: the rooms lane, once made, stays known to the next page)
 it("before the rooms are in a press and a name mean what is drawn, not the nearest door", async () => {
-  const door = scene.where!(home.door.p);
-  press(door);
-  pointer("pointermove", door);
-  expect(said).toEqual(["ground"]);
+  const [x, y] = scene.where!(home.door.p);
+  expect(scene.desk!.at(x, y, 0)).toEqual({ kind: "ground" });
+  expect(scene.desk!.over(x, y)?.kind).not.toBe("building");
   await pictures(150);
   now.shows = WALL;
   await pictures(150);
-  press(door);
-  expect(said[said.length - 1]).toBe(`opened ${home.id}`);
+  expect(scene.desk!.at(x, y, 0)).toEqual({ kind: "building", id: home.id });
 });
-it.each([
-  ["ground", "ground"],
-  ["wall", `opened ${home.id}`],
-])("while the programs are compiled nothing is named, and a press waits until the card can say what it was on: %s", async (what, means) => {
+it("whoever goes somewhere else meanwhile isn't called back by what was pressed", async () => {
+  const press = vi.fn();
   now.lanes();
   await vi.waitFor(() => expect(now.warm).toHaveLength(1));
-  if (what === "wall") now.shows = WALL;
-  for (const y of [380, 400, 420]) (pointer("pointermove", [640, y]), press([640, y]));
-  await pictures();
-  expect(said).toEqual([]);
-  now.warm.pop()!();
-  await pictures();
-  // the last one, once
-  expect(said.filter((x) => !x.startsWith("name"))).toEqual([means]);
-});
-it("whoever goes somewhere else meanwhile isn't called back by it", async () => {
-  now.lanes();
-  await vi.waitFor(() => expect(now.warm).toHaveLength(1));
-  now.shows = WALL;
-  press([640, 400]);
+  expect(scene.desk!.waits(press)).toBe(true);
   scene.overview();
   now.warm.pop()!();
   await pictures();
-  expect(said).toEqual([]);
+  expect(scene.desk!.waits()).toBe(false);
+  expect(press).not.toHaveBeenCalled();
 });
 it("a page without workers grows nothing while it is left either", async () => {
   expect(typeof Worker).toBe("undefined");

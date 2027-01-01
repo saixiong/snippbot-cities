@@ -3,8 +3,8 @@
  * copy. Only content and visual theme differ." This reads the folders, so a city that comes later is held to it by itself.
  *
  * What a city hands over (`src/<city>/plug.tsx`, `content.tsx`) hears no pointer, wheel or key and has no control of its own:
- * buttons and fields come from react/ui.tsx, as the module's do. The drawing behind it may still carry the old page's
- * listeners, as long as they are only bound where it isn't mounted with `desk`. `theme.css` sets the variables of city.css under
+ * buttons and fields come from react/ui.tsx, as the module's do. Nor does the drawing
+ * behind it. `theme.css` sets the variables of city.css under
  * the city's one class, and otherwise only what the drawing itself writes on the picture.
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -47,35 +47,6 @@ const all = (s: Source): ts.Node[] => {
 const where = (s: Source, n: ts.Node) =>
   `${s.file}:${s.tree.getLineAndCharacterOfPosition(n.getStart(s.tree)).line + 1}`;
 
-const [YES, NO] = [/(^|[^!\w.])(\w+\??\.)*desk\b/, /!\s*(\w+\??\.)*desk\b/];
-/** Whether it is reached only where the drawing isn't mounted for the one interface (`desk`). */
-function oldOnly(s: Source, n: ts.Node): boolean {
-  for (let at = n; at.parent; at = at.parent) {
-    const p = at.parent;
-    if (ts.isIfStatement(p) || ts.isConditionalExpression(p)) {
-      const [ask, yes, no] = ts.isIfStatement(p)
-        ? [p.expression, p.thenStatement, p.elseStatement]
-        : [p.condition, p.whenTrue, p.whenFalse];
-      const said = s.text(ask);
-      if (at === yes && NO.test(said)) return true;
-      if (at === no && YES.test(said) && !NO.test(said)) return true;
-    }
-    if (ts.isBinaryExpression(p) && at === p.right) {
-      const [said, op] = [s.text(p.left), p.operatorToken.kind];
-      if (op === ts.SyntaxKind.AmpersandAmpersandToken && NO.test(said)) return true;
-      if (op === ts.SyntaxKind.BarBarToken && YES.test(said) && !NO.test(said)) return true;
-    }
-    if (ts.isBlock(p) || ts.isSourceFile(p))
-      for (const before of p.statements) {
-        if (before === at) break;
-        // if (desk) return;
-        if (!ts.isIfStatement(before) || before.elseStatement) continue;
-        const [said, then] = [s.text(before.expression), s.text(before.thenStatement)];
-        if (YES.test(said) && !NO.test(said) && /^(\{\s*)?return\b/.test(then)) return true;
-      }
-  }
-  return false;
-}
 const calls = (list: ts.Node[]) => list.filter(ts.isCallExpression);
 const called = (c: ts.CallExpression) =>
   ts.isPropertyAccessExpression(c.expression)
@@ -83,24 +54,6 @@ const called = (c: ts.CallExpression) =>
     : ts.isIdentifier(c.expression)
       ? c.expression.text
       : "";
-/** An element of the old page that is never put on the page of the new one: nobody can press it. */
-function offPage(s: Source, list: ts.Node[], name: string, deep = 0): boolean {
-  if (deep > 4) return false;
-  const puts = calls(list).filter(
-    (c) =>
-      /^(append|appendChild|prepend|insertBefore|replaceChildren|before|after)$/.test(called(c)) &&
-      (c.arguments.some((a) => s.text(a) === name) ||
-        (ts.isVariableDeclaration(c.parent) && s.text(c.parent.name) === name)),
-  );
-  return (
-    !!puts.length &&
-    puts.every(
-      (c) =>
-        oldOnly(s, c) ||
-        offPage(s, list, s.text((c.expression as ts.PropertyAccessExpression).expression), deep + 1),
-    )
-  );
-}
 /** It is in a function that nobody asks for: `asked` are the names others bring in from this file. */
 function leftOut(list: ts.Node[], n: ts.Node, asked: Asked): boolean {
   if (!asked) return false;
@@ -110,7 +63,7 @@ function leftOut(list: ts.Node[], n: ts.Node, asked: Asked): boolean {
   const { name } = top;
   return !asked.has(name.text) && !list.some((x) => ts.isIdentifier(x) && x !== name && x.text === name.text);
 }
-/** Where a file hears a hand or a key by itself, though it is mounted for the one interface. */
+/** Where a file hears a hand or a key by itself. */
 function hears(s: Source, asked: Asked = null): string[] {
   const list = all(s);
   const found: string[] = [];
@@ -120,13 +73,13 @@ function hears(s: Source, asked: Asked = null): string[] {
   for (const from of brings(s)) if (/controls/i.test(from) && !from.startsWith(".")) found.push(`${s.file} brings ${from}`);
   for (const c of calls(list)) {
     const name = called(c);
-    if (name === "cityControls" && !oldOnly(s, c)) note(c, "binds the controls itself");
+    if (name === "cityControls") note(c, "binds the controls itself");
     if (name !== "addEventListener") continue;
     const [e] = c.arguments;
     const literal = e && ts.isStringLiteralLike(e) ? e.text : null;
     if (literal !== null && !HAND.test(literal)) continue;
     const on = ts.isPropertyAccessExpression(c.expression) ? s.text(c.expression.expression) : "window";
-    if (!oldOnly(s, c) && !offPage(s, list, on)) note(c, `hears ${literal ?? "what can't be read here"} on ${on}`);
+    note(c, `hears ${literal ?? "what can't be read here"} on ${on}`);
   }
   for (const n of list) {
     if (
@@ -134,8 +87,7 @@ function hears(s: Source, asked: Asked = null): string[] {
       n.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
       ts.isPropertyAccessExpression(n.left) &&
       ON.test(n.left.name.text) &&
-      n.left.name.text === n.left.name.text.toLowerCase() &&
-      !oldOnly(s, n)
+      n.left.name.text === n.left.name.text.toLowerCase()
     )
       note(n, `sets ${n.left.name.text}`);
     if (ts.isJsxAttribute(n)) {
@@ -311,7 +263,7 @@ describe("no city keeps its own copy of the interface", () => {
         const found = c.given.flatMap((f) => [...hears(read(f)), ...makes(read(f))]);
         expect(found).toEqual([]);
       });
-      it("nor does the drawing behind them, when it is mounted for the one interface", () => {
+      it("nor does the drawing behind them", () => {
         const found = [...reached(c.plug)]
           .filter(([f]) => !c.given.includes(f))
           .flatMap(([f, { asked }]) => hears(read(f), asked));
@@ -380,6 +332,15 @@ describe("the reading itself", () => {
       `if (!opts.desk) a(); else canvas.addEventListener("wheel", f)`,
       `if (!opts.desk) a(); canvas.addEventListener("wheel", f)`,
       `const off = desk ? cityControls(canvas, h) : null`,
+      `if (!opts.desk) canvas.addEventListener("wheel", f)`,
+      `if (!opts.desk) { a(); win.addEventListener("keydown", f); }`,
+      `if (desk) a(); else canvas.addEventListener("wheel", f)`,
+      `const off = desk ? () => {} : cityControls(canvas, h)`,
+      `opts.desk || canvas.addEventListener("wheel", f)`,
+      `!opts.desk && canvas.addEventListener("wheel", f)`,
+      `function bind() { if (opts.desk) return; canvas.addEventListener("wheel", f); }`,
+      `if (!o.desk || n.startsWith("webgl")) canvas.addEventListener(n, f)`,
+      `const b = see.appendChild(make()); if (!o.desk) overlay.append(see); b.addEventListener("click", f)`,
       `const b = see.appendChild(make()); overlay.append(see); b.addEventListener("click", f)`,
     ])
       expect(many(text), text).toBe(1);
@@ -392,15 +353,6 @@ describe("the reading itself", () => {
       `const x = <Button onClick={f}>Go</Button>`,
       `const x = <SelectField onChange={f} />`,
       `const o = { onPicture: f, onFloors: g, onClick: "no" }`,
-      `if (!opts.desk) canvas.addEventListener("wheel", f)`,
-      `if (!opts.desk) { a(); win.addEventListener("keydown", f); }`,
-      `if (desk) a(); else canvas.addEventListener("wheel", f)`,
-      `const off = desk ? () => {} : cityControls(canvas, h)`,
-      `opts.desk || canvas.addEventListener("wheel", f)`,
-      `!opts.desk && canvas.addEventListener("wheel", f)`,
-      `function bind() { if (opts.desk) return; canvas.addEventListener("wheel", f); }`,
-      `if (!o.desk || n.startsWith("webgl")) canvas.addEventListener(n, f)`,
-      `const b = see.appendChild(make()); if (!o.desk) overlay.append(see); b.addEventListener("click", f)`,
       `// canvas.addEventListener("wheel", f)`,
     ])
       expect(many(text), text).toBe(0);

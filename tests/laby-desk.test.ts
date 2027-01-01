@@ -108,7 +108,7 @@ beforeEach(async () => {
     called: (p) => `${p.folk.id} of floor ${p.room}`,
     out: (name, why) => `${name} ${why}`,
   };
-  scene = mountLaby(canvas, { calm: true, desk: opts, onPick: (id) => said.push(`opened ${id}`), onHover: (hit) => hit && said.push(`name ${hit.id}`), onMark: () => said.push("ground") });
+  scene = mountLaby(canvas, { calm: true, desk: opts });
   await scene.ready;
   desk = scene.desk!;
   await pictures();
