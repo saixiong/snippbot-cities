@@ -1,6 +1,6 @@
 /** What a press, a key and a button do is the same in every city (src/city/desk.ts): tried on a city of two houses. */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { NEAR_MIDDLE, PACE } from "../src/controls";
+import { NEAR_FINGER, NEAR_MIDDLE, PACE } from "../src/controls";
 import { Desk, TOLD } from "../src/city/desk";
 import type { CityScene, Floor, Hit, Point } from "../src/city/types";
 
@@ -152,33 +152,55 @@ describe("one set of rules for every city", () => {
       other.press(115, 102);
       expect(other.did).toEqual(["aim 115 102"]);
     });
-    it("for a finger the drawing decides", () => {
+    it("for a finger the drawing decides, also where a mouse rests", () => {
       const city = edge({ kind: "ground" });
+      city.scene.at = () => ({ kind: "ground" });
       rest(city, 114, 100);
-      city.desk.hands.hover(null);
-      city.press(114, 100);
+      expect(city.desk.tag).toMatchObject({ id: "mill" });
+      city.press(114, 100, NEAR_FINGER);
       expect(city.did).toEqual(["aim 114 100"]);
     });
-    it("also once something else is under the pointer, though neither it nor the view moved", () => {
+    it("also once nothing is under the pointer any more, though neither it nor the view moved", () => {
       const city = edge({ kind: "ground" });
       rest(city, 114, 100);
       expect(city.desk.tag).toMatchObject({ id: "mill" });
-      city.scene.over = () => ({ kind: "building", id: "well" });
+      city.scene.over = () => ({ kind: "ground" });
       city.press(114, 100);
       expect(city.did).toEqual(["aim 114 100"]);
     });
-    it("a press that had to wait is for the name that was there when it was made", () => {
-      const city = edge({ kind: "ground" });
-      let [kept, busy] = [null as (() => void) | null, false];
-      city.scene.waits = (again) => (busy && again && (kept = again), busy);
-      rest(city, 114, 100);
-      busy = true;
-      city.press(114, 100);
-      city.point(150, 100);
-      expect(city.desk.tag).toBeNull();
-      busy = false;
-      kept!();
+    it("a hand that slips off a building, off a name the page wrote or off the name over it still presses that", () => {
+      // (this city has one answer for both)
+      const city = make();
+      rest(city, 110, 100);
+      city.press(113, 100);
       expect(city.did).toEqual(["open mill all"]);
+      const written = make((x) => (x < 60 ? { kind: "building", id: "well" } : null));
+      rest(written, 59, 300);
+      written.press(62, 300);
+      expect(written.did).toEqual(["open well all"]);
+      const over = make();
+      rest(over, 100, 100);
+      rest(over, 153, 40); // 13 beside the name
+      expect(over.desk.tag).toMatchObject({ id: "mill" });
+      over.press(156, 40);
+      expect(over.did).toEqual(["open mill all"]);
+    });
+    it("a press that had to wait is for what was there when it was made", () => {
+      for (const [x, y] of [[114, 100], [150, 40]]) { // the mill's edge, the name over it
+        const city = edge({ kind: "ground" });
+        let [kept, busy] = [null as (() => void) | null, false];
+        city.scene.waits = (again) => (busy && again && (kept = again), busy);
+        rest(city, 110, 100);
+        rest(city, x, y);
+        expect(city.desk.tag).toMatchObject({ id: "mill" });
+        busy = true;
+        city.press(x, y);
+        city.point(400, 300);
+        expect(city.desk.tag).toBeNull();
+        busy = false;
+        kept!();
+        expect(city.did).toEqual(["open mill all"]);
+      }
     });
   });
   it("the second press of a double click means nothing", () => {
