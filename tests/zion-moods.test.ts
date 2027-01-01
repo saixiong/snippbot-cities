@@ -1,8 +1,7 @@
 /**
- * The fog's tide on a day of high fog and of the Baring is the same in the World (world.ts MOODS), on the page
- * and in the rules (zionnel_sky.py tide): the World had 62 for high fog where the others had 60
- * (Hostile Audit, 28 Dec, Later). They also climb at the same hour: until 30 December the rules and the page had the
- * fog highest at 3 o'clock, the picture at midnight, so the city said "the lower streets are under it" when they were dry.
+ * The fog's tide on a day of high fog and of the Baring is the same in the World (world.ts MOODS)
+ * and in the rules (zionnel_sky.py tide): the World had 62 for high fog where the rules had 60. They also climb at the
+ * same hour: the rules once had the fog highest at 3 o'clock, the picture at midnight, so the city said "the lower streets are under it" when they were dry.
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -30,6 +29,8 @@ const rulesHigh = (text: string) => {
 describe("the fog's moods", () => {
   it("the fog climbs and sinks by one clock: highest at midnight and lowest at noon, in the picture and in the rules", () => {
     expect(rulesHigh(rules)).toBe(0);
+    // (the rules' own formula, which rulesHigh has just read)
+    for (let h = 0; h < 24; h += 0.5) expect(drawn(h), `at ${h}`).toBeCloseTo(25 + 25 * Math.cos((2 * Math.PI * h) / 24), 2);
     expect(drawn(0)).toBeCloseTo(50);
     expect(drawn(12)).toBeCloseTo(0);
     // planted: the rules' old clock, three hours late, is told apart

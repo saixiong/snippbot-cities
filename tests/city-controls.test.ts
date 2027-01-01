@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
 import * as THREE from "three";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
+  BUTTON,
   cityControls,
   LINE,
   NEAR_FINGER,
@@ -431,6 +432,9 @@ describe("one set of controls", () => {
     open = false;
     for (const k of ["PageUp", "Escape", "a", "Tab"])
       expect(press(k).defaultPrevented, k).toBe(false);
+  });
+  it("a button of the page goes as far as it always did", () => {
+    expect(BUTTON).toEqual({ nearer: 1.35, turn: 0.22, lean: 0.15 });
   });
   it("the numbers are High Skerry's own, as its code has them", () => {
     const sky = read("sky/mount.ts");

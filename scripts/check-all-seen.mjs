@@ -1,7 +1,7 @@
 /**
  * Every building of Labyrinth or Zionnel, one after another: gone to from the list, is it in the picture, and does the page
- * name it where one sees it? `node scripts/check-all-seen.mjs <labyrinth|zionnel> <url> [folder for pictures of the faults] [one]`,
- * `one` for a page with the interface of all cities: there each is opened as from the list and then shown by "Exterior".
+ * name it where one sees it? `node scripts/check-all-seen.mjs <labyrinth|zionnel> <url> [folder for pictures of the faults]`.
+ * Each is opened as from the list and then shown by "Exterior".
  * On a net of points over the free part of the picture the page is asked what it shows there, by the rule that its pointer and
  * a press ask. Nothing is pressed here: that a real press opens what is named, check-city-controls.mjs tries on some buildings.
  * A building that is named nowhere is hidden from its own view. In Zionnel one may stand open at once: that it opened is all
@@ -15,12 +15,11 @@ import { createRequire } from "node:module";
 const { chromium } = createRequire(process.cwd() + "/package.json")(
   "playwright",
 );
-const args = process.argv.slice(2);
-const one = args.includes("one");
-const [city, url, out = ""] = args.filter((a) => a !== "one");
+// (older notes end with the word `one`, for the one interface: there is no other any more)
+const [city, url, out = ""] = process.argv.slice(2).filter((a) => a !== "one");
 if (!["labyrinth", "zionnel"].includes(city) || !url) {
   console.log(
-    "node scripts/check-all-seen.mjs <labyrinth|zionnel> <url> [folder] [one]",
+    "node scripts/check-all-seen.mjs <labyrinth|zionnel> <url> [folder]",
   );
   process.exit(2);
 }
@@ -41,70 +40,36 @@ const p = await b.newPage({
 const errors = [];
 p.on("pageerror", (e) => errors.push(e.message));
 await p.goto(url);
-/** What each page is asked by. `middle`: of the part of the picture that no panel covers. */
-const PAGES = {
-  labyrinth: () => ({
-    ready: () => window.laby?.camera().eye[2] > 0,
-    // Labyrinth's rooms come in after its first picture; while their programs are compiled, 8 s at most, it names nothing.
-    names: () =>
-      !!window.labyRooms &&
-      !!window.laby.point(window.innerWidth / 2, window.innerHeight / 2),
-    canvas: ".laby-canvas",
-    ids: () =>
-      window.laby
-        .names()
-        .filter((n) => n.kind !== "loop")
-        .map((n) => n.id),
-    go: (id) => window.laby.fly(id),
-    eye: () => window.laby.camera().eye,
-    seen: () => window.laby.seen(),
-    named: (x, y) => window.laby.named(x, y),
-    middle: (w, h) => [0.337 * w, 0.511 * h],
-  }),
-  zionnel: () => ({
-    ready: () => !!window.zion?.scene.ready,
-    names: () => true,
-    canvas: ".zion-canvas",
-    ids: () =>
-      window.zion.scene.homes.map(
-        (h) => window.zion.scene.buildingId?.(h.id) ?? h.id,
-      ),
-    go: (id) => window.zion.pick(id),
-    eye: () => window.zion.scene.camera.position.toArray(),
-    seen: () => window.zion.seen(),
-    named: (x, y) => window.zion.scene.pick(x, y),
-    middle: (w, h) => [0.337 * w, 0.511 * h],
-  }),
-  one: () => ({
-    ready: () => !!window.city && !window.city.scene.waits?.(),
-    names: () =>
-      !window.city.scene.laby ||
-      (!!window.labyRooms && !window.city.scene.waits()),
-    canvas: ".cv-canvas",
-    ids: () => {
-      const { laby, canyon } = window.city.scene;
-      return laby
-        ? laby
-            .names()
-            .filter((n) => n.kind !== "loop")
-            .map((n) => n.id)
-        : canyon.homes.map((h) => canyon.buildingId?.(h.id) ?? h.id);
-    },
-    // (both at once: it never begins to open, so nothing of it is still closing in the picture)
-    go: (id) => {
-      window.city.desk.open(id);
-      window.city.desk.exterior();
-    },
-    eye: () => window.city.scene.eye(),
-    seen: () => window.city.desk.view,
-    named: (x, y) =>
-      ((h) => (h?.kind === "building" ? h.id : null))(
-        window.city.scene.at(x, y, 0),
-      ),
-    middle: () => window.city.scene.middle(),
-  }),
-};
-await p.evaluate(`window.asked = (${PAGES[one ? "one" : city]})(); 0`);
+/** What the page is asked by. `middle`: of the part of the picture that no panel covers. */
+const PAGE = () => ({
+  ready: () => !!window.city && !window.city.scene.waits?.(),
+  names: () =>
+    !window.city.scene.laby ||
+    (!!window.labyRooms && !window.city.scene.waits()),
+  canvas: ".cv-canvas",
+  ids: () => {
+    const { laby, canyon } = window.city.scene;
+    return laby
+      ? laby
+          .names()
+          .filter((n) => n.kind !== "loop")
+          .map((n) => n.id)
+      : canyon.homes.map((h) => canyon.buildingId?.(h.id) ?? h.id);
+  },
+  // (both at once: it never begins to open, so nothing of it is still closing in the picture)
+  go: (id) => {
+    window.city.desk.open(id);
+    window.city.desk.exterior();
+  },
+  eye: () => window.city.scene.eye(),
+  seen: () => window.city.desk.view,
+  named: (x, y) =>
+    ((h) => (h?.kind === "building" ? h.id : null))(
+      window.city.scene.at(x, y, 0),
+    ),
+  middle: () => window.city.scene.middle(),
+});
+await p.evaluate(`window.asked = (${PAGE})(); 0`);
 for (const what of ["ready", "names"])
   await p.waitForFunction((what) => window.asked[what](), what, {
     timeout: 180000,

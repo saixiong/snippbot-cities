@@ -1,4 +1,4 @@
-/** A made-up Zionnel for the page without its server (?fake) and for the tests: answers like the server, from memory. */
+/** A made-up Zionnel for the tests, without its server: answers like the server, from memory. */
 import type { ZionAnswer, ZionClient, ZionInside, ZionPiece, ZionState } from "../src/zion/page/types";
 
 const STOP_NAMES: Record<string, string> = {

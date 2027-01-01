@@ -256,8 +256,10 @@ describe("fingers on the canvas (A17)", () => {
     const { readFileSync } = await import("node:fs");
     const css = readFileSync(new URL("../src/city/city.css", import.meta.url), "utf8");
     const html = readFileSync(new URL("../dev/city/northhold.html", import.meta.url), "utf8");
-    expect(/touch-action:\s*none/.test(css)).toBe(true);
-    expect(/overscroll-behavior:\s*contain/.test(css)).toBe(true);
+    const rule = (name: string) => css.match(new RegExp(`^\\.${name} \\{([^}]*)\\}`, "m"))?.[1] ?? "";
+    expect(rule("cv-canvas")).toMatch(/touch-action:\s*none/);
+    // (the panel's own text scrolls, and hands nothing on to the page at its ends)
+    expect(rule("cv-body")).toMatch(/overscroll-behavior:\s*contain/);
     // and the texts stay enlargeable: the viewport doesn't forbid zooming the page.
     expect(/maximum-scale|user-scalable/.test(html)).toBe(false);
   });
