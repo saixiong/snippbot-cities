@@ -275,7 +275,8 @@ export class Small {
       vertexShader: /* glsl */ `attribute vec4 iAt; attribute vec2 iOf; uniform sampler2D outs; ${COMMON} ${VARY}
         void main() {
           float d = distance(iAt.xyz, cameraPosition);
-          float shown = 1. - smoothstep(150., 215., d);
+          // right before the eye a string would be a row of green discs: it thins out there, as leaves do
+          float shown = (1. - smoothstep(150., 215., d)) * smoothstep(5., 12., d);
           vec2 to = normalize(cameraPosition.xz - iAt.xz + 1e-4);
           // never thinner than about a pixel, so that a far curtain still glimmers
           float w = max(.05, d * .0008) * shown;

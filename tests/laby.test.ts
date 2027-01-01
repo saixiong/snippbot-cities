@@ -299,6 +299,40 @@ describe("nobody's bridge vanishes under their feet", () => {
     expect(g.chunks.size).toBeGreaterThan(0);
     expect(leafy(g, KIND.leaf)).toBe(0);
   });
+  /** How many points of moss a way has to the left and to the right of its line. */
+  const mossy = (pts: readonly (readonly number[])[], w: (typeof WAYS)[number]) => {
+    const n = [0, 0];
+    for (const p of pts) {
+      let [best, side] = [Infinity, 0];
+      for (let i = 1; i < w.pts.length; i++) {
+        const [a, b] = [w.pts[i - 1], w.pts[i]];
+        const d = Math.hypot(p[0] - (a[0] + b[0]) / 2, p[1] - (a[1] + b[1]) / 2, p[2] - (a[2] + b[2]) / 2);
+        if (d < best) [best, side] = [d, (b[0] - a[0]) * (p[2] - a[2]) - (b[2] - a[2]) * (p[0] - a[0])];
+      }
+      n[side > 0 ? 1 : 0]++;
+    }
+    return n;
+  };
+  test("a night vine is grown with a strip of moss along either side, and with no tube of light", T, async () => {
+    const { Grow, KIND } = await import("../src/laby/mesh");
+    const { hourWays, MOSS } = await import("../src/laby/roads");
+    const night = WAYS.filter((w) => w.hours === "night");
+    expect(night.length).toBeGreaterThan(100);
+    for (const w of night) {
+      const g = new Grow();
+      hourWays(g, null, [w]);
+      expect(leafy(g, KIND.glow), `way ${w.id}`).toBe(0);
+      const green: number[][] = [];
+      for (const c of g.chunks.values())
+        for (let i = 0; i < c.col.done.length / 4; i++) if (MOSS.every((v, k) => Math.abs(c.col.done[i * 4 + k] - Math.sqrt(v) * 255) <= 1)) green.push([...c.pos.done.slice(i * 3, i * 3 + 3)]);
+      // a strip is five points wide
+      const [left, right] = mossy(green, w);
+      expect(Math.min(left, right), `way ${w.id}`).toBeGreaterThanOrEqual(5 * 2);
+      // planted: both strips on one side
+      const f = green.filter((p) => mossy([p], w)[0]);
+      expect(Math.min(...mossy([...f, ...f], w)), `way ${w.id}`).toBe(0);
+    }
+  });
   test("fails on a leaf bridge drawn in the leaf skin, as it was", T, async () => {
     const { Grow, KIND } = await import("../src/laby/mesh");
     const g = new Grow();

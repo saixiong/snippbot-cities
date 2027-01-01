@@ -298,8 +298,9 @@ const LOOK = /* glsl */ `
   vec3 N0 = normalize(vN);
   vec3 tcol = vTint * vTint;
   float h = 0., gloss = 0., thin = 0., bump = 1.;
-  // how much of the tread's moss is dusk moss, which shines after the Kindling: in specks and clumps, never a band
-  float dusk = 1.;
+  // how much of the tread's moss is dusk moss, which shines after the Kindling: in specks and clumps, never a band;
+  // and whether it is the moss of a way that opens only at night, which is seen from further off
+  float dusk = 1., nightway = 0.;
   vec4 near4 = vec4(.5);
   float eyeD = distance(vW, cameraPosition);
   float close = 1. - smoothstep(60., 420., eyeD);
@@ -399,7 +400,8 @@ const LOOK = /* glsl */ `
       vec4 a = tri(vW * .085, N0);
       vec4 b = tri(vW * vec3(.33, .07, .33), N0);
       // the fine grain only where one can see it
-      vec4 f = eyeD < 90. ? triN(vW * .2, N0) : vec4(.5);
+      vec4 f = vec4(.5);
+      if (eyeD < 90.) f = mix(triN(vW * .2, N0), f, smoothstep(60., 90., eyeD));
       float t = f.b * .4 + f.a * .6;
       // the edge frays into the moss on the bark below: clumps reach in, specks lie between, and past them the
       // tread is gone and the root's own mossed bark is seen
@@ -411,6 +413,13 @@ const LOOK = /* glsl */ `
       vec3 worn = tcol * (.8 + a.g * .22 + (b.a - .5) * .22) * mix(1.1, .92, e);
       float green = smoothstep(.4, .72, fray);
       dusk = smoothstep(.5, .75, t) * smoothstep(.5, .8, fray);
+      // a strip tinted green is moss all over (roads.ts MOSS): thick in its middle, thinning out into single clumps
+      nightway = smoothstep(.1, .25, tcol.g - tcol.r);
+      if (nightway > .5) {
+        green = 1.;
+        moss = vec3(.07, .15, .04) * (.5 + a.a * 1.1);
+        dusk = smoothstep(.36, .7, t + (a.g - .5) * .5) * (1. - smoothstep(.45, .88, fray));
+      }
       tcol = mix(worn, moss, green);
       h = (a.g * .35 + b.g * .25 * close * fineOk(.33)) * (1. - green) + (f.b * .5 + f.a * .3) * green;
       gloss = .3 * (1. - green);
@@ -419,6 +428,8 @@ const LOOK = /* glsl */ `
       tcol *= .75 + b.g * .3 + (b.a - .5) * .4 * close;
       h = b.g * .4 * close;
       gloss = .4;
+      // the moss at the rim of a landing shines in clumps too, and is no painted ring
+      dusk = smoothstep(.47, .68, b.b * .4 + b.a * .6);
     }
   } else if (kind == 9) {
     thin = .8;
@@ -558,7 +569,7 @@ export const skin = (o: { side?: THREE.Side; leaf?: boolean; vertex?: string; he
             // Dusk moss along the edges of what is walked: a safe path is green.
             float w8 = clamp(.2 + (1. - vW.y / 290.) * .72, 0., .98);
             float moss = smoothstep(.0, .07, tcol.g - tcol.r * .82);
-            totalEmissiveRadiance += vec3(.01, .09, .03) * moss * dusk * smoothstep(w8, w8 + .03, kindle) * glowing;
+            totalEmissiveRadiance += vec3(.01, .09, .03) * (1. + 3.2 * nightway) * moss * dusk * smoothstep(w8, w8 + .03, kindle) * glowing;
           }
           if (kind == 12) totalEmissiveRadiance += vTint * vTint * (lit + flare) * 1.9;
           {
